@@ -27,9 +27,19 @@ import lombok.NoArgsConstructor;
 public class OAuth2CodeBo {
 
     /**
-     * 用户编码
+     * TODO 用户编码
      */
     private String userCode;
+
+    /**
+     * 授权来源账号
+     */
+    private String userAccount;
+
+    /**
+     * 授权来源设备
+     */
+    private String deviceId;
 
     /**
      * 令牌类型

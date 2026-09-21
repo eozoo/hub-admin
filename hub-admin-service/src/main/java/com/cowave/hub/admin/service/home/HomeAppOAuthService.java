@@ -17,7 +17,7 @@ import com.cowave.hub.admin.domain.home.entity.command.OAuth2CodeReq;
 import com.cowave.hub.admin.domain.home.entity.command.OAuth2TokenReq;
 import com.cowave.hub.admin.domain.home.entity.vo.OAuth2CodeVo;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
@@ -48,5 +48,5 @@ public interface HomeAppOAuthService {
     /**
      * 撤销应用令牌
      */
-    void revokeClientToken(String tenantId, String authType, String userAccount, String appId);
+    void revokeClientToken(String tenantCode, String userAccount, String appId);
 }

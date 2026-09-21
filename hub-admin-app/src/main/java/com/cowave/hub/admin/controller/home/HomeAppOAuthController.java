@@ -26,8 +26,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 
 /**
@@ -81,8 +81,8 @@ public class HomeAppOAuthController {
      */
     @PreAuthorize("@permits.hasPermit('monitor:online:force')")
     @DeleteMapping("/token")
-    public Response<Void> revokeClientToken(String type, String account, String id) {
-        homeAppOauthService.revokeClientToken(Access.tenantId(), type, account, id);
+    public Response<Void> revokeClientToken(@RequestParam("account") String account, @RequestParam("id") String id) {
+        homeAppOauthService.revokeClientToken(Access.tenantCode(), account, id);
         return Response.success();
     }
 }

@@ -15,7 +15,8 @@ package com.cowave.hub.admin.domain.auth.entity.command;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * @author shanhuiming
@@ -23,6 +24,13 @@ import javax.validation.constraints.NotBlank;
 @Getter
 @Setter
 public class MfaLogin {
+
+    /**
+     * 客户端设备标识
+     */
+    @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
+    @NotBlank(message = "{admin.auth.device.invalid}")
+    private String deviceId;
 
     /**
      * MFA令牌

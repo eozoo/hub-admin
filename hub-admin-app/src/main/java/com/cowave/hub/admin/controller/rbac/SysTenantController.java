@@ -12,13 +12,12 @@
  */
 package com.cowave.hub.admin.controller.rbac;
 
-import com.cowave.hub.admin.domain.rbac.entity.query.TenantQuery;
-import com.cowave.hub.admin.domain.rbac.entity.command.*;
+import com.cowave.hub.admin.domain.rbac2.entity.query.TenantQuery;
+import com.cowave.hub.admin.domain.rbac2.entity.command.*;
+import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantManagerVo;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantOptionsVo;
 import com.cowave.zoo.http.client.response.Response;
-import com.cowave.hub.admin.domain.sys.entity.vo.SelectOptionVo;
-import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac.entity.pto.TenantManagerPto;
-import com.cowave.hub.admin.domain.rbac.entity.vo.TenantInfoVo;
 import com.cowave.hub.admin.service.rbac.SysTenantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,6 +25,10 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 
 /**
  * 租户
@@ -41,12 +44,23 @@ public class SysTenantController {
     private final SysTenantService tenantService;
 
     /**
+     * 租户选项
+     */
+    @GetMapping("/options")
+    public Response<List<TenantOptionsVo>> tenantOptions() {
+        return Response.success(tenantService.queryTenantOptions());
+    }
+
+    /**
      * 列表
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:query')")
     @GetMapping
-    public Response<Response.Page<SysTenant>> list(TenantQuery query) {
-        return Response.page(tenantService.page(query));
+    public Response<Response.Page<SysTenant>> list(
+            @RequestParam(name = "pageIndex", defaultValue = "1") @Min(1) long pageIndex,
+            @RequestParam(name = "pageSize", defaultValue = "10") @Min(1) @Max(100) long pageSize,
+            TenantQuery query) {
+        return Response.page(tenantService.list(query, pageIndex, pageSize));
     }
 
     /**
@@ -54,14 +68,14 @@ public class SysTenantController {
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:query')")
     @GetMapping("/{tenantId}")
-    public Response<TenantInfoVo> info(@PathVariable String tenantId) throws Exception {
+    public Response<SysTenant> info(@PathVariable(name = "tenantId") Integer tenantId) {
         return Response.success(tenantService.info(tenantId));
     }
 
     /**
      * 新增
      */
-    @PreAuthorize("@permits.hasPermit('sys:tenant:creat')")
+    @PreAuthorize("@permits.hasPermit('sys:tenant:create')")
     @PostMapping
     public Response<Void> create(@Validated @RequestBody TenantCreate tenantCreate) {
         tenantService.create(tenantCreate);
@@ -73,8 +87,8 @@ public class SysTenantController {
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:edit')")
     @PatchMapping
-    public Response<Void> edit(@Validated @RequestBody TenantCreate tenantCreate) {
-        tenantService.edit(tenantCreate);
+    public Response<Void> edit(@Validated @RequestBody TenantUpdate tenantUpdate) {
+        tenantService.edit(tenantUpdate);
         return Response.success();
     }
 
@@ -83,7 +97,7 @@ public class SysTenantController {
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:status')")
     @PatchMapping("/status")
-    public Response<Void> updateStatus(@RequestBody TenantStatusUpdate statusUpdate) {
+    public Response<Void> updateStatus(@Validated @RequestBody TenantStatusUpdate statusUpdate) {
         tenantService.updateStatus(statusUpdate);
         return Response.success();
     }
@@ -93,12 +107,26 @@ public class SysTenantController {
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:manager:query')")
     @GetMapping("/manager/{tenantId}")
-    public Response<Response.Page<TenantManagerPto>> listManager(@PathVariable String tenantId) {
-        return Response.page(tenantService.listManager(tenantId));
+    public Response<Response.Page<TenantManagerVo>> listManager(
+            @PathVariable(name = "tenantId") Integer tenantId,
+            @RequestParam(name = "pageIndex", defaultValue = "1") @Min(1) long pageIndex,
+            @RequestParam(name = "pageSize", defaultValue = "10") @Min(1) @Max(100) long pageSize) {
+        return Response.page(tenantService.listManager(tenantId, pageIndex, pageSize));
     }
 
     /**
-     * 创建管理员
+     * 授予账号租户管理员
+     */
+    @PreAuthorize("@permits.hasPermit('sys:tenant:manager:create')")
+    @PostMapping("/manager/grant")
+    public Response<Void> grantManager(@Validated @RequestBody TenantManagerGrant managerGrant) {
+        tenantService.grantManager(managerGrant);
+        return Response.success();
+    }
+
+
+    /**
+     * 创建账号并授予租户管理员
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:manager:create')")
     @PostMapping("/manager")
@@ -118,10 +146,12 @@ public class SysTenantController {
     }
 
     /**
-     * 租户选项
+     * 租户管理员候选人
      */
-    @GetMapping("/options")
-    public Response<List<SelectOptionVo>> tenantOptions() {
-        return Response.success(tenantService.queryTenantOptions());
+    @PreAuthorize("@permits.hasPermit('sys:tenant:manager:create')")
+    @GetMapping("/manager/users/options")
+    public Response<List<TenantManagerVo>> managerCandidates(
+            @RequestParam(name = "keyword") @NotBlank @Size(max = 64) String keyword) {
+        return Response.success(tenantService.managerCandidates(keyword));
     }
 }

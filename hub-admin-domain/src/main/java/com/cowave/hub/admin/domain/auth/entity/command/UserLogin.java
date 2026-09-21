@@ -16,7 +16,8 @@ import com.cowave.zoo.framework.access.annotation.Sensitive;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * @author shanhuiming
@@ -26,10 +27,11 @@ import javax.validation.constraints.NotBlank;
 public class UserLogin {
 
     /**
-     * 租户id
+     * 客户端设备标识
      */
-    @NotBlank(message = "{admin.tenant.id.null}")
-    private String tenantId;
+    @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
+    @NotBlank(message = "{admin.auth.device.invalid}")
+    private String deviceId;
 
     /**
      * 用户名

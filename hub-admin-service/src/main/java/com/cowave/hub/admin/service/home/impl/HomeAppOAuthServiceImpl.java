@@ -12,7 +12,7 @@
  */
 package com.cowave.hub.admin.service.home.impl;
 
-import com.cowave.hub.admin.domain.auth.repository.facade.UserDetailsRepositoryFacade;
+import com.cowave.hub.admin.domain.home.repository.facade.UserDetailsRepositoryFacade;
 import com.cowave.hub.admin.domain.home.entity.HubApp;
 import com.cowave.hub.admin.domain.home.entity.HubMember;
 import com.cowave.hub.admin.domain.home.entity.bo.OAuth2CodeBo;
@@ -42,7 +42,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -120,6 +120,8 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
 
         OAuth2CodeBo oAuth2CodeBo = new OAuth2CodeBo();
         oAuth2CodeBo.setUserCode(Access.userCode());
+        oAuth2CodeBo.setUserAccount(Access.userAccount());
+        oAuth2CodeBo.setDeviceId(Access.userDetails().getDeviceId());
         oAuth2CodeBo.setAuthType(Access.userDetails().getAuthType());
         oAuth2CodeBo.setClientId(codeReq.getClientId());
         oAuth2CodeBo.setState(codeReq.getState());
@@ -198,6 +200,10 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
             sysTenant = tenantRepositoryFacade.queryById(sysUser.getTenantId());
             userDetails = userDetailsRepositoryFacade.queryUserDetails(sysTenant, sysUser, false);
         }
+        // 授权码绑定原账号及来源设备，签发时由框架检查来源设备是否仍在线
+        HttpAsserts.equals(oAuth2CodeBo.getUserAccount(), userDetails.getUsername(),
+                BAD_REQUEST, "{admin.oauth.code.expire}");
+        userDetails.setDeviceId(oAuth2CodeBo.getDeviceId());
         userDetails.setOauthId(oauthApp.getClientId());
         userDetails.setOauthName(oauthApp.getClientName());
         // 授权访问的应用列表
@@ -234,8 +240,8 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
     }
 
     @Override
-    public void revokeClientToken(String tenantId, String authType, String userAccount, String appId) {
-        bearerTokenService.revokeOauthToken(tenantId, authType, userAccount, appId);
+    public void revokeClientToken(String tenantCode, String userAccount, String appId) {
+        bearerTokenService.revokeOauthToken(userAccount, tenantCode, appId);
     }
 
     /**

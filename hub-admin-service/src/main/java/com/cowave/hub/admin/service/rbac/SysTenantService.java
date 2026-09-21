@@ -13,12 +13,11 @@
 package com.cowave.hub.admin.service.rbac;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cowave.hub.admin.domain.rbac.entity.query.TenantQuery;
-import com.cowave.hub.admin.domain.rbac.entity.command.*;
-import com.cowave.hub.admin.domain.sys.entity.vo.SelectOptionVo;
-import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac.entity.pto.TenantManagerPto;
-import com.cowave.hub.admin.domain.rbac.entity.vo.TenantInfoVo;
+import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac2.entity.command.*;
+import com.cowave.hub.admin.domain.rbac2.entity.query.TenantQuery;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantManagerVo;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantOptionsVo;
 
 import java.util.List;
 
@@ -28,14 +27,19 @@ import java.util.List;
 public interface SysTenantService {
 
     /**
+     * 租户选项
+     */
+    List<TenantOptionsVo> queryTenantOptions();
+
+    /**
      * 列表
      */
-    Page<SysTenant> page(TenantQuery query);
+    Page<SysTenant> list(TenantQuery query, long pageIndex, long pageSize);
 
     /**
      * 详情
      */
-    TenantInfoVo info(String tenantId) throws Exception;
+    SysTenant info(Integer tenantId);
 
     /**
      * 新增
@@ -45,7 +49,7 @@ public interface SysTenantService {
     /**
      * 修改
      */
-    void edit(TenantCreate tenantCreate);
+    void edit(TenantUpdate tenantUpdate);
 
     /**
      * 修改状态
@@ -55,10 +59,15 @@ public interface SysTenantService {
     /**
      * 管理员列表
      */
-    Page<TenantManagerPto> listManager(String tenantId);
+    Page<TenantManagerVo> listManager(Integer tenantId, long pageIndex, long pageSize);
 
     /**
-     * 创建管理员
+     * 授予账号租户管理员
+     */
+    void grantManager(TenantManagerGrant managerGrant);
+
+    /**
+     * 创建账号并授予租户管理员
      */
     void createManager(TenantManagerCreate managerCreate);
 
@@ -68,7 +77,7 @@ public interface SysTenantService {
     void removeManager(TenantManagerRemove managerRemove);
 
     /**
-     * 租户选项
+     * 租户管理员候选人
      */
-    List<SelectOptionVo> queryTenantOptions();
+    List<TenantManagerVo> managerCandidates(String keyword);
 }

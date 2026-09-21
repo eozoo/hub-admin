@@ -12,35 +12,33 @@
  */
 package com.cowave.hub.admin.service.rbac.impl;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cowave.hub.admin.domain.rbac.biz.SysTenantBiz;
-import com.cowave.hub.admin.domain.rbac.biz.SysUserBiz;
-import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac.entity.command.*;
-import com.cowave.hub.admin.domain.rbac.entity.vo.TenantInfoVo;
-import com.cowave.hub.admin.domain.rbac.entity.pto.TenantManagerPto;
-import com.cowave.hub.admin.domain.rbac.entity.query.TenantQuery;
-import com.cowave.hub.admin.domain.rbac.enums.UserType;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysUserRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysAttachBiz;
-import com.cowave.hub.admin.domain.sys.biz.SysConfigBiz;
-import com.cowave.hub.admin.domain.sys.entity.SysAttach;
-import com.cowave.hub.admin.domain.sys.entity.vo.SelectOptionVo;
-import com.cowave.hub.admin.service.rbac.SysTenantService;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
-import com.cowave.zoo.tools.Collections;
-import com.cowave.zoo.tools.Converts;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.cowave.hub.admin.domain.auth.biz.SysAuthBiz;
+import com.cowave.hub.admin.domain.auth.entity.SysAuthPasswd;
+import com.cowave.hub.admin.domain.auth.enums.PasswdAlgo;
+import com.cowave.hub.admin.domain.auth.enums.PasswdSource;
+import com.cowave.hub.admin.domain.rbac2.biz.SysTenantBiz;
+import com.cowave.hub.admin.domain.rbac2.biz.SysUserBiz;
+import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac2.entity.command.*;
+import com.cowave.hub.admin.domain.rbac2.entity.query.TenantQuery;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantManagerVo;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantOptionsVo;
+import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
+import com.cowave.hub.admin.service.rbac.SysTenantService;
+import com.cowave.zoo.framework.access.Access;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-import static com.cowave.hub.admin.domain.sys.enums.AttachType.LOGO;
-import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM_TENANT;
 import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 
 /**
@@ -48,80 +46,120 @@ import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
  */
 @Service
 @RequiredArgsConstructor
-@Transactional(rollbackFor = Exception.class)
 public class SysTenantServiceImpl implements SysTenantService {
     private final SysTenantBiz tenantBiz;
     private final SysTenantRepositoryFacade tenantRepositoryFacade;
     private final SysUserBiz userBiz;
     private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysAttachBiz attachBiz;
-    private final SysConfigBiz configBiz;
+    private final SysAuthBiz authBiz;
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public Page<SysTenant> page(TenantQuery query) {
-        return tenantRepositoryFacade.queryPage(query);
+    public List<TenantOptionsVo> queryTenantOptions() {
+        return tenantRepositoryFacade.queryList().stream().map(TenantOptionsVo::fromTenant).toList();
     }
 
     @Override
-    public TenantInfoVo info(String tenantId) throws Exception {
-        TenantInfoVo vo = Converts.copyProperties(tenantRepositoryFacade.queryById(tenantId), TenantInfoVo.class);
-        SysAttach attach = attachBiz.previewLatestByOwner(tenantId, SYSTEM_TENANT, LOGO);
-        if (attach != null) {
-            vo.setLogo(attach.getViewUrl());
-            vo.setAttachId(attach.getAttachId());
-        }
-        return vo;
+    public Page<SysTenant> list(TenantQuery query, long pageIndex, long pageSize) {
+        return tenantRepositoryFacade.queryPage(query, pageIndex, pageSize);
     }
 
+    @Override
+    public SysTenant info(Integer tenantId) {
+        return tenantRepositoryFacade.queryById(tenantId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void create(TenantCreate tenantCreate) {
-        tenantBiz.createTenant(tenantCreate);
-        configBiz.resetTenantConfig(tenantCreate.getTenantId());
-        attachBiz.updateOwner(tenantCreate.getTenantId(), tenantCreate.getAttachId());
+        SysTenant tenant = tenantCreate.newTenant();
+        tenant.setStatus(EnableStatus.ENABLE);
+        tenant.setUserCount(0);
+        tenant.setIsDelete(0);
+        tenant.setViewIndex("index_tenant");
+        tenant.setCreateBy(Access.userAccount());
+        tenant.setCreateTime(Access.accessTime());
+        tenantBiz.create(tenant);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
-    public void edit(TenantCreate tenantCreate) {
-        attachBiz.clearOwner(tenantCreate.getTenantId(), SYSTEM_TENANT, LOGO, tenantCreate.getAttachId());
-        if (tenantCreate.getAttachId() != null) {
-            attachBiz.updateOwner(tenantCreate.getTenantId(), tenantCreate.getAttachId());
-        }
-        tenantBiz.editTenant(tenantCreate);
+    public void edit(TenantUpdate tenantUpdate) {
+        SysTenant tenant = tenantUpdate.newTenant();
+        tenant.setUpdateBy(Access.userAccount());
+        tenant.setUpdateTime(Access.accessTime());
+        tenantBiz.update(tenant);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void updateStatus(TenantStatusUpdate statusUpdate) {
-        tenantBiz.updateStatus(statusUpdate);
+        SysTenant tenant = tenantRepositoryFacade.queryById(statusUpdate.getTenantId());
+        HttpAsserts.notNull(tenant, BAD_REQUEST, "{admin.tenant.not.exist}");
+        tenant.setUpdateBy(Access.userAccount());
+        tenant.setUpdateTime(Access.accessTime());
+        tenantBiz.updateStatus(tenant, statusUpdate.getStatus());
     }
 
     @Override
-    public Page<TenantManagerPto> listManager(String tenantId) {
-        return userRepositoryFacade.queryTenantManager(tenantId);
+    public Page<TenantManagerVo> listManager(Integer tenantId, long pageIndex, long pageSize) {
+        SysTenant tenant = tenantRepositoryFacade.queryById(tenantId);
+        HttpAsserts.notNull(tenant, BAD_REQUEST, "{admin.tenant.not.exist}");
+        return tenantRepositoryFacade.queryManagers(tenantId, pageIndex, pageSize);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void grantManager(TenantManagerGrant managerGrant) {
+        SysTenant tenant = tenantRepositoryFacade.queryById(managerGrant.getTenantId());
+        HttpAsserts.notNull(tenant, BAD_REQUEST, "{admin.tenant.not.exist}");
+        SysUser user = userRepositoryFacade.queryById(managerGrant.getUserId());
+        HttpAsserts.notNull(user, BAD_REQUEST, "{admin.user.not.exist}");
+        tenantBiz.grantTenantManager(tenant, user, Access.userAccount(), Access.accessTime());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void createManager(TenantManagerCreate managerCreate) {
-        long accountCount = userRepositoryFacade.countByAccount(
-                managerCreate.getTenantId(), UserType.SYS, managerCreate.getUserAccount(), null);
-        HttpAsserts.isTrue(accountCount == 0,
-                BAD_REQUEST, "{admin.user.account.conflict}", managerCreate.getUserAccount());
-
-        SysUser sysUser = managerCreate.newSysUser();
-        sysUser.setUserPasswd(passwordEncoder.encode(managerCreate.getUserPasswd()));
-        userBiz.saveUser(sysUser);
-        userBiz.saveUserRole(sysUser.getUserId(), 1);
-        userBiz.saveUserDiagram(sysUser.getUserId(), 0, managerCreate.getTenantId());
+        int passwdBytes = managerCreate.getUserPasswd().getBytes(StandardCharsets.UTF_8).length;
+        HttpAsserts.isTrue(passwdBytes <= 72, BAD_REQUEST, "{admin.user.passwd.length}");
+        SysTenant tenant = tenantRepositoryFacade.queryById(managerCreate.getTenantId());
+        HttpAsserts.notNull(tenant, BAD_REQUEST, "{admin.tenant.not.exist}");
+        // 创建账号
+        SysUser user = managerCreate.newUser();
+        user.setUserStatus(EnableStatus.ENABLE);
+        user.setIsDelete(0);
+        user.setCreateBy(Access.userAccount());
+        user.setCreateTime(Access.accessTime());
+        userBiz.createUser(user);
+        // 创建密码
+        SysAuthPasswd passwd = new SysAuthPasswd();
+        passwd.setUserId(user.getUserId());
+        passwd.setPasswdHash(passwordEncoder.encode(managerCreate.getUserPasswd()));
+        passwd.setPasswdAlgo(PasswdAlgo.BCRYPT);
+        passwd.setIsCurrent(1);
+        passwd.setNeedChange(1);
+        passwd.setEffectiveTime(Access.accessTime());
+        passwd.setChangeSource(PasswdSource.INITIAL);
+        passwd.setCreateBy(Access.userAccount());
+        passwd.setCreateTime(Access.accessTime());
+        authBiz.createPasswd(passwd);
+        // 授予租户管理员
+        tenantBiz.grantTenantManager(tenant, user, Access.userAccount(), Access.accessTime());
+        // 同时作为访客加入公共租户
+        tenantBiz.grantPublicVisitor(user, Access.userAccount(), Access.accessTime());
     }
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void removeManager(TenantManagerRemove managerRemove) {
-        userBiz.removeTenantManager(managerRemove);
+        SysTenant tenant = tenantRepositoryFacade.queryById(managerRemove.getTenantId());
+        HttpAsserts.notNull(tenant, BAD_REQUEST, "{admin.tenant.not.exist}");
+        tenantBiz.removeManagers(tenant, managerRemove.getUserIds());
     }
 
     @Override
-    public List<SelectOptionVo> queryTenantOptions() {
-        List<SysTenant> tenantList = tenantRepositoryFacade.queryList();
-        return Collections.copyToList(tenantList, t -> new SelectOptionVo(t.getTenantId(), t.getTitle()));
+    public List<TenantManagerVo> managerCandidates(String keyword) {
+        return userRepositoryFacade.queryManagerCandidates(keyword);
     }
 }
