@@ -95,7 +95,12 @@ public class SysBearerTokenServiceImpl extends BearerTokenServiceImpl {
         // 校验IP白名单
         if (CollectionUtils.isNotEmpty(ipRules)) {
             String accessIp = Access.accessIp();
-            boolean allowed = ipRules.stream().anyMatch(mask -> mask.contains(accessIp));
+            boolean allowed;
+            try {
+                allowed = ipRules.stream().anyMatch(mask -> mask.contains(accessIp));
+            } catch (IllegalArgumentException exception) {
+                allowed = false;
+            }
             if (!allowed) {
                 writeResponse(response, UNAUTHORIZED, "frame.auth.access.denied.ip");
                 return false;

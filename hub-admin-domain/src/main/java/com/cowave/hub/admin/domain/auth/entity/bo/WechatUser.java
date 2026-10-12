@@ -1,34 +1,43 @@
 package com.cowave.hub.admin.domain.auth.entity.bo;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * @author shanhuiming
  */
 @Getter
 @Setter
-public class WechatUser {
+public class WechatUser extends WechatResponse {
 
     /**
-     * 微信用户标识
+     * 企业id
      */
-    private String openid;
+    private String corpId;
 
     /**
-     * 统一用户标识
+     * 企业成员id
      */
-    private String unionid;
+    @JsonProperty("userid")
+    private String userId;
 
     /**
-     * 用户昵称
+     * 用户名称
      */
-    private String nickname;
+    private String name;
 
     /**
-     * 用户头像
+     * 头像地址
      */
-    @JsonProperty("headimgurl")
-    private String avatarUrl;
+    private String avatar;
+
+    /**
+     * 用户邮箱
+     */
+    private String email;
+
+    public String subject() {
+        return corpId + ":" + userId;
+    }
 }

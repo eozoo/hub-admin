@@ -33,9 +33,14 @@ public enum LoginSource implements EnumVal<String> {
     GITHUB("github"),
 
     /**
-     * 微信
+     * 企业微信
      */
     WECHAT("wechat"),
+
+    /**
+     * 钉钉登录
+     */
+    DINGTALK("dingtalk"),
 
     /**
      * QQ

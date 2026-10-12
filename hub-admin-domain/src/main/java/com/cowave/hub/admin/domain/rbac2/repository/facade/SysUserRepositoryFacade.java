@@ -12,7 +12,10 @@
  */
 package com.cowave.hub.admin.domain.rbac2.repository.facade;
 
+import com.cowave.hub.admin.domain.rbac2.entity.SysUserDept;
+
 import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac2.entity.pto.UserNamePto;
 import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantManagerVo;
 
 import java.util.List;
@@ -28,9 +31,19 @@ public interface SysUserRepositoryFacade {
     SysUser queryById(Integer userId);
 
     /**
+     * ID批量查询用户名称
+     */
+    List<SysUser> queryByIds(List<Integer> userIds);
+
+    /**
      * 按账号查询用户
      */
     SysUser queryByAccount(String userAccount);
+
+    /**
+     * 按编码查询用户
+     */
+    SysUser queryByCode(Integer tenantId, String userCode);
 
     /**
      * 检查账号是否已被使用，包含逻辑删除用户
@@ -46,4 +59,31 @@ public interface SysUserRepositoryFacade {
      * 查询用户汇报对象名称
      */
     List<String> queryParentNames(Integer tenantId, Integer userId);
+
+    /**
+     * 按范围查询接收人
+     */
+    List<UserNamePto> queryRecipients(Integer tenantId, boolean all,
+                                      List<Integer> userIds, List<Integer> deptIds, List<Integer> roleIds);
+
+    /**
+     * 按id查询用户联系方式，tenantId 为空时不限制租户成员范围
+     */
+    List<SysUser> queryContactsByIds(Integer tenantId, List<Integer> userIds);
+
+    /**
+     * 按id查询用户名称
+     */
+    List<UserNamePto> queryUserOptions(Integer tenantId, List<Integer> userIds);
+
+    /**
+     * 查询通讯录用户选项
+     */
+    List<UserNamePto> queryUserOptions(Integer tenantId);
+
+    /**
+     * 查询用户部门归属
+     */
+    List<SysUserDept> queryDeptMemberships(Integer tenantId);
+
 }

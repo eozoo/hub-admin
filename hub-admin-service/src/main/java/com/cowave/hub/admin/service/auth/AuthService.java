@@ -37,12 +37,12 @@ public interface AuthService {
     LoginVo login(String userAccount, String passwd, String deviceId);
 
     /**
-     * MFA二次认证
+     * MFA认证
      */
     LoginVo mfa(String mfaToken, String mfaCode, String deviceId);
 
     /**
-     * 刷新令牌
+     * 令牌刷新
      */
     LoginVo refresh(String refreshToken) throws Exception;
 
@@ -57,7 +57,7 @@ public interface AuthService {
     AuthVo getAuth() throws Exception;
 
     /**
-     * 在线用户列表
+     * 在线用户
      */
     Response.Page<OnlineVo> onlineList(OnlineQuery query);
 

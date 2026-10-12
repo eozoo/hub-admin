@@ -1,5 +1,6 @@
 package com.cowave.hub.admin.domain.rbac2.biz.impl;
 
+
 import com.cowave.hub.admin.domain.rbac2.biz.SysUserBiz;
 import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
 import com.cowave.hub.admin.domain.rbac2.entity.SysUserRole;
@@ -20,8 +21,7 @@ public class SysUserBiz2Impl implements SysUserBiz {
 
     @Override
     public void createUser(SysUser user) {
-        boolean accountConflict = userRepository.accountConflict(user.getUserAccount());
-        HttpAsserts.isFalse(accountConflict,
+        HttpAsserts.isFalse(userRepository.accountConflict(user.getUserAccount()),
                 BAD_REQUEST, "{admin.user.account.conflict}", user.getUserAccount());
         userRepository.save(user);
     }
@@ -37,7 +37,13 @@ public class SysUserBiz2Impl implements SysUserBiz {
     }
 
     @Override
-    public void updateMfa(Integer userId, String mfaKey) {
-        userRepository.updateMfa(userId, mfaKey);
+    public void updateMfa(SysUser user) {
+        userRepository.updateMfa(user);
     }
+
+    @Override
+    public void updateAvatar(SysUser user) {
+        userRepository.updateAvatar(user);
+    }
+
 }

@@ -9,7 +9,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-public class WechatToken {
+public class WechatToken extends WechatResponse {
 
     /**
      * 访问令牌
@@ -18,18 +18,8 @@ public class WechatToken {
     private String accessToken;
 
     /**
-     * 微信用户标识
+     * 有效期，单位秒
      */
-    private String openid;
-
-    /**
-     * 刷新令牌
-     */
-    @JsonProperty("refresh_token")
-    private String refreshToken;
-
-    /**
-     * 统一用户标识
-     */
-    private String unionid;
+    @JsonProperty("expires_in")
+    private Long expiresIn;
 }

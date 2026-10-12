@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.service.rbac;
 
+import com.cowave.hub.admin.domain.rbac2.entity.vo.UserDirectoryVo;
+
 import cn.hutool.core.lang.tree.Tree;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.rbac.entity.query.UserExportQuery;
@@ -74,7 +76,7 @@ public interface SysUserService {
     /**
      * 导入用户
      */
-    void importUsers(String tenantId, List<SysUser> list, boolean overwrite);
+    void importUsers(Integer tenantId, List<SysUser> list, boolean overwrite);
 
     /**
      * 导出用户
@@ -100,4 +102,10 @@ public interface SysUserService {
      * 成员列表选项
      */
     Page<SysUser> queryUserOptions(String tenantId, UserMemberQuery query);
+
+    /**
+     * 用户选项
+     */
+    List<UserDirectoryVo> userOptions();
+
 }

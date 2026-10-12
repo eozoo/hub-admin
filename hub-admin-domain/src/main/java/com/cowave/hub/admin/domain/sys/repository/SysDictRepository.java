@@ -1,15 +1,3 @@
-/*
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0.txt
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and limitations under the License.
- */
 package com.cowave.hub.admin.domain.sys.repository;
 
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -27,7 +15,7 @@ public interface SysDictRepository extends SysDictRepositoryFacade, IService<Sys
     /**
      * 新增类型
      */
-    void saveType(SysDictType type);
+    void createType(SysDictType type);
 
     /**
      * 修改类型
@@ -35,27 +23,37 @@ public interface SysDictRepository extends SysDictRepositoryFacade, IService<Sys
     void updateType(SysDictType type);
 
     /**
+     * 更新字典的类型
+     */
+    void updateDictTypeCode(SysDictType type, String preTypeCode);
+
+    /**
      * 修改类型状态
      */
-    void updateTypeStatus(Integer typeId, Integer status);
+    void updateTypeStatus(SysDictType type);
 
     /**
      * 删除类型
      */
-    void deleteTypes(List<Integer> typeIds);
+    void deleteTypes(Integer tenantId, List<Integer> ids);
 
     /**
-     * 按类型批量查询
+     * 删除类型对应的字典
      */
-    List<SysDictType> listTypesByIds(List<Integer> typeIds);
+    void deleteDictsByTypes(Integer tenantId, List<String> typeCodes);
 
     /**
-     * 按类型删除字典项
+     * 修改字典
      */
-    void removeDictsByType(String tenantId, String typeCode);
+    void updateDict(SysDict dict);
+
+    /**
+     * 删除字典
+     */
+    void deleteDicts(Integer tenantId, List<Long> ids);
 
     /**
      * 修改字典状态
      */
-    void updateDictStatus(Long dictId, Integer status);
+    void updateStatus(SysDict dict);
 }

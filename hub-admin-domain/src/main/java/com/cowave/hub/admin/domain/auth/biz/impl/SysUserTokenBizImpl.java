@@ -4,13 +4,11 @@ import com.cowave.hub.admin.domain.auth.biz.SysUserTokenBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysUserToken;
 import com.cowave.hub.admin.domain.auth.entity.SysUserTokenMenu;
 import com.cowave.hub.admin.domain.auth.repository.SysUserTokenRepository;
-import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 
 /**
  * @author shanhuiming
@@ -22,9 +20,8 @@ public class SysUserTokenBizImpl implements SysUserTokenBiz {
 
     @Override
     public void create(SysUserToken token, List<SysUserTokenMenu> menus) {
-        HttpAsserts.isTrue(token.getExpireTime() == null || token.getExpireTime().after(token.getCreateTime()),
-                BAD_REQUEST, "{admin.auth.api.expiry.invalid}");
-        userTokenRepository.create(token, menus);
+        userTokenRepository.save(token);
+        userTokenRepository.createMenus(token.getTokenId(), menus);
     }
 
     @Override
@@ -34,6 +31,9 @@ public class SysUserTokenBizImpl implements SysUserTokenBiz {
 
     @Override
     public void delete(Integer tenantId, Integer userId, Integer tokenId) {
-        userTokenRepository.delete(tenantId, userId, tokenId);
+        boolean deleted = userTokenRepository.delete(tenantId, userId, tokenId);
+        if (deleted) {
+            userTokenRepository.deleteMenus(tenantId, tokenId);
+        }
     }
 }

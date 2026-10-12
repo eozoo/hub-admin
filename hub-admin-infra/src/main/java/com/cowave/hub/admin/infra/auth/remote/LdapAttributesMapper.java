@@ -32,16 +32,37 @@ public class LdapAttributesMapper implements AttributesMapper<SysAuthIdentity> {
     public SysAuthIdentity mapFromAttributes(Attributes attributes) throws NamingException {
         SysAuthIdentity ldapUser = new SysAuthIdentity();
         NamingEnumeration<? extends Attribute> attributeEnum = attributes.getAll();
+        // 各字段独立匹配，允许多个字段使用同一个目录属性。
         while (attributeEnum.hasMore()) {
             Attribute attribute = attributeEnum.next();
-            setUserAccount(attribute, ldapUser);
-            setUserName(attribute, ldapUser);
-            setUserEmail(attribute, ldapUser);
-            setUserPhone(attribute, ldapUser);
-            setUserPost(attribute, ldapUser);
-            setUserDept(attribute, ldapUser);
-            setUserLeader(attribute, ldapUser);
-            setUserInfo(attribute, ldapUser);
+            if (config.getAccountProperty().equals(attribute.getID())) {
+                ldapUser.setUserAccount(attribute.get().toString());
+            }
+            if (StringUtils.isNotBlank(config.getNameProperty()) && config.getNameProperty().equals(attribute.getID())) {
+                ldapUser.setUserName(attribute.get().toString());
+            }
+            if (StringUtils.isNotBlank(config.getEmailProperty()) && config.getEmailProperty().equals(attribute.getID())) {
+                ldapUser.setUserEmail(attribute.get().toString());
+            }
+            if (StringUtils.isNotBlank(config.getPhoneProperty()) && config.getPhoneProperty().equals(attribute.getID())) {
+                ldapUser.setUserPhone(attribute.get().toString());
+            }
+            if (StringUtils.isNotBlank(config.getPostProperty()) && config.getPostProperty().equals(attribute.getID())) {
+                ldapUser.setUserPost(attribute.get().toString());
+            }
+            if (StringUtils.isNotBlank(config.getDeptProperty()) && config.getDeptProperty().equals(attribute.getID())) {
+                ldapUser.setUserDept(attribute.get().toString());
+            }
+            if (StringUtils.isNotBlank(config.getLeaderProperty()) && config.getLeaderProperty().equals(attribute.getID())) {
+                String manager = attribute.get().toString();
+                Matcher matcher = PATTERN_CN.matcher(manager);
+                if (matcher.find()) {
+                    ldapUser.setUserLeader(matcher.group(1));
+                }
+            }
+            if (StringUtils.isNotBlank(config.getInfoProperty()) && config.getInfoProperty().equals(attribute.getID())) {
+                ldapUser.setIdentityInfo(Map.of("userInfo", attribute.get().toString()));
+            }
         }
         ldapUser.setExternalSubject(subject(attributes));
         return ldapUser;
@@ -83,55 +104,4 @@ public class LdapAttributesMapper implements AttributesMapper<SysAuthIdentity> {
         return new UUID(mostSignificantBits, leastSignificantBits).toString();
     }
 
-    private void setUserAccount(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (config.getAccountProperty().equals(attribute.getID())) {
-            ldapUser.setUserAccount(attribute.get().toString());
-        }
-    }
-
-    private void setUserName(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getNameProperty()) && config.getNameProperty().equals(attribute.getID())) {
-            ldapUser.setUserName(attribute.get().toString());
-        }
-    }
-
-    private void setUserEmail(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getEmailProperty()) && config.getEmailProperty().equals(attribute.getID())) {
-            ldapUser.setUserEmail(attribute.get().toString());
-        }
-    }
-
-    private void setUserPhone(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getPhoneProperty()) && config.getPhoneProperty().equals(attribute.getID())) {
-            ldapUser.setUserPhone(attribute.get().toString());
-        }
-    }
-
-    private void setUserPost(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getPostProperty()) && config.getPostProperty().equals(attribute.getID())) {
-            ldapUser.setUserPost(attribute.get().toString());
-        }
-    }
-
-    private void setUserDept(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getDeptProperty()) && config.getDeptProperty().equals(attribute.getID())) {
-            ldapUser.setUserDept(attribute.get().toString());
-        }
-    }
-
-    private void setUserLeader(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getLeaderProperty()) && config.getLeaderProperty().equals(attribute.getID())) {
-            String manager = attribute.get().toString();
-            Matcher matcher = PATTERN_CN.matcher(manager);
-            if (matcher.find()) {
-                ldapUser.setUserLeader(matcher.group(1));
-            }
-        }
-    }
-
-    private void setUserInfo(Attribute attribute, SysAuthIdentity ldapUser) throws NamingException {
-        if (StringUtils.isNotBlank(config.getInfoProperty()) && config.getInfoProperty().equals(attribute.getID())) {
-            ldapUser.setIdentityInfo(Map.of("userInfo", attribute.get().toString()));
-        }
-    }
 }

@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.service.rbac;
 
+import com.cowave.hub.admin.domain.rbac2.entity.pto.RoleNamePto;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.rbac.entity.SysRole;
 import com.cowave.hub.admin.domain.rbac.entity.pto.RoleInfoPto;
@@ -82,4 +84,10 @@ public interface SysRoleService {
      * 角色名称查询
      */
     List<String> queryNames(String tenantId, List<Integer> userIds);
+
+    /**
+     * 角色选项
+     */
+    List<RoleNamePto> roleOptions();
+
 }

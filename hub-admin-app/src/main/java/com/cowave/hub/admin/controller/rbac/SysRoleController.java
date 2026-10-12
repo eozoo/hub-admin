@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.controller.rbac;
 
+import com.cowave.hub.admin.domain.rbac2.entity.pto.RoleNamePto;
+
 import com.alibaba.excel.EasyExcel;
 import com.cowave.hub.admin.domain.rbac.entity.command.RoleMenuUpdate;
 import com.cowave.hub.admin.domain.rbac.entity.query.RoleQuery;
@@ -179,4 +181,13 @@ public class SysRoleController {
     public Response<List<String>> getNames(@PathVariable List<Integer> roleIds) {
         return Response.success(roleService.queryNames(Access.tenantId(), roleIds));
     }
+
+    /**
+     * 角色选项
+     */
+    @GetMapping("/options")
+    public Response<List<RoleNamePto>> roleOptions() {
+        return Response.success(roleService.roleOptions());
+    }
+
 }

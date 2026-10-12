@@ -13,11 +13,11 @@
 package com.cowave.hub.admin.service.sys.impl;
 
 import com.cowave.hub.admin.domain.sys.entity.SysModule;
-import com.cowave.hub.admin.domain.sys.entity.vo.SelectOptionVo;
+import com.cowave.hub.admin.domain.sys.entity.vo.ModuleTreeVo;
 import com.cowave.hub.admin.domain.sys.repository.facade.SysModuleRepositoryFacade;
 import com.cowave.hub.admin.service.sys.SysModuleService;
+import com.cowave.zoo.framework.access.Access;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -36,28 +36,22 @@ public class SysModuleServiceImpl implements SysModuleService {
     private final SysModuleRepositoryFacade moduleRepositoryFacade;
 
     @Override
-    public Collection<SelectOptionVo> queryModuleTree(String tenantId) {
-        List<SysModule> list = moduleRepositoryFacade.listByTenant(tenantId);
-        Map<String, SelectOptionVo> map = new LinkedHashMap<>();
-        for (SysModule module : list) {
-            if (StringUtils.isEmpty(module.getParentCode())) {
-                map.computeIfAbsent(module.getModuleCode(),
-                        k -> new SelectOptionVo(module.getModuleCode(), module.getModuleName()));
+    public Collection<ModuleTreeVo> tree() {
+        List<SysModule> modules = moduleRepositoryFacade.queryList(Access.tenantId());
+        Map<String, ModuleTreeVo> nodes = new LinkedHashMap<>();
+        for (SysModule module : modules) {
+            nodes.put(module.getModuleCode(), ModuleTreeVo.fromModule(module));
+        }
+        List<ModuleTreeVo> roots = new ArrayList<>();
+        for (SysModule module : modules) {
+            ModuleTreeVo node = nodes.get(module.getModuleCode());
+            ModuleTreeVo parent = nodes.get(module.getParentCode());
+            if (parent == null) {
+                roots.add(node);
+            } else {
+                parent.getChildren().add(node);
             }
         }
-        for (SysModule module : list) {
-            if (StringUtils.isNotEmpty(module.getParentCode())) {
-                SelectOptionVo parent = map.get(module.getParentCode());
-                if (parent != null) {
-                    List<SelectOptionVo> children = parent.getChildren();
-                    if (children == null) {
-                        children = new ArrayList<>();
-                        parent.setChildren(children);
-                    }
-                    children.add(new SelectOptionVo(module.getModuleCode(), module.getModuleName()));
-                }
-            }
-        }
-        return map.values();
+        return roots;
     }
 }

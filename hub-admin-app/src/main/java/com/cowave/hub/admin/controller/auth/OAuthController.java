@@ -13,6 +13,11 @@
 package com.cowave.hub.admin.controller.auth;
 
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
+import com.cowave.hub.admin.domain.auth.entity.command.AccountRegister;
+import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
+import com.cowave.zoo.framework.access.annotation.AnonymousGetMapping;
+import com.cowave.zoo.framework.access.annotation.AnonymousPostMapping;
+import jakarta.validation.constraints.NotBlank;
 import com.cowave.hub.admin.domain.auth.entity.command.IdentityStatusUpdate;
 
 import com.cowave.zoo.http.client.response.Response;
@@ -39,22 +44,48 @@ public class OAuthController {
     private final OAuthService oauthService;
 
     /**
+     * OAuth回调认证
+     *
+     * @param providerCode 认证方编码
+     * @param code 授权码
+     * @param state OAuth状态校验串
+     * @param deviceId 登录设备id
+     */
+    @AnonymousGetMapping("/authorize/{providerCode}")
+    public Response<LoginVo> authorize(@PathVariable ProviderCode providerCode,
+                                       @NotBlank(message = "{admin.auth.code.null}") String code,
+                                       @NotBlank(message = "{admin.auth.state.null}") String state,
+                                       @NotBlank(message = "{admin.auth.device.null}") String deviceId) {
+        return Response.success(oauthService.authorize(providerCode, code, state, deviceId));
+    }
+
+    /**
+     * OAuth注册本地账号
+     */
+    @AnonymousPostMapping("/register")
+    public Response<LoginVo> registerAccount(@Validated @RequestBody AccountRegister register) {
+        return Response.success(oauthService.registerAccount(register));
+    }
+
+    /**
      * 获取授权服务配置
      *
-     * @param providerCode 提供方编码
+     * @param providerCode 认证方编码
      */
     @PreAuthorize("@permits.hasPermit('oauth:provider:query')")
     @GetMapping("/config/{providerCode}")
-    public Response<SysAuthProvider> getOauth(@PathVariable("providerCode") String providerCode) {
+    public Response<SysAuthProvider> getOauth(@PathVariable String providerCode) {
         return Response.success(oauthService.getOauth(ProviderCode.of(providerCode)));
     }
 
     /**
      * 修改授权服务配置
+     *
+     * @param providerCode 认证方编码
      */
     @PreAuthorize("@permits.hasPermit('oauth:provider:edit')")
     @PatchMapping("/config/{providerCode}")
-    public Response<Void> editOauth(@PathVariable("providerCode") String providerCode,
+    public Response<Void> editOauth(@PathVariable String providerCode,
                                     @Validated @RequestBody OAuthConfigUpdate oauthConfig) {
         oauthService.editOauth(ProviderCode.of(providerCode), oauthConfig);
         return Response.success();
@@ -62,21 +93,25 @@ public class OAuthController {
 
     /**
      * 用户列表
+     *
+     * @param providerCode 认证方编码
      */
     @PreAuthorize("@permits.hasPermit('oauth:provider:user:query')")
     @GetMapping("/user/{providerCode}")
-    public Response<Response.Page<OAuthUserVo>> listUser(
-            @PathVariable("providerCode") String providerCode, OAuthUserQuery userQuery) {
+    public Response<Response.Page<OAuthUserVo>> listUser(OAuthUserQuery userQuery,
+                                                         @PathVariable String providerCode) {
         return Response.page(oauthService.listUser(ProviderCode.of(providerCode), userQuery));
     }
 
     /**
      * 修改OAuth身份状态
+     *
+     * @param providerCode 认证方编码
+     * @param identityId 身份id
      */
     @PreAuthorize("@permits.hasPermit('oauth:provider:user:edit')")
     @PatchMapping("/user/{providerCode}/{identityId}/status")
-    public Response<Void> updateIdentityStatus(@PathVariable("providerCode") String providerCode,
-                                               @PathVariable("identityId") Long identityId,
+    public Response<Void> updateIdentityStatus(@PathVariable String providerCode, @PathVariable Long identityId,
                                                @Validated @RequestBody IdentityStatusUpdate command) {
         oauthService.updateIdentityStatus(ProviderCode.of(providerCode), identityId, command.getAuthStatus());
         return Response.success();
@@ -84,11 +119,13 @@ public class OAuthController {
 
     /**
      * 删除OAuth身份绑定
+     *
+     * @param providerCode 认证方编码
+     * @param identityId 身份id
      */
     @PreAuthorize("@permits.hasPermit('oauth:provider:user:delete')")
     @DeleteMapping("/user/{providerCode}/{identityId}")
-    public Response<Void> deleteIdentity(@PathVariable("providerCode") String providerCode,
-                                         @PathVariable("identityId") Long identityId) {
+    public Response<Void> deleteIdentity(@PathVariable String providerCode, @PathVariable Long identityId) {
         oauthService.deleteIdentity(ProviderCode.of(providerCode), identityId);
         return Response.success();
     }

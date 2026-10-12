@@ -12,8 +12,12 @@
  */
 package com.cowave.hub.admin.domain.notice.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.cowave.hub.admin.domain.notice.enums.NoticeCommentStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,7 +25,7 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * 通知评论表
+ * 消息评论
  *
  * @author shanhuiming
  */
@@ -41,7 +45,7 @@ public class SysNoticeComment {
     private Integer tenantId;
 
     /**
-     * 通知id
+     * 消息id
      */
     private Long noticeId;
 
@@ -66,17 +70,17 @@ public class SysNoticeComment {
     private Integer commentUserId;
 
     /**
-     * 评论人昵称
+     * 评论用户名称
      */
     private String commentUserName;
 
     /**
-     * 回复人id
+     * 被回复用户id
      */
     private Integer replyUserId;
 
     /**
-     * 回复人昵称
+     * 被回复用户名称
      */
     private String replyUserName;
 
@@ -84,6 +88,11 @@ public class SysNoticeComment {
      * 评论内容
      */
     private String content;
+
+    /**
+     * 是否置顶
+     */
+    private Integer isPinned;
 
     /**
      * 点赞数统计
@@ -96,9 +105,9 @@ public class SysNoticeComment {
     private Integer dislikeCount;
 
     /**
-     * 状态(0屏蔽 1正常)
+     * 状态
      */
-    private Integer status;
+    private NoticeCommentStatus status;
 
     /**
      * 是否删除(0否 1是)
@@ -108,22 +117,26 @@ public class SysNoticeComment {
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

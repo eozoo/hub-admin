@@ -13,7 +13,7 @@
 package com.cowave.hub.admin.service.rbac;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantInfoVo;
 import com.cowave.hub.admin.domain.rbac2.entity.command.*;
 import com.cowave.hub.admin.domain.rbac2.entity.query.TenantQuery;
 import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantManagerVo;
@@ -29,17 +29,17 @@ public interface SysTenantService {
     /**
      * 租户选项
      */
-    List<TenantOptionsVo> queryTenantOptions();
+    List<TenantOptionsVo> tenantOptions();
 
     /**
      * 列表
      */
-    Page<SysTenant> list(TenantQuery query, long pageIndex, long pageSize);
+    Page<TenantInfoVo> list(TenantQuery query, long pageIndex, long pageSize) throws Exception;
 
     /**
      * 详情
      */
-    SysTenant info(Integer tenantId);
+    TenantInfoVo info(Integer tenantId) throws Exception;
 
     /**
      * 新增
@@ -49,7 +49,7 @@ public interface SysTenantService {
     /**
      * 修改
      */
-    void edit(TenantUpdate tenantUpdate);
+    void update(TenantUpdate tenantUpdate);
 
     /**
      * 修改状态

@@ -9,8 +9,6 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * OAuth提供方身份展示信息
- *
  * @author shanhuiming
  */
 @Getter
@@ -23,27 +21,27 @@ public class OAuthUserVo {
     private Long id;
 
     /**
-     * 关联的本地用户ID
+     * 本地账号ID
      */
     private Integer userId;
 
     /**
-     * 外部系统稳定身份标识
+     * 身份标识
      */
     private String externalSubject;
 
     /**
-     * 外部身份头像
+     * 身份头像
      */
     private String userAvatar;
 
     /**
-     * OAuth提供方账号
+     * 身份账号
      */
     private String userAccount;
 
     /**
-     * 用户名称
+     * 身份名称
      */
     private String userName;
 

@@ -1,6 +1,7 @@
 -- 1.部门信息
 drop table if exists sys_dept;
-create table sys_dept(
+create table sys_dept
+(
     dept_id     serial primary key,
     tenant_id   int4 not null,
     dept_code   character varying(64),
@@ -37,10 +38,11 @@ comment on column sys_dept.update_time is '更新时间';
 
 -- 2.部门关系
 drop table if exists sys_dept_diagram;
-create table sys_dept_diagram(
-    parent_id int4 not null,
-    dept_id   int4 not null,
-    tenant_id int4 not null,
+create table sys_dept_diagram
+(
+    parent_id     int4                  not null,
+    dept_id       int4                  not null,
+    tenant_id     int4                  not null,
     relation_type character varying(32) not null default 'administrative',
     constraint sys_dept_diagram_pkey primary key (dept_id, parent_id, relation_type)
 );
@@ -52,9 +54,10 @@ comment on column sys_dept_diagram.relation_type is '部门关系类型，默认
 
 -- 3.岗位信息
 drop table if exists sys_post;
-create table sys_post(
+create table sys_post
+(
     post_id     serial primary key,
-    tenant_id   int4 not null,
+    tenant_id   int4                  not null,
     post_code   character varying(64),
     post_name   character varying(64) not null,
     post_level  int2 default 1,
@@ -81,10 +84,11 @@ comment on column sys_post.update_time is '更新时间';
 
 -- 4.岗位关系
 drop table if exists sys_post_diagram;
-create table sys_post_diagram(
-    parent_id int4 not null,
-    post_id   int4 not null,
-    tenant_id int4 not null,
+create table sys_post_diagram
+(
+    parent_id     int4                  not null,
+    post_id       int4                  not null,
+    tenant_id     int4                  not null,
     relation_type character varying(32) not null default 'hierarchy',
     constraint sys_post_diagram_pkey primary key (post_id, parent_id, relation_type)
 );
@@ -96,10 +100,11 @@ comment on column sys_post_diagram.relation_type is '岗位关系类型，默认
 
 -- 5.部门岗位
 drop table if exists sys_dept_post;
-create table sys_dept_post(
-    tenant_id int4 not null,
-    dept_id   int4 not null,
-    post_id   int4 not null,
+create table sys_dept_post
+(
+    tenant_id  int4 not null,
+    dept_id    int4 not null,
+    post_id    int4 not null,
     is_default int2 default 0,
     constraint sys_dept_post_pkey primary key (dept_id, post_id)
 );
@@ -115,17 +120,18 @@ drop table if exists sys_user;
 create table sys_user
 (
     user_id      serial primary key,
-    user_account character varying(64)  not null,
-    user_name    character varying(64)  not null,
+    user_account character varying(64) not null,
+    user_type    int2                  not null default 3,
+    user_name    character varying(64) not null,
     user_nick    character varying(64),
-    user_sex     int2 default 0,
+    user_sex     int2                           default 0,
     user_phone   character varying(11),
     user_email   character varying(128),
     user_avatar  character varying(1024),
     user_sign    character varying(512),
-    user_status  int2 default 1,
+    user_status  int2                           default 1,
     mfa          character varying(64),
-    is_delete    int2 not null default 0,
+    is_delete    int2                  not null default 0,
     remark       character varying(200),
     create_by    character varying(64),
     create_time  timestamptz,
@@ -138,6 +144,7 @@ comment on column sys_user.user_id is '用户id';
 comment on column sys_user.user_name is '用户名称';
 comment on column sys_user.user_nick is '用户昵称';
 comment on column sys_user.user_account is '用户账号';
+comment on column sys_user.user_type is '账号类型：1虚拟账号 2运营账号 3普通账号';
 comment on column sys_user.user_sex is '用户性别';
 comment on column sys_user.user_phone is '用户电话';
 comment on column sys_user.user_email is '用户邮箱';
@@ -155,29 +162,24 @@ comment on column sys_user.update_time is '更新时间';
 drop table if exists sys_auth_passwd;
 create table sys_auth_passwd
 (
-    passwd_id          bigserial primary key,
-    user_id            int4 not null,
-    passwd_hash        character varying(512) not null,
-    passwd_algo        character varying(32) not null default 'bcrypt',
-    is_current         int2 not null default 1,
-    need_change        int2 not null default 0,
-    effective_time     timestamptz not null default current_timestamp,
-    expire_time        timestamptz,
-    invalid_time       timestamptz,
-    change_source      character varying(32) not null default 'self',
-    create_by          character varying(64),
-    create_time        timestamptz not null default current_timestamp,
-    update_by          character varying(64),
-    update_time        timestamptz
+    passwd_id      bigserial primary key,
+    user_id        int4                   not null,
+    passwd_hash    character varying(512) not null,
+    passwd_algo    character varying(32)  not null default 'bcrypt',
+    is_current     int2                   not null default 1,
+    need_change    int2                   not null default 0,
+    effective_time timestamptz            not null default current_timestamp,
+    expire_time    timestamptz,
+    invalid_time   timestamptz,
+    change_source  character varying(32)  not null default 'self',
+    create_by      character varying(64),
+    create_time    timestamptz            not null default current_timestamp,
+    update_by      character varying(64),
+    update_time    timestamptz
 );
-create unique index sys_auth_passwd_current_uq
-    on sys_auth_passwd(user_id)
-    where is_current = 1;
-create index sys_auth_passwd_history
-    on sys_auth_passwd(user_id, create_time desc);
-create index sys_auth_passwd_expire
-    on sys_auth_passwd(expire_time)
-    where is_current = 1 and expire_time is not null;
+create unique index sys_auth_passwd_current_uq on sys_auth_passwd(user_id) where is_current = 1;
+create index sys_auth_passwd_history on sys_auth_passwd(user_id, create_time desc);
+create index sys_auth_passwd_expire on sys_auth_passwd(expire_time) where is_current = 1 and expire_time is not null;
 comment on table sys_auth_passwd is '用户本地密码凭据及历史记录';
 comment on column sys_auth_passwd.passwd_id is '密码记录id';
 comment on column sys_auth_passwd.user_id is '全局用户id';
@@ -198,9 +200,9 @@ comment on column sys_auth_passwd.update_time is '更新时间';
 drop table if exists sys_user_diagram;
 create table sys_user_diagram
 (
-    parent_id int4 not null,
-    user_id   int4 not null,
-    tenant_id int4 not null,
+    parent_id     int4                  not null,
+    user_id       int4                  not null,
+    tenant_id     int4                  not null,
     relation_type character varying(32) not null default 'direct',
     constraint sys_user_diagram_pkey primary key (tenant_id, user_id, parent_id, relation_type)
 );
@@ -212,7 +214,8 @@ comment on column sys_user_diagram.relation_type is '用户上下级关系类型
 
 -- 9.用户部门
 drop table if exists sys_user_dept;
-create table sys_user_dept(
+create table sys_user_dept
+(
     tenant_id  int4 not null,
     user_id    int4 not null,
     dept_id    int4 not null,
@@ -231,14 +234,15 @@ comment on column sys_user_dept.is_leader is '是否部门负责人';
 
 -- 10.角色信息
 drop table if exists sys_role;
-create table sys_role(
+create table sys_role
+(
     role_id     serial primary key,
-    tenant_id   int4 not null,
+    tenant_id   int4                   not null,
     role_code   character varying(100) not null,
     role_name   character varying(64)  not null,
     role_type   character varying(64),
-    role_status int2 not null default 1,
-    is_template int2 not null default 0,
+    role_status int2                   not null default 1,
+    is_template int2                   not null default 0,
     remark      character varying(200),
     create_by   character varying(64),
     create_time timestamptz,
@@ -262,13 +266,14 @@ comment on column sys_role.update_time is '更新时间';
 
 -- 11.用户角色
 drop table if exists sys_user_role;
-create table sys_user_role(
-    tenant_id   int4 not null,
-    user_id     int4 not null,
-    role_id     int4 not null,
-    grant_type  character varying(32) not null default 'direct',
-    granted_by  character varying(64),
-    granted_time timestamptz not null default current_timestamp,
+create table sys_user_role
+(
+    tenant_id    int4                  not null,
+    user_id      int4                  not null,
+    role_id      int4                  not null,
+    grant_type   character varying(32) not null default 'direct',
+    granted_by   character varying(64),
+    granted_time timestamptz           not null default current_timestamp,
     constraint sys_user_role_pkey primary key (tenant_id, user_id, role_id)
 );
 comment on table sys_user_role is '用户角色';
@@ -284,22 +289,22 @@ drop table if exists sys_menu;
 create table sys_menu
 (
     menu_id      serial primary key,
-    parent_id    int4                   default 0,
+    parent_id    int4                           default 0,
     tenant_id    int4                  not null,
     menu_module  character varying(64),
     menu_name    character varying(64) not null,
-    menu_order   integer                default 0,
+    menu_order   integer                        default 0,
     menu_permit  character varying(255),
-    menu_path    character varying(255) default '#',
+    menu_path    character varying(255)         default '#',
     menu_param   character varying(255),
     menu_type    char(1)               not null,
-    menu_icon    character varying(100) default '#',
+    menu_icon    character varying(100)         default '#',
     component    character varying(255),
-    menu_status  int2                   default 1,
-    is_frame     int2                   default 1,
-    is_cache     int2                   default 1,
-    is_visible   int2                   default 1,
-    is_protected int2                   default 1,
+    menu_status  int2                           default 1,
+    is_frame     int2                           default 1,
+    is_cache     int2                           default 1,
+    is_visible   int2                           default 1,
+    is_protected int2                           default 1,
     is_template  int2                  not null default 0,
     remark       character varying(255),
     create_by    character varying(64),
@@ -357,7 +362,7 @@ create table sys_scope
     tenant_id     int4 not null,
     scope_name    character varying(255),
     scope_module  character varying(64),
-    scope_status  int2 default 1,
+    scope_status  int2  default 1,
     scope_content jsonb default '{}',
     remark        varchar(200),
     create_by     character varying(64),
@@ -379,12 +384,12 @@ drop table if exists sys_auth_ldap;
 create table sys_auth_ldap
 (
     ldap_id          serial primary key,
-    ldap_status      int2 not null default 0,
+    ldap_status      int2                  not null default 0,
     ldap_url         character varying(256),
     ldap_user        character varying(128),
     ldap_passwd      character varying(128),
     base_dn          character varying(256),
-    readonly         int2 not null default 0,
+    readonly         int2                  not null default 0,
     user_dn          character varying(256),
     user_class       character varying(64),
     account_property character varying(64),
@@ -396,7 +401,7 @@ create table sys_auth_ldap
     dept_property    character varying(64),
     leader_property  character varying(64),
     info_property    character varying(64),
-    environment      jsonb not null default '{}'::jsonb,
+    environment      jsonb                 not null default '{}'::jsonb,
     create_by        character varying(64),
     create_time      timestamptz,
     update_by        character varying(64),
@@ -437,7 +442,7 @@ create table sys_auth_provider
     provider_name   character varying(64) not null,
     provider_icon   character varying(512),
     provider_tip    character varying(256),
-    provider_sort   int4 not null default 0,
+    provider_sort   int4                  not null default 0,
     link_url        character varying(512),
     client_id       character varying(128),
     client_secret   character varying(512),
@@ -446,21 +451,20 @@ create table sys_auth_provider
     grant_type      character varying(64),
     response_type   character varying(64),
     auth_scope      character varying(256),
-    provider_config jsonb not null default '{}'::jsonb,
-    status          int2 not null default 1,
+    corp_id         character varying(128),
+    agent_id        int8,
+    status          int2                  not null default 1,
     create_by       character varying(64),
-    create_time     timestamptz not null default current_timestamp,
+    create_time     timestamptz           not null default current_timestamp,
     update_by       character varying(64),
     update_time     timestamptz
 );
-create unique index sys_auth_provider_code_uq
-    on sys_auth_provider(provider_code);
-create index sys_auth_provider_entry
-    on sys_auth_provider(status, provider_sort);
-comment on table sys_auth_provider is '全局认证及登录入口提供方，OAuth仅为其中一种类型';
-comment on column sys_auth_provider.provider_id is '认证提供方id';
-comment on column sys_auth_provider.provider_code is '全局唯一提供方编码，如cowave、gitlab、wechat';
-comment on column sys_auth_provider.provider_type is '提供方类型，如oauth、oidc、saml、link';
+create unique index sys_auth_provider_code_uq on sys_auth_provider(provider_code);
+create index sys_auth_provider_entry on sys_auth_provider(status, provider_sort);
+comment on table sys_auth_provider is '全局认证提供方，OAuth仅为其中一种类型';
+comment on column sys_auth_provider.provider_id is '认证方id';
+comment on column sys_auth_provider.provider_code is '全局唯一认证方编码，如gitlab、wechat、dingtalk';
+comment on column sys_auth_provider.provider_type is '认证方类型，如oauth、oidc、saml、link';
 comment on column sys_auth_provider.provider_name is '登录入口名称';
 comment on column sys_auth_provider.provider_icon is '登录入口图标';
 comment on column sys_auth_provider.provider_tip is '登录入口提示';
@@ -473,7 +477,8 @@ comment on column sys_auth_provider.redirect_url is 'OAuth应用回调地址';
 comment on column sys_auth_provider.grant_type is 'OAuth授权类型';
 comment on column sys_auth_provider.response_type is 'OAuth响应类型';
 comment on column sys_auth_provider.auth_scope is 'OAuth授权范围';
-comment on column sys_auth_provider.provider_config is '不同认证类型的扩展配置';
+comment on column sys_auth_provider.corp_id is '企业id';
+comment on column sys_auth_provider.agent_id is '企业应用id';
 comment on column sys_auth_provider.status is '状态 0关闭 1开启';
 comment on column sys_auth_provider.create_by is '创建人';
 comment on column sys_auth_provider.create_time is '创建时间';
@@ -489,6 +494,8 @@ create table sys_auth_identity
     ldap_id          int4,
     provider_id      int4,
     external_subject character varying(256) not null,
+    corp_id          character varying(128),
+    member_id        character varying(128),
     user_account     character varying(128) not null,
     user_passwd      character varying(256),
     user_name        character varying(128),
@@ -506,20 +513,17 @@ create table sys_auth_identity
     create_time      timestamptz            not null default current_timestamp,
     update_time      timestamptz
 );
-create unique index sys_auth_identity_ldap_subject_uq
-    on sys_auth_identity(ldap_id, external_subject)
-    where ldap_id is not null;
-create unique index sys_auth_identity_provider_subject_uq
-    on sys_auth_identity(provider_id, external_subject)
-    where provider_id is not null;
-create index sys_auth_identity_user
-    on sys_auth_identity(user_id, auth_status);
-comment on table sys_auth_identity is '用户外部身份，统一保存LDAP和认证提供方身份';
+create unique index sys_auth_identity_ldap_subject_uq on sys_auth_identity(ldap_id, external_subject) where ldap_id is not null;
+create unique index sys_auth_identity_provider_subject_uq on sys_auth_identity(provider_id, external_subject) where provider_id is not null;
+create index sys_auth_identity_user on sys_auth_identity(user_id, auth_status);
+comment on table sys_auth_identity is '用户外部身份，统一保存LDAP和认证方身份';
 comment on column sys_auth_identity.id is '外部身份id';
 comment on column sys_auth_identity.user_id is '绑定的全局用户id';
 comment on column sys_auth_identity.ldap_id is 'LDAP配置id，LDAP身份使用';
-comment on column sys_auth_identity.provider_id is '认证提供方id，外部认证身份使用';
+comment on column sys_auth_identity.provider_id is '认证方id，外部认证身份使用';
 comment on column sys_auth_identity.external_subject is '外部系统稳定用户标识，如entryUUID或OAuth subject';
+comment on column sys_auth_identity.corp_id is '身份所属企业id';
+comment on column sys_auth_identity.member_id is '企业成员标识';
 comment on column sys_auth_identity.user_account is '外部系统用户账号';
 comment on column sys_auth_identity.user_passwd is '外部身份密码，LDAP同步场景可正常保存';
 comment on column sys_auth_identity.user_name is '外部系统用户名称';
@@ -542,12 +546,12 @@ drop table if exists sys_auth_app;
 create table sys_auth_app
 (
     app_id        serial primary key,
-    tenant_id     int4 not null,
+    tenant_id     int4                  not null,
     app_name      character varying(64) not null,
     app_type      character varying(32) not null default 'oauth',
     app_visible   character varying(32) not null default 'sys',
-    app_status    int2 not null default 1,
-    app_sort      int4 not null default 0,
+    app_status    int2                  not null default 1,
+    app_sort      int4                  not null default 0,
     card_name     character varying(64),
     card_icon     character varying(128),
     link_url      character varying(512),
@@ -587,23 +591,23 @@ drop table if exists sys_auth_app_menu;
 create table sys_auth_app_menu
 (
     menu_id      serial primary key,
-    parent_id    int4 default 0,
-    tenant_id    int4 not null,
-    app_id       int4 not null,
+    parent_id    int4                           default 0,
+    tenant_id    int4                  not null,
+    app_id       int4                  not null,
     menu_module  character varying(64),
     menu_name    character varying(64) not null,
-    menu_order   int4 not null default 0,
+    menu_order   int4                  not null default 0,
     menu_permit  character varying(255),
-    menu_path    character varying(255) default '#',
+    menu_path    character varying(255)         default '#',
     menu_param   character varying(255),
-    menu_type    char(1) not null,
-    menu_icon    character varying(100) default '#',
+    menu_type    char(1)               not null,
+    menu_icon    character varying(100)         default '#',
     component    character varying(255),
-    menu_status  int2 not null default 1,
-    is_frame     int2 not null default 1,
-    is_cache     int2 not null default 1,
-    is_visible   int2 not null default 1,
-    is_protected int2 not null default 1,
+    menu_status  int2                  not null default 1,
+    is_frame     int2                  not null default 1,
+    is_cache     int2                  not null default 1,
+    is_visible   int2                  not null default 1,
+    is_protected int2                  not null default 1,
     remark       character varying(255),
     create_by    character varying(64),
     create_time  timestamptz,
@@ -670,15 +674,15 @@ drop table if exists sys_user_token;
 create table sys_user_token
 (
     token_id     serial primary key,
-    tenant_id    int4 not null,
-    user_id      int4 not null,
-    token_name   character varying(128) not null,
+    tenant_id    int4                    not null,
+    user_id      int4                    not null,
+    token_name   character varying(128)  not null,
     token_value  character varying(1024) not null,
-    token_status int2 not null default 1,
+    token_status int2                    not null default 1,
     expire_time  timestamptz,
     ip_rule      character varying(512),
     create_by    character varying(64),
-    create_time  timestamptz not null default current_timestamp,
+    create_time  timestamptz             not null default current_timestamp,
     update_by    character varying(64),
     update_time  timestamptz
 );
@@ -701,10 +705,10 @@ comment on column sys_user_token.update_time is '更新时间';
 drop table if exists sys_user_token_menu;
 create table sys_user_token_menu
 (
-    tenant_id int4 not null,
-    token_id int4 not null,
-    permit   character varying(255) not null,
-    scope_id int4,
+    tenant_id int4                   not null,
+    token_id  int4                   not null,
+    permit    character varying(255) not null,
+    scope_id  int4,
     constraint sys_user_token_menu_pkey primary key (tenant_id, token_id, permit)
 );
 comment on table sys_user_token_menu is '用户API Token权限';

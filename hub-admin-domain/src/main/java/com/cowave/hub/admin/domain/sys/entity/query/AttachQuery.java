@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.sys.entity.query;
 
+import com.cowave.hub.admin.domain.sys.enums.AttachType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,7 +39,7 @@ public class AttachQuery {
     /**
      * 附件类型
      */
-    private String attachType;
+    private AttachType attachType;
 
     /**
      * 开始时间

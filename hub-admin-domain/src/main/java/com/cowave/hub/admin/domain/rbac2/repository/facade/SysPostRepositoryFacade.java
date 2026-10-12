@@ -10,7 +10,7 @@ import java.util.List;
 public interface SysPostRepositoryFacade {
 
     /**
-     * 按ID批量查询租户岗位
+     * ID批量查询岗位名称
      */
     List<SysPost> queryByIds(Integer tenantId, List<Integer> postIds);
 }

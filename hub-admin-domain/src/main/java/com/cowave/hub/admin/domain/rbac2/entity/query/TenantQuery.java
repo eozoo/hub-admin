@@ -13,14 +13,9 @@ import lombok.Setter;
 public class TenantQuery {
 
     /**
-     * 租户编码
+     * 租户编码或名称
      */
-    private String tenantCode;
-
-    /**
-     * 租户名称
-     */
-    private String tenantName;
+    private String keyword;
 
     /**
      * 租户类型

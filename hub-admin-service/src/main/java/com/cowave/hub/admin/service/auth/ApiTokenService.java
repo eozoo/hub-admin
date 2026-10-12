@@ -24,22 +24,22 @@ import java.util.List;
 public interface ApiTokenService {
 
     /**
-     * 当前用户可授权的API权限树
+     * Api令牌权限集
      */
     List<Tree<Integer>> getApiTree();
 
     /**
-     * 列表
+     * Api令牌列表
      */
     List<ApiTokenVo> listApiToken();
 
     /**
-     * 创建用户令牌
+     * 创建Api令牌
      */
-    String creatApiToken(ApiTokenCreate tokenCreate);
+    String createApiToken(ApiTokenCreate tokenCreate);
 
     /**
-     * 删除用户令牌
+     * 删除Api令牌
      */
     void deleteApiToken(Integer tokenId);
 

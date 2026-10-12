@@ -12,9 +12,8 @@
  */
 package com.cowave.hub.admin.controller.sys;
 
-import com.cowave.hub.admin.domain.sys.entity.vo.SelectOptionVo;
+import com.cowave.hub.admin.domain.sys.entity.vo.ModuleTreeVo;
 import com.cowave.hub.admin.service.sys.SysModuleService;
-import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.http.client.response.Response;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -41,7 +40,7 @@ public class SysModuleController {
 	 * 领域模块树
 	 */
 	@GetMapping("/tree")
-	public Response<Collection<SelectOptionVo>> tree() {
-		return Response.success(moduleService.queryModuleTree(Access.tenantId()));
+	public Response<Collection<ModuleTreeVo>> tree() {
+		return Response.success(moduleService.tree());
 	}
 }

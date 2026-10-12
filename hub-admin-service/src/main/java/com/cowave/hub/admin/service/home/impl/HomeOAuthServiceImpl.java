@@ -22,7 +22,6 @@ import com.cowave.hub.admin.domain.home.repository.facade.HubMemberRepositoryFac
 import com.cowave.hub.admin.domain.home.repository.facade.HubOAuthRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac.repository.facade.SysRoleRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
 import com.cowave.hub.admin.service.home.HomeOAuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -43,7 +42,6 @@ public class HomeOAuthServiceImpl implements HomeOAuthService {
     private final SysRoleRepositoryFacade roleRepositoryFacade;
     private final SysTenantRepositoryFacade tenantRepositoryFacade;
     private final UserDetailsRepositoryFacade userDetailsRepositoryFacade;
-    private final SysOperationBiz operationBiz;
 
     @Override
     public List<HubOAuthVo> oauthList(String tenantId) {
@@ -115,7 +113,6 @@ public class HomeOAuthServiceImpl implements HomeOAuthService {
 //                .opAction(LOGIN)
 //                .desc("会员登录：" + hubMember.getMemberAccount())
 //                .build();
-//        operationBiz.createOperation(operationInfo, null);
 //        return userDetails;
         return null;
     }

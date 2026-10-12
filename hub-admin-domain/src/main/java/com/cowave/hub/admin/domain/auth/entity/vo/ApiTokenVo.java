@@ -34,4 +34,16 @@ public class ApiTokenVo extends SysUserToken {
      */
     private List<String> permits;
 
+    public static ApiTokenVo fromToken(SysUserToken token) {
+        ApiTokenVo vo = new ApiTokenVo();
+        vo.setTokenId(token.getTokenId());
+        vo.setTokenName(token.getTokenName());
+        vo.setTenantId(token.getTenantId());
+        vo.setUserId(token.getUserId());
+        vo.setTokenStatus(token.getTokenStatus());
+        vo.setExpireTime(token.getExpireTime());
+        vo.setIpRule(token.getIpRule());
+        vo.setCreateTime(token.getCreateTime());
+        return vo;
+    }
 }

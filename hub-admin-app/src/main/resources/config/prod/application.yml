@@ -28,10 +28,5 @@ spring:
     secretKey: ${minio_secretKey:admin123}
   socket-io:
     port: ${socket_port:19011}
-  mail:
-    host: smtp.163.com
-    username: cowaveAdmin@163.com
-    password: WKTSJr7Wn9qhcUzv
-
 flowable:
   database-schema-update: true

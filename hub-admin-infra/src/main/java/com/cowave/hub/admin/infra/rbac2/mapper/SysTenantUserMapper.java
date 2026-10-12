@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.Date;
+
 /**
  * @author shanhuiming
  */
@@ -23,23 +25,23 @@ public interface SysTenantUserMapper extends BaseMapper<SysTenantUser> {
      */
     @Insert("""
             insert into sys_tenant_user
-                (tenant_id, user_id, user_type, user_code, display_name, status, is_default,
-                 join_time, create_by, create_time)
-            values (#{tenantId}, #{userId}, #{userType}, #{userCode}, #{userName}, 1,
+                (tenant_id, user_id, user_code, status, is_default,
+                 join_time, create_by, create_time, update_by, update_time)
+            values (#{tenantId}, #{userId}, #{userCode}, 1,
                     case when exists (select 1 from sys_tenant_user
                         where user_id = #{userId} and is_default = 1 and status = 1)
-                        then 0 else 1 end, current_timestamp, #{operator}, current_timestamp)
+                        then 0 else 1 end, #{operationTime}, #{operator}, #{operationTime}, #{operator}, #{operationTime})
             on conflict (tenant_id, user_id) do update
-                set leave_time = null, status = 1, join_time = current_timestamp,
+                set leave_time = null, status = 1, join_time = #{operationTime},
                     is_default = case when exists (select 1 from sys_tenant_user other
                         where other.user_id = #{userId} and other.tenant_id <> #{tenantId}
                         and other.is_default = 1 and other.status = 1) then 0 else sys_tenant_user.is_default end,
-                    update_by = #{operator}, update_time = current_timestamp
+                    update_by = #{operator}, update_time = #{operationTime}
                 where sys_tenant_user.leave_time is not null
             """)
     int joinMember(@Param("tenantId") Integer tenantId, @Param("userId") Integer userId,
-                    @Param("userCode") String userCode, @Param("userName") String userName,
-                    @Param("userType") String userType, @Param("operator") String operator);
+                    @Param("userCode") String userCode, @Param("operator") String operator,
+                    @Param("operationTime") Date operationTime);
 
     /**
      * 查询用户登录时使用的租户及主部门
@@ -49,9 +51,9 @@ public interface SysTenantUserMapper extends BaseMapper<SysTenantUser> {
                 select t.tenant_id,
                        t.tenant_code,
                        t.tenant_type,
-                       tu.user_type,
+                       u.user_type,
                        tu.user_code,
-                       coalesce(tu.display_name, u.user_name) as display_name,
+                       u.user_name,
                        d.dept_id,
                        d.dept_code,
                        d.dept_name,
@@ -80,7 +82,7 @@ public interface SysTenantUserMapper extends BaseMapper<SysTenantUser> {
                    tenant_code,
                    user_type,
                    user_code,
-                   display_name,
+                   user_name,
                    dept_id,
                    dept_code,
                    dept_name
@@ -102,9 +104,9 @@ public interface SysTenantUserMapper extends BaseMapper<SysTenantUser> {
     @Select("""
             select t.tenant_id,
                    t.tenant_code,
-                   tu.user_type,
+                   u.user_type,
                    tu.user_code,
-                   coalesce(tu.display_name, u.user_name) as display_name,
+                   u.user_name,
                    d.dept_id,
                    d.dept_code,
                    d.dept_name

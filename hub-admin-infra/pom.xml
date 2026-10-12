@@ -17,6 +17,11 @@
             <artifactId>hub-admin-domain</artifactId>
             <version>1.0.3</version>
         </dependency>
+        <!-- mail -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
         <!-- mybatis -->
         <dependency>
             <groupId>org.mybatis.spring.boot</groupId>

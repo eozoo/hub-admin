@@ -60,7 +60,17 @@ public class AdminRedisKeys {
     /**
      * 账号绑定凭证
      */
-    public static final String AUTH_EXTERNAL_BIND = "hub-admin:auth:bind:%s";
+    public static final String AUTH_EXTERNAL_REGISTER = "hub-admin:auth:register:%s";
+
+    /**
+     * 钉钉应用令牌
+     */
+    public static final String DINGTALK_APP_TOKEN = "hub-admin:platform:dingtalk:token:%s";
+
+    /**
+     * 企业微信应用令牌
+     */
+    public static final String WECHAT_APP_TOKEN = "hub-admin:platform:wechat:token:%s";
 
     /**
      * OAuth2授权state

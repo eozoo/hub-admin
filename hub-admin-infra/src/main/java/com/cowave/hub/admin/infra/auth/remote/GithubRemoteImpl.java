@@ -28,8 +28,8 @@ public class GithubRemoteImpl implements GithubRemote {
         HttpAsserts.isTrue(tokenResponse.isSuccess(), INTERNAL_SERVER_ERROR, tokenResponse.getMessage());
         // 令牌兑换用户信息
         GithubToken token = tokenResponse.getBody();
-        HttpAsserts.notNull(token, INTERNAL_SERVER_ERROR, "GitHub token response is empty");
-        HttpAsserts.notNull(token.getAccessToken(), INTERNAL_SERVER_ERROR, "GitHub access token is empty");
+        HttpAsserts.notNull(token, INTERNAL_SERVER_ERROR, "{admin.auth.oauth.token.empty}", "GitHub");
+        HttpAsserts.notBlank(token.getAccessToken(), INTERNAL_SERVER_ERROR, "{admin.auth.oauth.accessToken.empty}", "GitHub");
         HttpResponse<GithubUser> userResponse = githubRemoteClient.getUser(token.getAccessToken());
         HttpAsserts.isTrue(userResponse.isSuccess(), INTERNAL_SERVER_ERROR, userResponse.getMessage());
         return userResponse.getBody();

@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.service.rbac.impl;
 
+import com.cowave.hub.admin.domain.rbac2.entity.vo.UserDirectoryVo;
+
 import cn.hutool.core.lang.tree.Tree;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.rbac.biz.SysUserBiz;
@@ -29,7 +31,6 @@ import com.cowave.hub.admin.domain.sys.repository.facade.SysConfigRepositoryFaca
 import com.cowave.hub.admin.service.rbac.SysUserService;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.operation.OperationContext;
-import com.cowave.zoo.framework.access.security.BearerTokenService;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import com.cowave.zoo.http.client.response.Response;
 import lombok.RequiredArgsConstructor;
@@ -50,11 +51,14 @@ import static com.cowave.zoo.http.client.constants.HttpCode.*;
 @Service
 @RequiredArgsConstructor
 public class SysUserServiceImpl implements SysUserService {
+    private final com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade userOptionsRepositoryFacade;
+    private final com.cowave.hub.admin.domain.rbac2.repository.facade.SysDeptRepositoryFacade deptOptionsRepositoryFacade;
+    private final com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade tenantOptionsRepositoryFacade;
+
     private final SysUserBiz userBiz;
     private final SysUserRepositoryFacade userRepositoryFacade;
 	private final SysConfigRepositoryFacade configRepositoryFacade;
 	private final PasswordEncoder passwordEncoder;
-    private final BearerTokenService bearerTokenService;
 
     @Override
     public Response.Page<UserListPto> list(String tenantId, UserQuery query) {
@@ -147,12 +151,12 @@ public class SysUserServiceImpl implements SysUserService {
 
     @CacheEvict(value = {USER_DIAGRAM, DEPT_USER_DIAGRAM}, key = "#tenantId")
     @Override
-    public void importUsers(String tenantId, List<SysUser> list, boolean overwrite) {
+    public void importUsers(Integer tenantId, List<SysUser> list, boolean overwrite) {
         String passwd = configRepositoryFacade.queryConfigValue(tenantId, "hub.initPassword");
         for (SysUser sysUser : list) {
-            sysUser.setTenantId(tenantId);
+//            sysUser.setTenantId(tenantId); TODO
             sysUser.setUserType(UserType.SYS);
-            sysUser.setUserCode(UserType.SYS.newCode(tenantId, sysUser.getUserAccount()));
+//            sysUser.setUserCode(UserType.SYS.newCode(tenantId, sysUser.getUserAccount())); TODO
             sysUser.setUserPasswd(passwordEncoder.encode(passwd));
             sysUser.setCreateBy(Access.userCode());
             sysUser.setCreateTime(Access.accessTime());
@@ -189,4 +193,13 @@ public class SysUserServiceImpl implements SysUserService {
     public Page<SysUser> queryUserOptions(String tenantId, UserMemberQuery query) {
         return userRepositoryFacade.queryUserOptions(tenantId, query);
     }
+
+    @Override
+    public List<UserDirectoryVo> userOptions() {
+        Integer tenantId = Access.tenantId();
+        return UserDirectoryVo.fromUsers(deptOptionsRepositoryFacade.queryDeptOptions(tenantId),
+                deptOptionsRepositoryFacade.queryDeptParents(tenantId), userOptionsRepositoryFacade.queryUserOptions(tenantId),
+                userOptionsRepositoryFacade.queryDeptMemberships(tenantId), tenantId, tenantOptionsRepositoryFacade.queryById(tenantId).getTenantName());
+    }
+
 }

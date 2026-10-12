@@ -14,7 +14,7 @@ package com.cowave.hub.admin.controller.rbac;
 
 import com.cowave.hub.admin.domain.rbac2.entity.query.TenantQuery;
 import com.cowave.hub.admin.domain.rbac2.entity.command.*;
-import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantInfoVo;
 import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantManagerVo;
 import com.cowave.hub.admin.domain.rbac2.entity.vo.TenantOptionsVo;
 import com.cowave.zoo.http.client.response.Response;
@@ -25,10 +25,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Max;
 
 /**
  * 租户
@@ -48,27 +44,31 @@ public class SysTenantController {
      */
     @GetMapping("/options")
     public Response<List<TenantOptionsVo>> tenantOptions() {
-        return Response.success(tenantService.queryTenantOptions());
+        return Response.success(tenantService.tenantOptions());
     }
 
     /**
      * 列表
+     *
+     * @param pageIndex 页码
+     * @param pageSize 每页条数
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:query')")
     @GetMapping
-    public Response<Response.Page<SysTenant>> list(
-            @RequestParam(name = "pageIndex", defaultValue = "1") @Min(1) long pageIndex,
-            @RequestParam(name = "pageSize", defaultValue = "10") @Min(1) @Max(100) long pageSize,
-            TenantQuery query) {
+    public Response<Response.Page<TenantInfoVo>> list(@RequestParam(defaultValue = "1") long pageIndex,
+                                                      @RequestParam(defaultValue = "10") long pageSize,
+                                                      TenantQuery query) throws Exception {
         return Response.page(tenantService.list(query, pageIndex, pageSize));
     }
 
     /**
      * 详情
+     *
+     * @param tenantId 租户id
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:query')")
     @GetMapping("/{tenantId}")
-    public Response<SysTenant> info(@PathVariable(name = "tenantId") Integer tenantId) {
+    public Response<TenantInfoVo> info(@PathVariable Integer tenantId) throws Exception {
         return Response.success(tenantService.info(tenantId));
     }
 
@@ -87,8 +87,8 @@ public class SysTenantController {
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:edit')")
     @PatchMapping
-    public Response<Void> edit(@Validated @RequestBody TenantUpdate tenantUpdate) {
-        tenantService.edit(tenantUpdate);
+    public Response<Void> update(@Validated @RequestBody TenantUpdate tenantUpdate) {
+        tenantService.update(tenantUpdate);
         return Response.success();
     }
 
@@ -104,13 +104,16 @@ public class SysTenantController {
 
     /**
      * 管理员列表
+     *
+     * @param tenantId 租户id
+     * @param pageIndex 页码
+     * @param pageSize 每页条数
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:manager:query')")
     @GetMapping("/manager/{tenantId}")
-    public Response<Response.Page<TenantManagerVo>> listManager(
-            @PathVariable(name = "tenantId") Integer tenantId,
-            @RequestParam(name = "pageIndex", defaultValue = "1") @Min(1) long pageIndex,
-            @RequestParam(name = "pageSize", defaultValue = "10") @Min(1) @Max(100) long pageSize) {
+    public Response<Response.Page<TenantManagerVo>> listManager(@PathVariable Integer tenantId,
+                                                                @RequestParam(defaultValue = "1") long pageIndex,
+                                                                @RequestParam(defaultValue = "10") long pageSize) {
         return Response.page(tenantService.listManager(tenantId, pageIndex, pageSize));
     }
 
@@ -147,11 +150,12 @@ public class SysTenantController {
 
     /**
      * 租户管理员候选人
+     *
+     * @param keyword 用户搜索关键词
      */
     @PreAuthorize("@permits.hasPermit('sys:tenant:manager:create')")
     @GetMapping("/manager/users/options")
-    public Response<List<TenantManagerVo>> managerCandidates(
-            @RequestParam(name = "keyword") @NotBlank @Size(max = 64) String keyword) {
+    public Response<List<TenantManagerVo>> managerCandidates(String keyword) {
         return Response.success(tenantService.managerCandidates(keyword));
     }
 }

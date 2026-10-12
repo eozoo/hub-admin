@@ -12,137 +12,121 @@
  */
 package com.cowave.hub.admin.domain.sys.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentStyle;
-import com.alibaba.excel.annotation.write.style.HeadFontStyle;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.alibaba.excel.enums.poi.HorizontalAlignmentEnum;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.zoo.framework.support.excel.StringConverter;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac.enums.converter.EnableStatusConverter;
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
-import com.cowave.hub.admin.domain.rbac.enums.converter.YesNoConverter;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
 
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.NO;
-
 /**
+ * 字典项
+ *
  * @author shanhuiming
  */
-@ExcelIgnoreUnannotated
-@HeadRowHeight(20)
-@ColumnWidth(20)
-@HeadFontStyle(fontHeightInPoints = 10)
-@ContentStyle(horizontalAlignment = HorizontalAlignmentEnum.LEFT)
 @Getter
 @Setter
 public class SysDict {
 
     /**
-	 * id
-	 */
-	@TableId(type = IdType.AUTO)
-	private Long id;
-
-	/**
-	 * 租户id
-	 */
-	private String tenantId;
-
-	/**
-	 * 所属类型编码
-	 */
-	private String typeCode;
+     * 字典项id
+     */
+    @TableId(type = IdType.AUTO)
+    private Long dictId;
 
     /**
-     * 字典码
+     * 租户id
      */
-	@ExcelProperty("字典码")
+    private Integer tenantId;
+
+    /**
+     * 所属类型编码
+     */
+    private String typeCode;
+
+    /**
+     * 类型内唯一字典项编码
+     */
     private String dictCode;
 
     /**
-	 * 字典名称
-	 */
-	@ExcelProperty("字典名称")
-	private String dictName;
-
-    /**
-     * 字典值
+     * 字典项名称
      */
-	@ExcelProperty(value = "字典值", converter = StringConverter.class)
-    private Object dictValue;
-
-	/**
-	 * 值类型
-	 */
-	@ExcelProperty(value = "值类型")
-	private String valueType;
-
-	/**
-	 * 值转换器
-	 */
-	@ColumnWidth(60)
-	@ExcelProperty(value = "值转换器")
-	private String valueParser;
+    private String dictName;
 
     /**
-	 * 字典排序
-	 */
-	@ExcelProperty("字典排序")
-	private Integer dictOrder;
-
-	/**
-	 * css样式
-	 */
-	private String css;
-
-    /**
-     * 是否默认值
+     * 字典项值
      */
-	@ExcelProperty(value = "是否默认值", converter = YesNoConverter.class)
-    private YesNo isDefault = NO;
+    private String dictValue;
 
-	/**
+    /**
+     * 值类型，默认string
+     */
+    private String valueType;
+
+    /**
+     * 值转换器
+     */
+    private String valueParser;
+
+    /**
+     * 字典项排序
+     */
+    private Integer dictOrder;
+
+    /**
+     * 是否类型内默认项 1是 0否
+     */
+    private Integer isDefault;
+
+    /**
+     * 展示样式
+     */
+    private String css;
+
+    /**
      * 状态
      */
-	@ExcelProperty(value = "字典状态", converter = EnableStatusConverter.class)
     private EnableStatus status;
 
     /**
-	 * 备注
-	 */
-	@ColumnWidth(80)
-	@ExcelProperty("备注")
-	private String remark;
+     * 是否新租户模板数据 1是 0否，仅system租户有效，复制后置0
+     */
+    private Integer isTemplate;
+
+    /**
+     * 备注
+     */
+    private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
-
 }

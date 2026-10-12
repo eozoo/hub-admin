@@ -29,7 +29,7 @@ create unique index hub_oauth_unique on hub_oauth(tenant_id, oauth_provider);
 comment on table hub_oauth is '会员三方授权入口';
 comment on column hub_oauth.oauth_id is 'id';
 comment on column hub_oauth.tenant_id is '租户id';
-comment on column hub_oauth.oauth_provider is '授权提供方 cowave/gitlab/qq/wechat';
+comment on column hub_oauth.oauth_provider is '授权认证方 cowave/gitlab/qq/wechat';
 comment on column hub_oauth.oauth_type is '入口类型 oauth/link';
 comment on column hub_oauth.oauth_name is '入口名称';
 comment on column hub_oauth.oauth_icon is '入口图标';

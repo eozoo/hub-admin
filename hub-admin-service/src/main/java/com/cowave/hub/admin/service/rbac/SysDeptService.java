@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.service.rbac;
 
+import com.cowave.hub.admin.domain.rbac2.entity.vo.DeptTreeVo;
+
 import cn.hutool.core.lang.tree.Tree;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.rbac.entity.SysDept;
@@ -124,4 +126,10 @@ public interface SysDeptService {
      * 部门名称查询
      */
     List<String> queryNamesById(String tenantId, List<Integer> deptIds);
+
+    /**
+     * 部门选项
+     */
+    List<DeptTreeVo> deptOptions();
+
 }

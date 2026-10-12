@@ -25,7 +25,6 @@ import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
 import com.cowave.hub.admin.domain.rbac2.entity.SysUserRole;
 import com.cowave.hub.admin.domain.rbac2.entity.pto.PermitScopePto;
 import com.cowave.hub.admin.domain.rbac2.entity.pto.TenantAccessPto;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.cowave.hub.admin.domain.rbac2.enums.RoleGrant;
 import com.cowave.hub.admin.domain.rbac2.repository.facade.SysMenuRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac2.repository.facade.SysRoleRepositoryFacade;
@@ -42,7 +41,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -57,7 +55,6 @@ import static com.cowave.zoo.framework.access.security.Permission.ROLE_ADMIN;
 
 import static com.cowave.hub.admin.domain.auth.enums.AuthType.SYS;
 import static com.cowave.hub.admin.domain.rbac2.enums.EnableStatus.ENABLE;
-import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 import static com.cowave.zoo.http.client.constants.HttpCode.FORBIDDEN;
 import static com.cowave.zoo.http.client.constants.HttpCode.UNAUTHORIZED;
 
@@ -112,20 +109,6 @@ public class SysUserDetailsServiceImpl implements TenantUserDetailsService {
         return buildUserDetails(sysUser, null);
     }
 
-    private AccessUserDetails buildUserDetails(SysUser sysUser, SysAuthPasswd authPasswd) {
-        AccessUserDetails userDetails = AccessUserDetails.newUserDetails();
-        userDetails.setAccessStore(true);
-        userDetails.setAuthType(SYS.getVal());
-        userDetails.setUserId(sysUser.getUserId());
-        userDetails.setUsername(sysUser.getUserAccount());
-        userDetails.setUserNick(sysUser.getUserName());
-        userDetails.setLoginSource(LoginSource.PASSWORD.getVal());
-        if (authPasswd != null) {
-            userDetails.setUserPasswd(authPasswd.getPasswdHash());
-        }
-        return userDetails;
-    }
-
     public void loadUserAccess(AccessUserDetails userDetails) {
         TenantAccessPto tenantAccess = tenantRepositoryFacade.queryLoginTenant(userDetails.getUserId());
         HttpAsserts.notNull(tenantAccess, FORBIDDEN, "{admin.tenant.user.invalid}");
@@ -147,6 +130,61 @@ public class SysUserDetailsServiceImpl implements TenantUserDetailsService {
         applyUserAccess(userDetails, tenantAccess);
     }
 
+    public void createAccount(SysUser user, String rawPasswd, boolean needChange, Integer tenantId, Date createTime) {
+        String userAccount = user.getUserAccount();
+        // 账号信息
+        user.setCreateBy(userAccount);
+        user.setCreateTime(createTime);
+        userBiz.createUser(user);
+        // 账号密码
+        SysAuthPasswd passwd = new SysAuthPasswd();
+        passwd.setUserId(user.getUserId());
+        passwd.setPasswdHash(passwordEncoder.encode(rawPasswd));
+        passwd.setPasswdAlgo(PasswdAlgo.BCRYPT);
+        passwd.setNeedChange(needChange ? 1 : 0);
+        passwd.setEffectiveTime(createTime);
+        passwd.setChangeSource(PasswdSource.INITIAL);
+        passwd.setCreateBy(userAccount);
+        passwd.setCreateTime(createTime);
+        authBiz.createPasswd(passwd);
+        // 租户成员
+        SysTenantUser member = new SysTenantUser();
+        member.setTenantId(tenantId);
+        member.setUserId(user.getUserId());
+        member.setUserCode("open-visitor-" + user.getUserId());
+        member.setIsDefault(1);
+        member.setJoinTime(createTime);
+        member.setCreateBy(userAccount);
+        member.setCreateTime(createTime);
+        tenantBiz.createMember(member);
+        // 角色权限
+        Integer roleId = roleRepositoryFacade.queryVisitorRoleId(tenantId);
+        if (roleId != null) {
+            SysUserRole role = new SysUserRole();
+            role.setTenantId(tenantId);
+            role.setUserId(user.getUserId());
+            role.setRoleId(roleId);
+            role.setGrantType(RoleGrant.DIRECT);
+            role.setGrantedBy(userAccount);
+            role.setGrantedTime(createTime);
+            userBiz.grantRole(role);
+        }
+    }
+
+    private AccessUserDetails buildUserDetails(SysUser sysUser, SysAuthPasswd authPasswd) {
+        AccessUserDetails userDetails = AccessUserDetails.newUserDetails();
+        userDetails.setAccessStore(true);
+        userDetails.setAuthType(SYS.getVal());
+        userDetails.setUserId(sysUser.getUserId());
+        userDetails.setUsername(sysUser.getUserAccount());
+        userDetails.setUserNick(sysUser.getUserName());
+        userDetails.setLoginSource(LoginSource.PASSWORD.getVal());
+        if (authPasswd != null) {
+            userDetails.setUserPasswd(authPasswd.getPasswdHash());
+        }
+        return userDetails;
+    }
+
     private void applyUserAccess(AccessUserDetails userDetails, TenantAccessPto tenantAccess) {
         Integer tenantId = tenantAccess.getTenantId();
         // 集群信息
@@ -156,11 +194,9 @@ public class SysUserDetailsServiceImpl implements TenantUserDetailsService {
         // 租户信息
         userDetails.setTenantId(tenantId);
         userDetails.setTenantCode(tenantAccess.getTenantCode());
-        userDetails.setUserType(tenantAccess.getUserType());
+        userDetails.setUserType(String.valueOf(tenantAccess.getUserType().getVal()));
         userDetails.setUserCode(tenantAccess.getUserCode());
-        if (StringUtils.isNotBlank(tenantAccess.getDisplayName())) {
-            userDetails.setUserNick(tenantAccess.getDisplayName());
-        }
+        userDetails.setUserNick(tenantAccess.getUserName());
         // 主部门信息
         userDetails.setDeptId(tenantAccess.getDeptId());
         userDetails.setDeptCode(tenantAccess.getDeptCode());
@@ -186,54 +222,5 @@ public class SysUserDetailsServiceImpl implements TenantUserDetailsService {
         }
         userDetails.setPermissions(new ArrayList<>(permissions));
         userDetails.setPermitScopes(scopes);
-    }
-
-    public void createAccount(SysUser user, String rawPasswd, boolean needChange, Integer tenantId, Date createTime) {
-        int passwdBytes = rawPasswd.getBytes(StandardCharsets.UTF_8).length;
-        HttpAsserts.isTrue(passwdBytes <= 72, BAD_REQUEST, "{admin.user.passwd.length}");
-        String userAccount = user.getUserAccount();
-        // 账号信息
-        user.setUserStatus(EnableStatus.ENABLE);
-        user.setIsDelete(0);
-        user.setCreateBy(userAccount);
-        user.setCreateTime(createTime);
-        userBiz.createUser(user);
-        // 账号密码
-        SysAuthPasswd passwd = new SysAuthPasswd();
-        passwd.setUserId(user.getUserId());
-        passwd.setPasswdHash(passwordEncoder.encode(rawPasswd));
-        passwd.setPasswdAlgo(PasswdAlgo.BCRYPT);
-        passwd.setIsCurrent(1);
-        passwd.setNeedChange(needChange ? 1 : 0);
-        passwd.setEffectiveTime(createTime);
-        passwd.setChangeSource(PasswdSource.INITIAL);
-        passwd.setCreateBy(userAccount);
-        passwd.setCreateTime(createTime);
-        authBiz.createPasswd(passwd);
-        // 租户成员
-        SysTenantUser member = new SysTenantUser();
-        member.setTenantId(tenantId);
-        member.setUserId(user.getUserId());
-        member.setUserType("external");
-        member.setUserCode("open-visitor-" + user.getUserId());
-        member.setDisplayName(user.getUserName());
-        member.setStatus(EnableStatus.ENABLE);
-        member.setIsDefault(1);
-        member.setJoinTime(createTime);
-        member.setCreateBy(userAccount);
-        member.setCreateTime(createTime);
-        tenantBiz.createMember(member);
-        // 角色权限
-        Integer roleId = roleRepositoryFacade.queryVisitorRoleId(tenantId);
-        if (roleId != null) {
-            SysUserRole role = new SysUserRole();
-            role.setTenantId(tenantId);
-            role.setUserId(user.getUserId());
-            role.setRoleId(roleId);
-            role.setGrantType(RoleGrant.DIRECT);
-            role.setGrantedBy(userAccount);
-            role.setGrantedTime(createTime);
-            userBiz.grantRole(role);
-        }
     }
 }

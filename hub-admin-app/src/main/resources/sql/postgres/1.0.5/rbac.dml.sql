@@ -1,215 +1,385 @@
 -- 部门数据
-insert into sys_dept (dept_id, tenant_id, dept_type, dept_code, dept_name, dept_short, dept_addr, dept_phone, remark, create_by, create_time, update_by, update_time) values
-(1, 2, 'HD', null, '南京总公司', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 2, 'BR', null, '北京分公司', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 2, 'RND', null, '研发部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(5, 2, 'FIN', 'FD', '财务部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(7, 2, 'ADM', null, '行政部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(9, 2, 'MKT', null, '市场部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(4, 2, 'SAL', null, '销售部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(6, 2, 'HR', 'HR', '人事部', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(8, 2, 'OPS', null, '运营部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(10, 2, 'SAL', null, '销售部门[北京]', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(11, 2, 'SAL', null, '市场部门[北京]', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(12, 2, 'PUB', null, '公共部门', null, null, '15888888888', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+insert into sys_dept (dept_id, tenant_id, dept_code, dept_type, dept_name, dept_addr, create_by, create_time, update_by, update_time) values
+(101, 1, 'hub_1', 'OPS', '运营部', '洛阳', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(301, 3, 'wei_1', 'OPS', '军机处', '许昌', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(302, 3, 'wei_2', 'OPS', '征战军', '许昌', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(303, 3, 'wei_3', 'OPS', '亲卫营', '许昌', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(304, 3, 'wei_4', 'ADM', '内务府', '许昌', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(401, 4, 'shu_1', 'OPS', '军机处', '成都', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(402, 4, 'shu_2', 'OPS', '征战军', '成都', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(403, 4, 'shu_3', 'OPS', '亲卫营', '成都', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(404, 4, 'shu_4', 'ADM', '内务府', '成都', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(501, 5, 'wu_1', 'OPS', '军机处', '建业', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(502, 5, 'wu_2', 'OPS', '征战军', '建业', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(503, 5, 'wu_3', 'OPS', '亲卫营', '建业', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(504, 5, 'wu_4', 'ADM', '内务府', '建业', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
 select setval(pg_get_serial_sequence('sys_dept', 'dept_id'), (select max(dept_id) from sys_dept));
 
 -- 岗位数据
-insert into sys_post (post_id, tenant_id, post_code, post_name, post_level, post_type, post_status, remark, create_by, create_time, update_by, update_time) values
-(17, 2, 'AC', '出纳员', 1, 'F', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(18, 2, 'ACCT', '会计师', 1, 'F', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(1, 2, 'GM', '总经理', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 2, 'CTO', 'CTO技术总监', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 2, 'CEO', 'CEO行政总监', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(4, 2, 'CFO', 'CFO财务总监', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(5, 2, 'COS', 'COS销售总监', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(6, 2, 'COO', 'COO运营总监', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(7, 2, 'CHO', 'CHO人力资源总监', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(19, 2, null, '研发主管', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(20, 2, null, '产品经理', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(21, 2, null, '项目经理', 1, 'M', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(22, 2, null, '系统架构师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(23, 2, null, '硬件工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(24, 2, null, '运维工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(25, 2, null, '测试工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(26, 2, null, '嵌入式工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(27, 2, null, 'UI设计师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(28, 2, null, '前端工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(29, 2, null, 'Python工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(30, 2, null, 'Java工程师', 1, 'T', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(8, 2, null, '前台接待', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(9, 2, null, '行政专员', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(10, 2, null, '行政主管', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(13, 2, null, '销售专员', 1, 'S', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(14, 2, null, '销售经理', 1, 'S', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(15, 2, null, '招聘专员', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(16, 2, null, '招聘主管', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(11, 2, null, '市场专员', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(12, 2, null, '运营经理', 1, 'A', 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+insert into sys_post (post_id, tenant_id, post_code, post_name, post_level, post_type, create_by, create_time, update_by, update_time) values
+(11, 1, 'operations', '运维', 1, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(13, 3, 'wei_ruler', '魏王', 1, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(14, 3, 'military_strategist', '军师', 2, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(15, 3, 'general_in_chief', '大将军', 2, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(16, 3, 'guard_commander', '护卫统领', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(17, 3, 'internal_affairs_manager', '内务主管', 2, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(18, 3, 'clerk', '文书', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(19, 3, 'guest_general', '客将', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(20, 3, 'ceremonial_specialist', '礼乐专员', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(29, 3, 'governance_advisor', '政务顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(30, 3, 'military_advisor', '军事顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(31, 3, 'frontier_general', '边防将军', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(32, 3, 'army_general', '领军将军', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(33, 3, 'guard_instructor', '亲卫教官', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(34, 3, 'medical_officer', '医官', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(36, 3, 'inspector', '监察官', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(37, 3, 'diplomatic_envoy', '外交使者', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(2, 4, 'shu_ruler', '蜀主', 1, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 4, 'chancellor', '丞相', 2, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 4, 'front_general', '前将军', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 4, 'right_general', '右将军', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(6, 4, 'left_general', '左将军', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(7, 4, 'support_general', '翊军将军', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(8, 4, 'rear_general', '后将军', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(21, 4, 'crown_prince', '太子', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(38, 4, 'governance_advisor', '政务顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(39, 4, 'military_advisor', '军事顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(40, 4, 'counselor', '谋士', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(41, 4, 'strategy_advisor', '军略顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(42, 4, 'engineering_advisor', '工事顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(44, 4, 'guard_general', '亲卫将军', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(45, 4, 'frontier_general', '边防将军', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(46, 4, 'clerk', '文书', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(9, 5, 'internal_affairs_manager', '内务主管', 3, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(10, 5, 'ceremonial_specialist', '礼乐专员', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(24, 5, 'wu_ruler', '吴主', 1, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(25, 5, 'campaign_general', '讨逆将军', 2, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(26, 5, 'chief_commander', '大都督', 2, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(27, 5, 'guard_commander', '护卫统领', 2, 'M', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(47, 5, 'military_advisor', '军事顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(49, 5, 'scholar', '学士', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(50, 5, 'musician', '乐师', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(51, 5, 'clerk', '文书', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(52, 5, 'guard_general', '亲卫将军', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(53, 5, 'ceremonial_advisor', '礼乐顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(54, 5, 'governance_clerk', '政务文书', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(55, 5, 'diplomatic_envoy', '外交使者', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(56, 5, 'governance_advisor', '政务顾问', 3, 'A', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
 select setval(pg_get_serial_sequence('sys_post', 'post_id'), (select max(post_id) from sys_post));
 
 -- 部门岗位
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 1, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 2, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 3, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 4, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 5, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 6, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 1, 7, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 7, 8, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 7, 9, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 7, 10, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 8, 12, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 4, 13, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 4, 14, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 6, 15, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 6, 16, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 5, 17, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 5, 18, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 19, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 20, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 21, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 22, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 23, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 24, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 25, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 26, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 27, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 28, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 29, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 3, 30, 0);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 9, 11, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 11, 11, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 10, 13, 1);
-insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values (2, 10, 14, 0);
+insert into sys_dept_post (tenant_id, dept_id, post_id, is_default) values
+(1, 101, 11, 1),
+(3, 301, 14, 1),
+(3, 302, 15, 1),
+(3, 303, 16, 1),
+(3, 304, 17, 1),
+(3, 304, 18, 0),
+(3, 302, 19, 0),
+(3, 304, 20, 0),
+(3, 302, 30, 0),
+(3, 302, 31, 0),
+(3, 302, 32, 0),
+(3, 303, 33, 0),
+(3, 304, 34, 0),
+(3, 301, 36, 0),
+(3, 304, 37, 0),
+(4, 401, 3, 1),
+(4, 404, 3, 1),
+(4, 402, 4, 1),
+(4, 402, 5, 0),
+(4, 402, 6, 0),
+(4, 403, 7, 1),
+(4, 402, 8, 0),
+(4, 402, 39, 0),
+(4, 401, 40, 0),
+(4, 401, 41, 0),
+(4, 404, 42, 0),
+(4, 403, 44, 0),
+(4, 402, 45, 0),
+(4, 404, 46, 0),
+(5, 504, 9, 1),
+(5, 504, 10, 0),
+(5, 502, 25, 1),
+(5, 501, 26, 1),
+(5, 502, 26, 0),
+(5, 503, 27, 1),
+(5, 502, 47, 0),
+(5, 501, 49, 0),
+(5, 504, 50, 0),
+(5, 504, 51, 0),
+(5, 503, 52, 0),
+(5, 504, 53, 0),
+(5, 504, 55, 0),
+(5, 501, 56, 0);
 
 -- 部门关系
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (1, 0, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (2, 0, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (3, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (4, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (5, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (6, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (7, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (8, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (9, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (12, 1, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (10, 2, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (11, 2, 2);
-insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values (12, 2, 2);
+insert into sys_dept_diagram (dept_id, parent_id, tenant_id) values
+(101, 0, 1),
+(301, 0, 3),
+(302, 0, 3),
+(303, 0, 3),
+(304, 0, 3),
+(401, 0, 4),
+(402, 0, 4),
+(403, 0, 4),
+(404, 0, 4),
+(501, 0, 5),
+(502, 0, 5),
+(503, 0, 5),
+(504, 0, 5);
 
 -- 岗位关系
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (2, 1, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (3, 1, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (4, 1, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (5, 1, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (6, 1, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (7, 1, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (10, 3, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (12, 6, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (14, 5, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (16, 7, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (17, 4, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (18, 4, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (19, 2, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (1, 0, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (15, 16, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (11, 12, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (13, 14, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (8, 10, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (9, 10, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (27, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (28, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (29, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (30, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (21, 19, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (20, 19, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (25, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (22, 19, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (23, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (24, 21, 2);
-insert into sys_post_diagram (post_id, parent_id, tenant_id) values (26, 21, 2);
+insert into sys_post_diagram (post_id, parent_id, tenant_id) values
+(11, 0, 1),
+(13, 0, 3),
+(14, 13, 3),
+(15, 13, 3),
+(16, 13, 3),
+(17, 13, 3),
+(18, 17, 3),
+(19, 15, 3),
+(20, 17, 3),
+(29, 13, 3),
+(30, 15, 3),
+(31, 15, 3),
+(32, 15, 3),
+(33, 16, 3),
+(34, 17, 3),
+(36, 14, 3),
+(37, 17, 3),
+(2, 0, 4),
+(3, 2, 4),
+(4, 2, 4),
+(5, 2, 4),
+(6, 2, 4),
+(7, 2, 4),
+(8, 2, 4),
+(21, 2, 4),
+(38, 2, 4),
+(39, 4, 4),
+(40, 3, 4),
+(41, 3, 4),
+(42, 3, 4),
+(44, 7, 4),
+(45, 4, 4),
+(46, 3, 4),
+(9, 25, 5),
+(10, 26, 5),
+(24, 0, 5),
+(25, 24, 5),
+(26, 24, 5),
+(27, 24, 5),
+(47, 25, 5),
+(10, 9, 5),
+(49, 26, 5),
+(50, 9, 5),
+(51, 9, 5),
+(52, 27, 5),
+(53, 9, 5),
+(54, 24, 5),
+(55, 9, 5),
+(56, 26, 5);
 
--- 用户数据
-insert into sys_user (user_id, user_account, user_name, user_nick, user_sex, user_phone, user_email, user_avatar, user_sign, user_status, mfa, remark, create_by, create_time, update_by, update_time) values
-(1, 'sysAdmin', '系统管理员', null, 0, null, null, null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 'liubei', '刘备', null, 0, '13288888888', 'liubei@cowave.com', null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 'zhugeliang', '诸葛亮', null, 0, '13288888888', 'zhugeliang@cowave.com', null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(4, 'guanyu', '关羽', null, 0, '13288888888', 'guanyu@cowave.com', null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(5, 'zhangfei', '张飞', null, 0, '13288888888', 'zhangfei@cowave.com', null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(6, 'machao', '马超', null, 0, '13288888888', null, null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(7, 'zhaoyun', '赵云', null, 0, '13288888888', null, null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(8, 'huangzhong', '黄忠', null, 0, '13288888888', null, null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(9, 'daqiao', '大乔', null, 1, '13288888888', 'daqiao@cowave.com', null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(10, 'xiaoqiao', '小乔', null, 1, '13288888888', 'xiaoqiao@cowave.com', null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(11, 'mia', '米娅', null, 0, null, null, null, null, 1, null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+-- 用户数据：系统管理员为虚拟账号，米娅和李斯特为运营账号，其余为普通账号。
+insert into sys_user (user_id, user_account, user_name, user_sex, user_type, user_avatar, user_status, remark, create_by, create_time, update_by, update_time) values
+(1, 'sysAdmin', '系统管理员', 0, 1, '/avatars/lol/Gwen.png', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(2, 'liubei', '刘备', 0, 3, '/avatars/hok/170.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 'zhugeliang', '诸葛亮', 0, 3, '/avatars/hok/190.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 'guanyu', '关羽', 0, 3, '/avatars/hok/140.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 'zhangfei', '张飞', 0, 3, '/avatars/hok/171.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(6, 'machao', '马超', 0, 3, '/avatars/hok/518.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(7, 'zhaoyun', '赵云', 0, 3, '/avatars/hok/107.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(8, 'huangzhong', '黄忠', 0, 3, '/avatars/hok/192.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(9, 'daqiao', '大乔', 1, 3, '/avatars/hok/191.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(10, 'xiaoqiao', '小乔', 1, 3, '/avatars/hok/106.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(11, 'mia', '米娅', 1, 2, '/avatars/lol/Ahri.png', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(12, 'list', '李斯特', 0, 2, '/avatars/lol/Talon.png', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(13, 'caocao', '曹操', 0, 3, '/avatars/hok/128.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(14, 'simayi', '司马懿', 0, 3, '/avatars/hok/137.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(15, 'xiahoudun', '夏侯惇', 0, 3, '/avatars/hok/126.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(16, 'dianwei', '典韦', 0, 3, '/avatars/hok/129.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(17, 'zhenji', '甄姬', 1, 3, '/avatars/hok/127.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(18, 'caiwenji', '蔡文姬', 1, 3, '/avatars/hok/184.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(19, 'lvbu', '吕布', 0, 3, '/avatars/hok/123.jpg', 1, '演示归入魏，历史上不属于曹魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(20, 'diaochan', '貂蝉', 1, 3, '/avatars/hok/141.jpg', 1, '三国演义人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(21, 'liushan', '刘禅', 0, 3, '/avatars/hok/114.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(24, 'sunquan', '孙权', 0, 3, '/avatars/hok/151.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(25, 'sunce', '孙策', 0, 3, '/avatars/hok/510.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(26, 'zhouyu', '周瑜', 0, 3, '/avatars/hok/124.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(27, 'sunshangxiang', '孙尚香', 1, 3, '/avatars/hok/111.jpg', 1, null, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(29, 'yingzheng', '嬴政', 0, 3, '/avatars/hok/110.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(30, 'baiqi', '白起', 0, 3, '/avatars/hok/120.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(31, 'mengtian', '蒙恬', 0, 3, '/avatars/hok/527.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(32, 'lixin', '李信', 0, 3, '/avatars/hok/507.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(33, 'lianpo', '廉颇', 0, 3, '/avatars/hok/105.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(34, 'bianque', '扁鹊', 0, 3, '/avatars/hok/119.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(35, 'wuzetian', '武则天', 1, 3, '/avatars/hok/136.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(36, 'direnjie', '狄仁杰', 0, 3, '/avatars/hok/133.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(37, 'wangzhaojun', '王昭君', 1, 3, '/avatars/hok/152.jpg', 1, '非三国历史人物，演示归入魏', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(38, 'liubang', '刘邦', 0, 3, '/avatars/hok/149.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(39, 'hanxin', '韩信', 0, 3, '/avatars/hok/150.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(40, 'zhangliang', '张良', 0, 3, '/avatars/hok/156.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(41, 'sunbin', '孙膑', 0, 3, '/avatars/hok/118.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(42, 'mozi', '墨子', 0, 3, '/avatars/hok/108.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(43, 'jiangziya', '姜子牙', 0, 3, '/avatars/hok/148.jpg', 1, '非三国历史人物，演示归入蜀；历史人物姜尚', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(44, 'chengyaojin', '程咬金', 0, 3, '/avatars/hok/144.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(45, 'sulie', '苏烈', 0, 3, '/avatars/hok/194.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(46, 'libai', '李白', 0, 3, '/avatars/hok/131.jpg', 1, '非三国历史人物，演示归入蜀', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(47, 'xiangyu', '项羽', 0, 3, '/avatars/hok/135.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(48, 'yuji', '虞姬', 1, 3, '/avatars/hok/174.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(49, 'zhuangzhou', '庄周', 0, 3, '/avatars/hok/113.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(50, 'gaojianli', '高渐离', 0, 3, '/avatars/hok/115.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(51, 'wangwei', '王维', 0, 3, '/avatars/hok/138.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(52, 'lanlingwang', '兰陵王', 0, 3, '/avatars/hok/153.jpg', 1, '非三国历史人物，演示归入吴；历史人物高长恭', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(53, 'yangyuhuan', '杨玉环', 1, 3, '/avatars/hok/176.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(54, 'shangguanwaner', '上官婉儿', 1, 3, '/avatars/hok/513.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(55, 'xishi', '西施', 1, 3, '/avatars/hok/523.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(56, 'zhongwuyan', '钟无艳', 1, 3, '/avatars/hok/117.jpg', 1, '非三国历史人物，演示归入吴', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
 select setval(pg_get_serial_sequence('sys_user', 'user_id'), (select max(user_id) from sys_user));
 
--- 租户用户
-insert into sys_tenant_user (tenant_id, user_id, user_type, user_code, display_name, user_rank, status, is_default, join_time, leave_time, remark, create_by, create_time, update_by, update_time) values
-(1, 1, 'sys', 'system-sys-sysAdmin', '系统管理员', null, 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 2, 'sys', 'cowave-sys-liubei', '刘备', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 3, 'sys', 'cowave-sys-zhugeliang', '诸葛亮', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 4, 'sys', 'cowave-sys-guanyu', '关羽', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 5, 'sys', 'cowave-sys-zhangfei', '张飞', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 6, 'sys', 'cowave-sys-machao', '马超', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 7, 'sys', 'cowave-sys-zhaoyun', '赵云', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 8, 'sys', 'cowave-sys-huangzhong', '黄忠', 'M7', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 9, 'sys', 'cowave-sys-daqiao', '大乔', 'M2', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 10, 'sys', 'cowave-sys-xiaoqiao', '小乔', 'M2', 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 11, 'sys', 'open-sys-mia', '米娅', null, 1, 1, '2022-04-25 09:00:00+08', null, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+-- 租户成员：各账号保留原默认租户，公共租户另行建立访客成员关系。
+insert into sys_tenant_user (tenant_id, user_id, user_code, status, is_default, join_time, create_by, create_time, update_by, update_time) values
+(1, 1, 'hub-sys-sysAdmin', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(1, 11, 'hub-sys-mia', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(1, 12, 'hub-sys-list', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 13, 'wei-sys-caocao', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 14, 'wei-sys-simayi', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 15, 'wei-sys-xiahoudun', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 16, 'wei-sys-dianwei', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 17, 'wei-sys-zhenji', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 18, 'wei-sys-caiwenji', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 19, 'wei-sys-lvbu', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 20, 'wei-sys-diaochan', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 29, 'wei-sys-yingzheng', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 30, 'wei-sys-baiqi', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 31, 'wei-sys-mengtian', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 32, 'wei-sys-lixin', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 33, 'wei-sys-lianpo', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 34, 'wei-sys-bianque', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 35, 'wei-sys-wuzetian', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 36, 'wei-sys-direnjie', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 37, 'wei-sys-wangzhaojun', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 2, 'shu-sys-liubei', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 3, 'shu-sys-zhugeliang', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 4, 'shu-sys-guanyu', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 5, 'shu-sys-zhangfei', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 6, 'shu-sys-machao', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 7, 'shu-sys-zhaoyun', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 8, 'shu-sys-huangzhong', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 21, 'shu-sys-liushan', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 38, 'shu-sys-liubang', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 39, 'shu-sys-hanxin', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 40, 'shu-sys-zhangliang', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 41, 'shu-sys-sunbin', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 42, 'shu-sys-mozi', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 43, 'shu-sys-jiangziya', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 44, 'shu-sys-chengyaojin', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 45, 'shu-sys-sulie', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 46, 'shu-sys-libai', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 9, 'wu-sys-daqiao', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 10, 'wu-sys-xiaoqiao', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 24, 'wu-sys-sunquan', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 25, 'wu-sys-sunce', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 26, 'wu-sys-zhouyu', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 27, 'wu-sys-sunshangxiang', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 47, 'wu-sys-xiangyu', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 48, 'wu-sys-yuji', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 49, 'wu-sys-zhuangzhou', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 50, 'wu-sys-gaojianli', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 51, 'wu-sys-wangwei', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 52, 'wu-sys-lanlingwang', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 53, 'wu-sys-yangyuhuan', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 54, 'wu-sys-shangguanwaner', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 55, 'wu-sys-xishi', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 56, 'wu-sys-zhongwuyan', 1, 1, '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
 
--- Open Hub 是永久公共访客租户，所有用户均保留一条启用成员关系；已有正式默认租户的用户不将其设为默认。
-insert into sys_tenant_user
-    (tenant_id, user_id, user_type, user_code, display_name, status, is_default, join_time, create_by, create_time)
-select 3,
-       u.user_id,
-       'external',
-       'open-visitor-' || u.user_id,
-       u.user_name,
-       1,
-       0,
-       '2022-04-25 09:00:00+08',
-       null,
-       '2022-04-25 09:00:00+08'
-from sys_user u
-where not exists (
-    select 1
-    from sys_tenant_user tu
-    where tu.tenant_id = 3
-      and tu.user_id = u.user_id
-);
+-- 所有用户都是公共租户成员，不改变其原默认租户。
+insert into sys_tenant_user (tenant_id, user_id, user_code, status, is_default, join_time, create_by, create_time, update_by, update_time)
+select 2, user_id, 'hub_open-visitor-' || user_id, 1, 0,
+       '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08',
+       'system', '2022-04-25 09:00:00+08'
+from sys_user;
 
--- 用户密码
-insert into sys_auth_passwd (passwd_id, user_id, passwd_hash, passwd_algo, is_current, need_change, effective_time, expire_time, invalid_time, change_source, create_by, create_time, update_by, update_time) values
-(1, 1, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 2, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 3, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(4, 4, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(5, 5, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(6, 6, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(7, 7, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(8, 8, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(9, 9, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(10, 10, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(11, 11, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', null, null, 'initial', null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+-- 用户密码：沿用原初始化密码和首次修改要求。
+insert into sys_auth_passwd (passwd_id, user_id, passwd_hash, passwd_algo, is_current, need_change, effective_time, change_source, create_by, create_time, update_by, update_time) values
+(1, 1, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(2, 2, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 3, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 4, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 5, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(6, 6, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(7, 7, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(8, 8, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(9, 9, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(10, 10, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(11, 11, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(12, 12, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(13, 13, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(14, 14, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(15, 15, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(16, 16, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(17, 17, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(18, 18, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(19, 19, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(20, 20, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(21, 21, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(24, 24, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(25, 25, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(26, 26, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(27, 27, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(29, 29, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(30, 30, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(31, 31, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(32, 32, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(33, 33, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(34, 34, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(35, 35, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(36, 36, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(37, 37, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(38, 38, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(39, 39, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(40, 40, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(41, 41, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(42, 42, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(43, 43, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(44, 44, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(45, 45, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(46, 46, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(47, 47, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(48, 48, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(49, 49, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(50, 50, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(51, 51, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(52, 52, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(53, 53, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(54, 54, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(55, 55, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(56, 56, '$2a$10$q8HvVpWNp0kadKq49IQO/OT2ZVK9HeimiEVNbb61LTWMmtvUIuZnq', 'bcrypt', 1, 1, '2022-04-25 09:00:00+08', 'initial', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
 select setval(pg_get_serial_sequence('sys_auth_passwd', 'passwd_id'), (select max(passwd_id) from sys_auth_passwd));
 
--- 角色数据：system租户保存模板，cowave和open租户复制模板
-insert into sys_role (role_id, tenant_id, role_code, role_name, role_type, role_status, is_template, remark, create_by, create_time, update_by, update_time) values
-(1, 1, 'sysAdmin', '系统管理员', 'system', 1, 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 1, 'flowAdmin', '流程管理员', 'system', 1, 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 1, 'visitor', '访客', 'system', 1, 1, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(4, 2, 'sysAdmin', '系统管理员', 'system', 1, 0, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(5, 2, 'flowAdmin', '流程管理员', 'system', 1, 0, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(6, 2, 'visitor', '访客', 'system', 1, 0, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(7, 3, 'sysAdmin', '系统管理员', 'system', 1, 0, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(8, 3, 'flowAdmin', '流程管理员', 'system', 1, 0, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(9, 3, 'visitor', '访客', 'system', 1, 0, null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+-- 角色数据：系统租户保留模板，其余租户使用独立角色。
+insert into sys_role (role_id, tenant_id, role_code, role_name, role_type, role_status, is_template, create_by, create_time, update_by, update_time) values
+(1, 1, 'sysAdmin', '系统管理员', 'system', 1, 1, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(2, 1, 'flowAdmin', '流程管理员', 'system', 1, 1, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 1, 'visitor', '访客', 'system', 1, 1, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 2, 'sysAdmin', '租户管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 2, 'flowAdmin', '流程管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(6, 2, 'visitor', '访客', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(7, 3, 'sysAdmin', '租户管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(8, 3, 'flowAdmin', '流程管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(9, 3, 'visitor', '访客', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(10, 4, 'sysAdmin', '租户管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(11, 4, 'flowAdmin', '流程管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(12, 4, 'visitor', '访客', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(13, 5, 'sysAdmin', '租户管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(14, 5, 'flowAdmin', '流程管理员', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(15, 5, 'visitor', '访客', 'system', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(16, 1, 'operator', '运营人员', 'custom', 1, 0, 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
+select setval(pg_get_serial_sequence('sys_role', 'role_id'), (select max(role_id) from sys_role));
 
 -- 菜单数据
 INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "menu_name", "menu_order", "menu_permit", "menu_path", "menu_param", "menu_type", "menu_icon", "component", "menu_status", "is_frame", "is_cache", "is_visible", "is_protected", "remark", "create_by", "create_time", "update_by", "update_time") VALUES
-(4, 0, 2, NULL, 'commons.menu.cowave', 100, NULL, 'https://www.cowave.com', NULL, 'C', 'guide', NULL, 1, 0, 1, 1, 0, '控维官网', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 系统管理
 (1, 0, 1, NULL, 'commons.menu.sys.root', 7, NULL, 'system', NULL, 'M', 'system', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -224,11 +394,9 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (191, 173, 1, 'module_tenant', 'tenant.button.manager_add', 6, 'sys:tenant:manager:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (192, 173, 1, 'module_tenant', 'tenant.button.manager_remove', 7, 'sys:tenant:manager:remove', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
--- 身份权限目录
-(220, 1, 1, NULL, 'commons.menu.sys.identity', 2, NULL, 'identity', NULL, 'M', 'auth', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 用户管理
-(5, 220, 1, NULL, 'commons.menu.sys.user', 1, NULL, 'user', NULL, 'C', 'user', 'system/user/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(5, 1, 1, NULL, 'commons.menu.sys.user', 2, NULL, 'user', NULL, 'C', 'user', 'system/user/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (22, 5, 1, 'module_user', 'commons.button.query', 1, 'sys:user:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (23, 5, 1, 'module_user', 'commons.button.create', 2, 'sys:user:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (24, 5, 1, 'module_user', 'commons.button.edit', 3, 'sys:user:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -241,7 +409,7 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (112, 5, 1, 'module_user', 'commons.button.status', 11, 'sys:user:status', '#', NULL, 'B', '#', NULL, 1, 1, 1, 0, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 角色管理
-(6, 220, 1, NULL, 'commons.menu.sys.role', 2, NULL, 'role', NULL, 'C', 'identity', 'system/role/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(6, 1, 1, NULL, 'commons.menu.sys.role', 3, NULL, 'role', NULL, 'C', 'identity', 'system/role/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (29, 6, 1, 'module_role', 'commons.button.query', 1, 'sys:role:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (30, 6, 1, 'module_role', 'commons.button.create', 2, 'sys:role:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (31, 6, 1, 'module_role', 'commons.button.edit', 3, 'sys:role:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -253,7 +421,7 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (179, 6, 1, 'module_role', 'role.button.members_cancel', 10, 'sys:role:members:cancle', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 部门管理
-(8, 220, 1, NULL, 'commons.menu.sys.dept', 3, NULL, 'dept', NULL, 'C', 'dept', 'system/dept/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(8, 1, 1, NULL, 'commons.menu.sys.dept', 4, NULL, 'dept', NULL, 'C', 'dept', 'system/dept/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (39, 8, 1, 'module_dept', 'commons.button.query', 1, 'sys:dept:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (40, 8, 1, 'module_dept', 'commons.button.create', 2, 'sys:dept:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (41, 8, 1, 'module_dept', 'commons.button.edit', 3, 'sys:dept:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -268,7 +436,7 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (185, 8, 1, 'module_dept', 'dept.button.positions_remove', 14, 'sys:dept:positions:remove', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 岗位管理
-(9, 220, 1, NULL, 'commons.menu.sys.post', 4, NULL, 'post', NULL, 'C', 'post', 'system/post/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(9, 1, 1, NULL, 'commons.menu.sys.post', 5, NULL, 'post', NULL, 'C', 'post', 'system/post/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (43, 9, 1, 'module_post', 'commons.button.query', 1, 'sys:post:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (44, 9, 1, 'module_post', 'commons.button.create', 2, 'sys:post:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (45, 9, 1, 'module_post', 'commons.button.edit', 3, 'sys:post:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -277,7 +445,7 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (95, 9, 1, 'module_post', 'commons.button.diagram', 6, 'sys:post:diagram', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 菜单管理
-(7, 220, 1, NULL, 'commons.menu.sys.menu', 5, NULL, 'menu', NULL, 'C', 'form', 'system/menu/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(7, 1, 1, NULL, 'commons.menu.sys.menu', 6, NULL, 'menu', NULL, 'C', 'form', 'system/menu/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (34, 7, 1, 'module_menu', 'commons.button.query', 1, 'sys:menu:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (35, 7, 1, 'module_menu', 'commons.button.create', 2, 'sys:menu:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (36, 7, 1, 'module_menu', 'commons.button.edit', 3, 'sys:menu:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -285,26 +453,26 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (100, 7, 1, 'module_menu', 'commons.button.export', 5, 'sys:menu:export', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 数据权限
-(195, 220, 1, NULL, 'commons.menu.sys.scope', 6, NULL, 'scope', NULL, 'C', 'vscope', 'system/scope/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(195, 1, 1, NULL, 'commons.menu.sys.scope', 7, NULL, 'scope', NULL, 'C', 'vscope', 'system/scope/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (196, 195, 1, 'module_scope', 'commons.button.query', 1, 'sys:scope:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (197, 195, 1, 'module_scope', 'commons.button.delete', 2, 'sys:scope:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (198, 195, 1, 'module_scope', 'commons.button.create', 3, 'sys:scope:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (199, 195, 1, 'module_scope', 'commons.button.edit', 4, 'sys:scope:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 在线用户
-(14, 1, 1, NULL, 'commons.menu.monitor.online', 3, NULL, 'online', NULL, 'C', 'online', 'monitor/online/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(14, 2, 1, NULL, 'commons.menu.monitor.online', 1, NULL, 'online', NULL, 'C', 'online', 'monitor/online/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (64, 14, 1, 'module_online', 'commons.button.query', 1, 'monitor:online:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (65, 14, 1, 'module_online', 'commons.button.quit', 2, 'monitor:online:force', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 操作日志
-(13, 1, 1, NULL, 'commons.menu.monitor.log', 4, NULL, 'log', NULL, 'C', 'log', 'monitor/operlog/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(13, 2, 1, NULL, 'commons.menu.monitor.log', 2, NULL, 'log', NULL, 'C', 'log', 'monitor/operlog/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (79, 13, 1, 'module_oplog', 'commons.button.query', 1, 'monitor:log:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (80, 13, 1, 'module_oplog', 'commons.button.delete', 2, 'monitor:log:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (81, 13, 1, 'module_oplog', 'commons.button.export', 3, 'monitor:log:export', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (82, 13, 1, 'module_oplog', 'commons.button.clean', 4, 'monitor:log:clean', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 系统配置目录
-(221, 1, 1, NULL, 'commons.menu.sys.config', 5, NULL, 'config', NULL, 'M', 'param', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(221, 1, 1, NULL, 'commons.menu.sys.config', 9, NULL, 'config', NULL, 'M', 'param', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 系统参数
 (11, 221, 1, NULL, 'commons.menu.sys.params', 1, NULL, 'params', NULL, 'C', 'tree-table', 'system/config/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -323,8 +491,33 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (51, 10, 1, 'module_dict', 'commons.button.delete', 4, 'sys:dict:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (52, 10, 1, 'module_dict', 'commons.button.export', 5, 'sys:dict:export', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
+-- 消息管理
+(260, 221, 1, 'module_notice', 'commons.menu.sys.notice', 3, NULL, 'message', NULL, 'C', 'message', 'system/message/index', 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(261, 260, 1, 'module_notice', 'commons.button.query', 1, 'sys:notice:type:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(262, 260, 1, 'module_notice', 'commons.button.create', 2, 'sys:notice:type:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(263, 260, 1, 'module_notice', 'commons.button.edit', 3, 'sys:notice:type:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(264, 260, 1, 'module_notice', 'commons.button.delete', 4, 'sys:notice:type:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(265, 260, 1, 'module_notice', 'commons.button.query', 5, 'sys:notice:template:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(266, 260, 1, 'module_notice', 'commons.button.create', 6, 'sys:notice:template:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(267, 260, 1, 'module_notice', 'commons.button.edit', 7, 'sys:notice:template:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(268, 260, 1, 'module_notice', 'commons.button.delete', 8, 'sys:notice:template:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(269, 260, 1, 'module_notice', 'commons.button.query', 9, 'sys:notice:channel:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(271, 260, 1, 'module_notice', 'commons.button.edit', 11, 'sys:notice:channel:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(273, 260, 1, 'module_notice', 'commons.button.query', 13, 'sys:notice:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+
+-- 告警管理，占位入口
+(274, 221, 1, 'module_alarm', 'commons.menu.sys.alarm', 4, NULL, 'alarm', NULL, 'C', 'alert', 'system/alarm/manage', 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+
+-- 文件管理
+(200, 221, 1, NULL, 'commons.menu.sys.attach', 5, NULL, 'attach', NULL, 'C', 'attach', 'system/attach/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(201, 200, 1, 'module_attach', 'commons.button.query', 1, 'sys:attach:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(202, 200, 1, 'module_attach', 'commons.button.delete', 2, 'sys:attach:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(203, 200, 1, 'module_attach', 'commons.button.preview', 3, 'sys:attach:preview', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(204, 200, 1, 'module_attach', 'commons.button.download', 4, 'sys:attach:download', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+
+
 -- 定时任务
-(15, 221, 1, NULL, 'commons.menu.sys.schedule.root', 3, NULL, 'job', NULL, 'C', 'job', 'system/job/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(15, 221, 1, NULL, 'commons.menu.sys.schedule.root', 6, NULL, 'job', NULL, 'C', 'job', 'system/job/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (67, 15, 1, 'module_task', 'commons.button.query', 1, 'sys:job:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (68, 15, 1, 'module_task', 'commons.button.create', 2, 'sys:job:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (69, 15, 1, 'module_task', 'commons.button.edit', 3, 'sys:job:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -337,15 +530,10 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (140, 15, 1, 'module_task', 'commons.menu.sys.schedule.logExport', 9, 'sys:job:log:export', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (139, 15, 1, 'module_task', 'commons.menu.sys.schedule.logDelete', 9, 'sys:job:log:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
--- 文件管理
-(200, 221, 1, NULL, 'commons.menu.sys.attach', 4, NULL, 'attach', NULL, 'C', 'attach', 'system/attach/index', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(201, 200, 1, 'module_attach', 'commons.button.query', 1, 'sys:attach:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(202, 200, 1, 'module_attach', 'commons.button.delete', 2, 'sys:attach:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(203, 200, 1, 'module_attach', 'commons.button.preview', 3, 'sys:attach:preview', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(204, 200, 1, 'module_attach', 'commons.button.download', 4, 'sys:attach:download', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+-- 告警详情模板
 
 -- 授权认证目录
-(222, 1, 1, NULL, 'commons.menu.sys.auth', 7, NULL, 'auth', NULL, 'M', 'authorization', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(222, 1, 1, NULL, 'commons.menu.sys.auth', 8, NULL, 'auth', NULL, 'M', 'authorization', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- Ldap认证
 (148, 222, 1, NULL, 'commons.menu.sys.ldap', 1, NULL, 'ldap', NULL, 'C', 'ldap', 'system/ldap/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -365,24 +553,38 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (147, 142, 1, 'module_oauth', 'commons.menu.sys.oauth2.userDelete', 5, 'oauth:provider:user:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 开发者文档
-(21, 1, 1, NULL, 'commons.menu.sys.doc.api', 12, NULL, 'doc', NULL, 'M', 'develop', '', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(21, 1, 1, NULL, 'commons.menu.sys.doc.api', 13, NULL, 'doc', NULL, 'M', 'develop', '', 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (115, 21, 1, NULL, 'commons.menu.sys.doc.admin', 1, NULL, 'admin', NULL, 'C', 'api', 'system/doc/admin', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (116, 21, 1, NULL, 'commons.menu.sys.doc.job', 2, NULL, 'job', NULL, 'C', 'api', 'system/doc/job', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (126, 21, 1, NULL, 'commons.menu.sys.doc.meter', 3, NULL, 'meter', NULL, 'C', 'api', 'system/doc/meter', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 流程配置
-(155, 1, 1, NULL, 'commons.menu.flow.manage', 8, NULL, 'manage', NULL, 'M', 'cascader', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(155, 1, 1, NULL, 'commons.menu.flow.manage', 11, NULL, 'manage', NULL, 'M', 'cascader', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (157, 155, 1, NULL, 'commons.menu.flow.model', 1, 'flow:modeler', 'modeler', NULL, 'C', 'component', 'flow/modeler', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (158, 155, 1, NULL, 'commons.menu.flow.deploy', 2, 'flow:deploy', 'deploy', NULL, 'C', 'deploy', 'flow/deploy', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (156, 155, 1, NULL, 'commons.menu.flow.instance', 3, 'flow:instance', 'instance', NULL, 'C', 'flowinstance', 'flow/instance', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 系统监控
-(2, 1, 1, NULL, 'commons.menu.monitor.root', 9, NULL, 'monitor', NULL, 'M', 'monitor', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(2, 1, 1, NULL, 'commons.menu.monitor.root', 10, NULL, 'monitor', NULL, 'M', 'monitor', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 监控页面
-(165, 2, 1, NULL, 'commons.menu.monitor.nacos', 3, NULL, 'monitor-nacos', NULL, 'C', 'nacos', 'monitor/nacos/index', 1, 1, 1, 1, 0, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(164, 2, 1, NULL, 'commons.menu.monitor.actuator', 4, NULL, 'monitor-actuator', NULL, 'C', 'health', 'monitor/actuator/index', 1, 1, 1, 1, 0, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(130, 2, 1, NULL, 'commons.menu.monitor.alert', 5, NULL, 'monitor-alert', NULL, 'C', 'alert', 'monitor/alert/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(165, 2, 1, NULL, 'commons.menu.monitor.nacos', 4, NULL, 'monitor-nacos', NULL, 'C', 'nacos', 'monitor/nacos/index', 1, 1, 1, 1, 0, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(164, 2, 1, NULL, 'commons.menu.monitor.actuator', 5, NULL, 'monitor-actuator', NULL, 'C', 'health', 'monitor/actuator/index', 1, 1, 1, 1, 0, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(130, 2, 1, NULL, 'commons.menu.monitor.alert', 3, NULL, 'monitor-alert', NULL, 'C', 'alert', 'monitor/alert/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(228, 130, 1, NULL, 'commons.button.query', 1, 'sys:alarm:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(229, 130, 1, NULL, 'commons.button.handle', 2, 'sys:alarm:handle', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(230, 130, 1, NULL, 'commons.button.delete', 3, 'sys:alarm:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(231, 130, 1, NULL, 'commons.button.export', 4, 'sys:alarm:export', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+
+-- 系统告警页面中的告警类型与模板设置权限
+(224, 130, 1, NULL, 'sys.alarm.typePermissions.query', 5, 'sys:alarm:type:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(225, 130, 1, NULL, 'sys.alarm.typePermissions.create', 6, 'sys:alarm:type:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(226, 130, 1, NULL, 'sys.alarm.typePermissions.edit', 7, 'sys:alarm:type:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(227, 130, 1, NULL, 'sys.alarm.typePermissions.delete', 8, 'sys:alarm:type:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(233, 130, 1, NULL, 'sys.alarmTemplate.permissions.query', 9, 'sys:alarm:template:query', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(234, 130, 1, NULL, 'sys.alarmTemplate.permissions.create', 10, 'sys:alarm:template:create', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(235, 130, 1, NULL, 'sys.alarmTemplate.permissions.edit', 11, 'sys:alarm:template:edit', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
+(236, 130, 1, NULL, 'sys.alarmTemplate.permissions.delete', 12, 'sys:alarm:template:delete', '#', NULL, 'B', '#', NULL, 1, 1, 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
 (166, 2, 1, NULL, 'commons.menu.monitor.grafana', 6, NULL, 'monitor-grafana', NULL, 'C', 'grafana', 'monitor/grafana/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 (167, 2, 1, NULL, 'commons.menu.monitor.prometheus', 7, NULL, 'monitor-prometheus', NULL, 'C', 'prometheus', 'monitor/prometheus/index', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
@@ -417,7 +619,7 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 (137, 132, 1, NULL, 'commons.menu.meter.develop.table', 5, NULL, 'table', NULL, 'C', 'table', 'meter/develop/table', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- Home门户
-(400, 1, 1, NULL, 'commons.menu.home.root', 6, NULL, 'home', NULL, 'M', 'home', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(400, 1, 1, NULL, 'commons.menu.home.root', 12, NULL, 'home', NULL, 'M', 'home', NULL, 1, 1, 1, 1, 1, '', NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
 
 -- 授权服务
 (401, 400, 1, NULL, 'commons.menu.home.service', 1, NULL, 'client', NULL, 'C', 'oauth', 'system/oauth/client', 1, 1, 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
@@ -433,249 +635,518 @@ INSERT INTO "sys_menu" ("menu_id", "parent_id", "tenant_id", "menu_module", "men
 
 update sys_menu set is_template = 1 where tenant_id = 1;
 
--- 复制system租户模板菜单到cowave和open租户
+-- 复制系统模板菜单到公共租户及魏、蜀、吴。
 insert into sys_menu (menu_id, parent_id, tenant_id, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, is_template, remark, create_by, create_time, update_by, update_time)
 select menu_id + 1000, case when parent_id = 0 then 0 else parent_id + 1000 end, 2, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, 0, remark, create_by, create_time, update_by, update_time from sys_menu where tenant_id = 1;
 
 insert into sys_menu (menu_id, parent_id, tenant_id, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, is_template, remark, create_by, create_time, update_by, update_time)
 select menu_id + 2000, case when parent_id = 0 then 0 else parent_id + 2000 end, 3, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, 0, remark, create_by, create_time, update_by, update_time from sys_menu where tenant_id = 1;
 
+insert into sys_menu (menu_id, parent_id, tenant_id, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, is_template, remark, create_by, create_time, update_by, update_time)
+select menu_id + 3000, case when parent_id = 0 then 0 else parent_id + 3000 end, 4, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, 0, remark, create_by, create_time, update_by, update_time from sys_menu where tenant_id = 1;
+
+insert into sys_menu (menu_id, parent_id, tenant_id, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, is_template, remark, create_by, create_time, update_by, update_time)
+select menu_id + 4000, case when parent_id = 0 then 0 else parent_id + 4000 end, 5, menu_module, menu_name, menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component, menu_status, is_frame, is_cache, is_visible, is_protected, 0, remark, create_by, create_time, update_by, update_time from sys_menu where tenant_id = 1;
+
 select setval(pg_get_serial_sequence('sys_menu', 'menu_id'), (select max(menu_id) from sys_menu));
 
 -- 用户部门岗位
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 2, 1, 1, 1, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 3, 1, 2, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 4, 1, 3, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 5, 1, 6, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 7, 1, 4, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 6, 1, 7, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 8, 1, 5, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 3, 3, 19, 0, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 4, 7, 10, 0, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 5, 8, 12, 0, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 7, 5, 18, 0, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 6, 6, 16, 0, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 8, 4, 14, 0, 1);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 9, 5, 17, 1, 0);
-insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values (2, 10, 5, 18, 1, 0);
+insert into sys_user_dept (tenant_id, user_id, dept_id, post_id, is_primary, is_leader) values
+(1, 11, 101, 11, 1, 0),
+(1, 12, 101, 11, 1, 1),
+(3, 14, 301, 14, 1, 1),
+(3, 15, 302, 15, 1, 1),
+(3, 16, 303, 16, 1, 1),
+(3, 17, 304, 17, 1, 1),
+(3, 18, 304, 18, 1, 0),
+(3, 19, 302, 19, 1, 0),
+(3, 20, 304, 20, 1, 0),
+(3, 30, 302, 30, 1, 0),
+(3, 31, 302, 31, 1, 0),
+(3, 32, 302, 32, 1, 0),
+(3, 33, 303, 33, 1, 0),
+(3, 34, 304, 34, 1, 0),
+(3, 36, 301, 36, 1, 0),
+(3, 37, 304, 37, 1, 0),
+(4, 3, 401, 3, 1, 1),
+(4, 3, 404, 3, 0, 1),
+(4, 4, 402, 4, 1, 1),
+(4, 5, 402, 5, 1, 0),
+(4, 6, 402, 6, 1, 0),
+(4, 7, 403, 7, 1, 1),
+(4, 8, 402, 8, 1, 0),
+(4, 39, 402, 39, 1, 0),
+(4, 40, 401, 40, 1, 0),
+(4, 41, 401, 41, 1, 0),
+(4, 42, 404, 42, 1, 0),
+(4, 43, 401, 41, 1, 0),
+(4, 44, 403, 44, 1, 0),
+(4, 45, 402, 45, 1, 0),
+(4, 46, 404, 46, 1, 0),
+(5, 9, 504, 9, 1, 1),
+(5, 10, 504, 10, 1, 0),
+(5, 25, 502, 25, 1, 1),
+(5, 26, 501, 26, 1, 1),
+(5, 26, 502, 26, 0, 1),
+(5, 27, 503, 27, 1, 1),
+(5, 47, 502, 47, 1, 0),
+(5, 48, 504, 10, 1, 0),
+(5, 49, 501, 49, 1, 0),
+(5, 50, 504, 50, 1, 0),
+(5, 51, 504, 51, 1, 0),
+(5, 52, 503, 52, 1, 0),
+(5, 53, 504, 53, 1, 0),
+(5, 55, 504, 55, 1, 0),
+(5, 56, 501, 56, 1, 0);
 
 -- 用户角色
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (1, 1, 1, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 2, 4, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 3, 6, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 4, 6, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 5, 6, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 6, 6, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 7, 6, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (2, 8, 6, 'direct', 'system', '2022-04-25 09:00:00+08');
-insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values (3, 11, 7, 'direct', 'system', '2022-04-25 09:00:00+08');
+insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time) values
+(1, 1, 1, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(1, 11, 16, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(1, 12, 16, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 13, 7, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 14, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 15, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 16, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 17, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 18, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 19, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 20, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 29, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 30, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 31, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 32, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 33, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 34, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 35, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 36, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(3, 37, 9, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 2, 10, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 3, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 4, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 5, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 6, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 7, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 8, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 21, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 38, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 39, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 40, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 41, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 42, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 43, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 44, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 45, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(4, 46, 12, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 9, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 10, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 24, 13, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 25, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 26, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 27, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 47, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 48, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 49, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 50, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 51, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 52, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 53, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 54, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 55, 15, 'direct', 'system', '2022-04-25 09:00:00+08'),
+(5, 56, 15, 'direct', 'system', '2022-04-25 09:00:00+08');
 
--- Open Hub 所有访客统一授予访客角色，保留其永久访问能力。
+-- 公共租户成员统一授予访客角色。
 insert into sys_user_role (tenant_id, user_id, role_id, grant_type, granted_by, granted_time)
-select 3,
-       tu.user_id,
-       9,
-       'direct',
-       'system',
-       '2022-04-25 09:00:00+08'
-from sys_tenant_user tu
-where tu.tenant_id = 3
-  and not exists (
-      select 1
-      from sys_user_role ur
-      where ur.tenant_id = 3
-        and ur.user_id = tu.user_id
-        and ur.role_id = 9
-  );
+select 2, user_id, 6, 'direct', 'system', '2022-04-25 09:00:00+08'
+from sys_tenant_user where tenant_id = 2;
 
--- 用户关系
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (0, 1, 1, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (0, 2, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (2, 3, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (2, 4, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (2, 5, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (2, 6, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (2, 7, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (2, 8, 2, 'direct');
-insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values (0, 11, 3, 'direct');
+-- 用户上下级关系
+insert into sys_user_diagram (parent_id, user_id, tenant_id, relation_type) values
+(0, 1, 1, 'direct'),
+(1, 11, 1, 'direct'),
+(1, 12, 1, 'direct'),
+(0, 13, 3, 'direct'),
+(13, 14, 3, 'direct'),
+(13, 15, 3, 'direct'),
+(13, 16, 3, 'direct'),
+(13, 17, 3, 'direct'),
+(17, 18, 3, 'direct'),
+(15, 19, 3, 'direct'),
+(17, 20, 3, 'direct'),
+(13, 29, 3, 'direct'),
+(15, 30, 3, 'direct'),
+(15, 31, 3, 'direct'),
+(15, 32, 3, 'direct'),
+(16, 33, 3, 'direct'),
+(17, 34, 3, 'direct'),
+(13, 35, 3, 'direct'),
+(14, 36, 3, 'direct'),
+(17, 37, 3, 'direct'),
+(0, 2, 4, 'direct'),
+(2, 3, 4, 'direct'),
+(2, 4, 4, 'direct'),
+(2, 5, 4, 'direct'),
+(2, 6, 4, 'direct'),
+(2, 7, 4, 'direct'),
+(2, 8, 4, 'direct'),
+(2, 21, 4, 'direct'),
+(2, 38, 4, 'direct'),
+(4, 39, 4, 'direct'),
+(3, 40, 4, 'direct'),
+(3, 41, 4, 'direct'),
+(3, 42, 4, 'direct'),
+(3, 43, 4, 'direct'),
+(7, 44, 4, 'direct'),
+(4, 45, 4, 'direct'),
+(3, 46, 4, 'direct'),
+(25, 9, 5, 'direct'),
+(26, 10, 5, 'direct'),
+(0, 24, 5, 'direct'),
+(24, 25, 5, 'direct'),
+(24, 26, 5, 'direct'),
+(24, 27, 5, 'direct'),
+(25, 47, 5, 'direct'),
+(9, 48, 5, 'direct'),
+(26, 49, 5, 'direct'),
+(9, 50, 5, 'direct'),
+(9, 51, 5, 'direct'),
+(27, 52, 5, 'direct'),
+(9, 53, 5, 'direct'),
+(24, 54, 5, 'direct'),
+(9, 55, 5, 'direct'),
+(26, 56, 5, 'direct');
 
--- 访客菜单
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 1, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 5, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 8, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 9, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 6, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 11, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 141, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 142, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 148, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 169, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 170, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 195, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 196, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 2, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 14, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 13, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 15, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 22, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 88, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 39, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 91, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 180, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 183, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 99, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 43, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 95, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 29, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 53, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 129, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 143, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 145, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 149, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 18, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 64, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 79, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 3, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 21, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 115, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 116, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 126, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 19, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 132, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 133, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 134, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 135, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 136, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 137, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 67, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 117, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 71, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 138, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 124, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1001, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1005, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1008, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1009, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1006, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1011, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1141, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1142, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1148, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1169, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1170, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1195, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1196, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1002, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1014, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1013, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1015, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1022, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1088, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1039, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1091, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1180, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1183, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1099, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1043, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1095, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1029, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1053, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1129, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1143, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1145, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1149, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1018, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1064, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1079, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1003, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1021, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1115, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1116, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1126, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1019, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1132, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1133, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1134, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1135, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1136, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1137, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1067, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1117, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1071, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1138, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1124, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2001, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2005, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2008, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2009, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2006, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2011, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2141, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2142, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2148, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2169, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2170, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2195, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2196, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2002, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2014, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2013, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2015, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2022, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2088, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2039, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2091, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2180, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2183, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2099, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2043, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2095, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2029, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2053, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2129, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2143, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2145, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2149, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2018, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2064, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2079, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2003, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2021, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2115, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2116, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2126, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2019, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2132, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2133, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2134, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2135, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2136, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2137, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2067, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2117, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2071, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2138, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2124, null);
+-- 访客和运营人员菜单权限
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values
+(1, 3, 1, null),
+(1, 3, 5, null),
+(1, 3, 8, null),
+(1, 3, 9, null),
+(1, 3, 6, null),
+(1, 3, 11, null),
+(1, 3, 142, null),
+(1, 3, 148, null),
+(1, 3, 195, null),
+(1, 3, 196, null),
+(1, 3, 2, null),
+(1, 3, 14, null),
+(1, 3, 13, null),
+(1, 3, 15, null),
+(1, 3, 22, null),
+(1, 3, 88, null),
+(1, 3, 39, null),
+(1, 3, 91, null),
+(1, 3, 180, null),
+(1, 3, 183, null),
+(1, 3, 99, null),
+(1, 3, 43, null),
+(1, 3, 95, null),
+(1, 3, 29, null),
+(1, 3, 53, null),
+(1, 3, 143, null),
+(1, 3, 145, null),
+(1, 3, 149, null),
+(1, 3, 64, null),
+(1, 3, 79, null),
+(1, 3, 21, null),
+(1, 3, 115, null),
+(1, 3, 116, null),
+(1, 3, 126, null),
+(1, 3, 19, null),
+(1, 3, 132, null),
+(1, 3, 134, null),
+(1, 3, 135, null),
+(1, 3, 136, null),
+(1, 3, 137, null),
+(1, 3, 67, null),
+(1, 3, 117, null),
+(1, 3, 71, null),
+(1, 3, 138, null),
+(1, 3, 124, null),
+(1, 3, 155, null),
+(1, 3, 157, null),
+(1, 3, 158, null),
+(1, 3, 156, null);
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values
+(2, 6, 1001, null),
+(2, 6, 1005, null),
+(2, 6, 1008, null),
+(2, 6, 1009, null),
+(2, 6, 1006, null),
+(2, 6, 1011, null),
+(2, 6, 1142, null),
+(2, 6, 1148, null),
+(2, 6, 1195, null),
+(2, 6, 1196, null),
+(2, 6, 1002, null),
+(2, 6, 1014, null),
+(2, 6, 1013, null),
+(2, 6, 1015, null),
+(2, 6, 1022, null),
+(2, 6, 1088, null),
+(2, 6, 1039, null),
+(2, 6, 1091, null),
+(2, 6, 1180, null),
+(2, 6, 1183, null),
+(2, 6, 1099, null),
+(2, 6, 1043, null),
+(2, 6, 1095, null),
+(2, 6, 1029, null),
+(2, 6, 1053, null),
+(2, 6, 1143, null),
+(2, 6, 1145, null),
+(2, 6, 1149, null),
+(2, 6, 1064, null),
+(2, 6, 1079, null),
+(2, 6, 1021, null),
+(2, 6, 1115, null),
+(2, 6, 1116, null),
+(2, 6, 1126, null),
+(2, 6, 1019, null),
+(2, 6, 1132, null),
+(2, 6, 1134, null),
+(2, 6, 1135, null),
+(2, 6, 1136, null),
+(2, 6, 1137, null),
+(2, 6, 1067, null),
+(2, 6, 1117, null),
+(2, 6, 1071, null),
+(2, 6, 1138, null),
+(2, 6, 1124, null),
+(2, 6, 1155, null),
+(2, 6, 1157, null),
+(2, 6, 1158, null),
+(2, 6, 1156, null);
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values
+(3, 9, 2001, null),
+(3, 9, 2005, null),
+(3, 9, 2008, null),
+(3, 9, 2009, null),
+(3, 9, 2006, null),
+(3, 9, 2011, null),
+(3, 9, 2142, null),
+(3, 9, 2148, null),
+(3, 9, 2195, null),
+(3, 9, 2196, null),
+(3, 9, 2002, null),
+(3, 9, 2014, null),
+(3, 9, 2013, null),
+(3, 9, 2015, null),
+(3, 9, 2022, null),
+(3, 9, 2088, null),
+(3, 9, 2039, null),
+(3, 9, 2091, null),
+(3, 9, 2180, null),
+(3, 9, 2183, null),
+(3, 9, 2099, null),
+(3, 9, 2043, null),
+(3, 9, 2095, null),
+(3, 9, 2029, null),
+(3, 9, 2053, null),
+(3, 9, 2143, null),
+(3, 9, 2145, null),
+(3, 9, 2149, null),
+(3, 9, 2064, null),
+(3, 9, 2079, null),
+(3, 9, 2021, null),
+(3, 9, 2115, null),
+(3, 9, 2116, null),
+(3, 9, 2126, null),
+(3, 9, 2019, null),
+(3, 9, 2132, null),
+(3, 9, 2134, null),
+(3, 9, 2135, null),
+(3, 9, 2136, null),
+(3, 9, 2137, null),
+(3, 9, 2067, null),
+(3, 9, 2117, null),
+(3, 9, 2071, null),
+(3, 9, 2138, null),
+(3, 9, 2124, null),
+(3, 9, 2155, null),
+(3, 9, 2157, null),
+(3, 9, 2158, null),
+(3, 9, 2156, null);
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values
+(4, 12, 3001, null),
+(4, 12, 3005, null),
+(4, 12, 3008, null),
+(4, 12, 3009, null),
+(4, 12, 3006, null),
+(4, 12, 3011, null),
+(4, 12, 3142, null),
+(4, 12, 3148, null),
+(4, 12, 3195, null),
+(4, 12, 3196, null),
+(4, 12, 3002, null),
+(4, 12, 3014, null),
+(4, 12, 3013, null),
+(4, 12, 3015, null),
+(4, 12, 3022, null),
+(4, 12, 3088, null),
+(4, 12, 3039, null),
+(4, 12, 3091, null),
+(4, 12, 3180, null),
+(4, 12, 3183, null),
+(4, 12, 3099, null),
+(4, 12, 3043, null),
+(4, 12, 3095, null),
+(4, 12, 3029, null),
+(4, 12, 3053, null),
+(4, 12, 3143, null),
+(4, 12, 3145, null),
+(4, 12, 3149, null),
+(4, 12, 3064, null),
+(4, 12, 3079, null),
+(4, 12, 3021, null),
+(4, 12, 3115, null),
+(4, 12, 3116, null),
+(4, 12, 3126, null),
+(4, 12, 3019, null),
+(4, 12, 3132, null),
+(4, 12, 3134, null),
+(4, 12, 3135, null),
+(4, 12, 3136, null),
+(4, 12, 3137, null),
+(4, 12, 3067, null),
+(4, 12, 3117, null),
+(4, 12, 3071, null),
+(4, 12, 3138, null),
+(4, 12, 3124, null),
+(4, 12, 3155, null),
+(4, 12, 3157, null),
+(4, 12, 3158, null),
+(4, 12, 3156, null);
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values
+(5, 15, 4001, null),
+(5, 15, 4005, null),
+(5, 15, 4008, null),
+(5, 15, 4009, null),
+(5, 15, 4006, null),
+(5, 15, 4011, null),
+(5, 15, 4142, null),
+(5, 15, 4148, null),
+(5, 15, 4195, null),
+(5, 15, 4196, null),
+(5, 15, 4002, null),
+(5, 15, 4014, null),
+(5, 15, 4013, null),
+(5, 15, 4015, null),
+(5, 15, 4022, null),
+(5, 15, 4088, null),
+(5, 15, 4039, null),
+(5, 15, 4091, null),
+(5, 15, 4180, null),
+(5, 15, 4183, null),
+(5, 15, 4099, null),
+(5, 15, 4043, null),
+(5, 15, 4095, null),
+(5, 15, 4029, null),
+(5, 15, 4053, null),
+(5, 15, 4143, null),
+(5, 15, 4145, null),
+(5, 15, 4149, null),
+(5, 15, 4064, null),
+(5, 15, 4079, null),
+(5, 15, 4021, null),
+(5, 15, 4115, null),
+(5, 15, 4116, null),
+(5, 15, 4126, null),
+(5, 15, 4019, null),
+(5, 15, 4132, null),
+(5, 15, 4134, null),
+(5, 15, 4135, null),
+(5, 15, 4136, null),
+(5, 15, 4137, null),
+(5, 15, 4067, null),
+(5, 15, 4117, null),
+(5, 15, 4071, null),
+(5, 15, 4138, null),
+(5, 15, 4124, null),
+(5, 15, 4155, null),
+(5, 15, 4157, null),
+(5, 15, 4158, null),
+(5, 15, 4156, null);
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values
+(1, 16, 1, null),
+(1, 16, 5, null),
+(1, 16, 8, null),
+(1, 16, 9, null),
+(1, 16, 6, null),
+(1, 16, 11, null),
+(1, 16, 142, null),
+(1, 16, 148, null),
+(1, 16, 195, null),
+(1, 16, 196, null),
+(1, 16, 2, null),
+(1, 16, 14, null),
+(1, 16, 13, null),
+(1, 16, 15, null),
+(1, 16, 22, null),
+(1, 16, 88, null),
+(1, 16, 39, null),
+(1, 16, 91, null),
+(1, 16, 180, null),
+(1, 16, 183, null),
+(1, 16, 99, null),
+(1, 16, 43, null),
+(1, 16, 95, null),
+(1, 16, 29, null),
+(1, 16, 53, null),
+(1, 16, 143, null),
+(1, 16, 145, null),
+(1, 16, 149, null),
+(1, 16, 64, null),
+(1, 16, 79, null),
+(1, 16, 21, null),
+(1, 16, 115, null),
+(1, 16, 116, null),
+(1, 16, 126, null),
+(1, 16, 19, null),
+(1, 16, 132, null),
+(1, 16, 134, null),
+(1, 16, 135, null),
+(1, 16, 136, null),
+(1, 16, 137, null),
+(1, 16, 67, null),
+(1, 16, 117, null),
+(1, 16, 71, null),
+(1, 16, 138, null),
+(1, 16, 124, null),
+(1, 16, 155, null),
+(1, 16, 157, null),
+(1, 16, 158, null),
+(1, 16, 156, null);
 
--- 流程菜单权限
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 155, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 157, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 158, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (1, 3, 156, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1155, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1157, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1158, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (2, 6, 1156, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2155, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2157, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2158, null);
-insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id) values (3, 9, 2156, null);
+-- 租户管理员拥有本租户菜单权限。
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id)
+select 1, 1, menu_id, null from sys_menu where tenant_id = 1;
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id)
+select 2, 4, menu_id, null from sys_menu where tenant_id = 2;
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id)
+select 3, 7, menu_id, null from sys_menu where tenant_id = 3;
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id)
+select 4, 10, menu_id, null from sys_menu where tenant_id = 4;
+insert into sys_role_menu (tenant_id, role_id, menu_id, scope_id)
+select 5, 13, menu_id, null from sys_menu where tenant_id = 5;
 
--- 数据权限，仅初始化cowave租户数据
-insert into sys_scope (scope_id, tenant_id, scope_name, scope_module, scope_status, scope_content, remark, create_by, create_time, update_by, update_time) values
-(1, 2, '仅本人数据', 'module_oplog', 1, '{"scope":"personal"}', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(2, 2, '本部门数据', 'module_oplog', 1, '{"scope":"dept"}', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08'),
-(3, 2, '全部数据', 'module_oplog', 1, '{"scope":"all"}', null, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+-- 数据权限
+insert into sys_scope (scope_id, tenant_id, scope_name, scope_module, scope_status, scope_content, create_by, create_time, update_by, update_time) values
+(1, 1, '仅本人数据', 'module_oplog', 1, '{"scope": "personal"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(2, 1, '本部门数据', 'module_oplog', 1, '{"scope": "dept"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(3, 1, '全部数据', 'module_oplog', 1, '{"scope": "all"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(4, 2, '仅本人数据', 'module_oplog', 1, '{"scope": "personal"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(5, 2, '本部门数据', 'module_oplog', 1, '{"scope": "dept"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(6, 2, '全部数据', 'module_oplog', 1, '{"scope": "all"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(7, 3, '仅本人数据', 'module_oplog', 1, '{"scope": "personal"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(8, 3, '本部门数据', 'module_oplog', 1, '{"scope": "dept"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(9, 3, '全部数据', 'module_oplog', 1, '{"scope": "all"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(10, 4, '仅本人数据', 'module_oplog', 1, '{"scope": "personal"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(11, 4, '本部门数据', 'module_oplog', 1, '{"scope": "dept"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(12, 4, '全部数据', 'module_oplog', 1, '{"scope": "all"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(13, 5, '仅本人数据', 'module_oplog', 1, '{"scope": "personal"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(14, 5, '本部门数据', 'module_oplog', 1, '{"scope": "dept"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08'),
+(15, 5, '全部数据', 'module_oplog', 1, '{"scope": "all"}', 'system', '2022-04-25 09:00:00+08', 'system', '2022-04-25 09:00:00+08');
 select setval(pg_get_serial_sequence('sys_scope', 'scope_id'), (select max(scope_id) from sys_scope));
 
 -- 认证提供方，迁移旧sys_oauth及hub_oauth中的OAuth和普通链接入口
@@ -684,15 +1155,17 @@ values (1, 'gitlab', 'oauth', 'Gitlab', '/images/icon/gitlab.png', 'Gitlab用户
 insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_icon, provider_tip, provider_sort, link_url, client_id, client_secret, auth_url, redirect_url, grant_type, response_type, auth_scope, status, create_by, create_time, update_by, update_time)
 values (2, 'cowave', 'oauth', 'Hub Admin', '/images/icon/cowave.png', '控维系统用户', 5, null, '6ac6519451ed4ef09431aacccbcb1f5f', null, null, null, null, null, null, 1, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
 insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_icon, provider_tip, provider_sort, link_url, client_id, client_secret, auth_url, redirect_url, grant_type, response_type, auth_scope, status, create_by, create_time, update_by, update_time)
-values (3, 'github', 'oauth', 'GitHub', '/images/icon/github.png', 'GitHub用户', 2, null, null, null, 'https://github.com/login/oauth/authorize', 'http://localhost:8081/oauth/github', 'authorization_code', 'code', 'read:user user:email', 0, null, '2022-04-25 09:00:00+08', null, null);
+values (3, 'github', 'oauth', 'GitHub', '/images/icon/github.png', 'GitHub用户', 2, null, null, null, 'https://github.com/login/oauth/authorize', 'http://localhost:8081/oauth/github', 'authorization_code', 'code', 'read:user user:email', 0, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
 insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_icon, provider_tip, provider_sort, link_url, client_id, client_secret, auth_url, redirect_url, grant_type, response_type, auth_scope, status, create_by, create_time, update_by, update_time)
-values (5, 'wechat', 'oauth', '微信', '/images/icon/wechat.png', '微信用户', 4, null, null, null, 'https://open.weixin.qq.com/connect/qrconnect', 'http://localhost:8081/oauth/wechat', 'authorization_code', 'code', 'snsapi_login', 0, null, '2022-04-25 09:00:00+08', null, null);
+values (5, 'wechat', 'oauth', '企业微信', '/images/icon/wechat.png', '企业微信成员', 4, null, null, null, 'https://login.work.weixin.qq.com/wwlogin/sso/login?login_type=CorpApp', 'http://localhost:8081/oauth/wechat', 'authorization_code', 'code', 'snsapi_base', 0, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
 insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_icon, provider_tip, provider_sort, link_url, client_id, client_secret, auth_url, redirect_url, grant_type, response_type, auth_scope, status, create_by, create_time, update_by, update_time)
-values (4, 'bilibili', 'oauth', 'Bilibili', '/images/icon/bilibili.png', 'Bilibili用户', 1, null, null, null, 'https://account.bilibili.com/pc/account-pc/auth/oauth', 'http://localhost:8081/oauth/bilibili', 'authorization_code', 'code', 'USER_INFO', 0, null, '2022-04-25 09:00:00+08', null, null);
+values (4, 'bilibili', 'oauth', 'Bilibili', '/images/icon/bilibili.png', 'Bilibili用户', 1, null, null, null, 'https://account.bilibili.com/pc/account-pc/auth/oauth', 'http://localhost:8081/oauth/bilibili', 'authorization_code', 'code', 'USER_INFO', 0, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
 insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_icon, provider_tip, provider_sort, link_url, client_id, client_secret, auth_url, redirect_url, grant_type, response_type, auth_scope, status, create_by, create_time, update_by, update_time)
-values (7, 'qq', 'oauth', 'QQ', '/images/icon/qq.png', 'QQ用户', 4, null, null, null, 'https://graph.qq.com/oauth2.0/authorize', 'http://localhost:8081/oauth/qq', 'authorization_code', 'code', 'get_user_info', 0, null, '2022-04-25 09:00:00+08', null, null);
+values (7, 'qq', 'oauth', 'QQ', '/images/icon/qq.png', 'QQ用户', 4, null, null, null, 'https://graph.qq.com/oauth2.0/authorize', 'http://localhost:8081/oauth/qq', 'authorization_code', 'code', 'get_user_info', 0, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
 insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_icon, provider_tip, provider_sort, link_url, status, create_by, create_time, update_by, update_time)
 values (6, 'email', 'link', 'Email', '/images/icon/email.png', '去留言 ~', 0, '/blog/comments', 1, null, '2022-04-25 09:00:00+08', null, '2022-04-25 09:00:00+08');
+insert into sys_auth_provider (provider_id, provider_code, provider_type, provider_name, provider_sort, auth_url, redirect_url, grant_type, response_type, auth_scope, status, create_time, update_time)
+values (8, 'dingtalk', 'oauth', '钉钉', 4, 'https://login.dingtalk.com/oauth2/auth', 'http://localhost:8081/oauth/dingtalk', 'authorization_code', 'code', 'openid corpid', 0, '2022-04-25 09:00:00+08', '2022-04-25 09:00:00+08');
 select setval(pg_get_serial_sequence('sys_auth_provider', 'provider_id'), (select max(provider_id) from sys_auth_provider));
 
 -- LDAP配置
@@ -712,4 +1185,4 @@ values (4, 2, 'today-news', 'link', 'public', 1, 3, '今日资讯', 'LaptopCode'
 select setval(pg_get_serial_sequence('sys_auth_app', 'app_id'), (select max(app_id) from sys_auth_app));
 
 -- 角色授权门户应用
-insert into sys_role_app (tenant_id, role_id, app_id) values (2, 6, 1);
+insert into sys_role_app (tenant_id, role_id, app_id) values (1, 3, 1), (1, 16, 1), (2, 6, 1), (3, 9, 1), (4, 12, 1), (5, 15, 1);

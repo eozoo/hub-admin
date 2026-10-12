@@ -13,9 +13,8 @@
 package com.cowave.hub.admin.controller.sys;
 
 import com.cowave.zoo.http.client.response.Response;
-import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.annotation.AnonymousGetMapping;
-import com.cowave.hub.admin.domain.sys.entity.SysAttach;
+import com.cowave.hub.admin.domain.sys.entity.vo.AttachVo;
 import com.cowave.hub.admin.domain.sys.entity.query.AttachQuery;
 import com.cowave.hub.admin.domain.sys.entity.command.AttachUpload;
 import com.cowave.hub.admin.service.sys.SysAttachService;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -53,52 +53,71 @@ public class SysAttachController {
 
     /**
      * 上传
+     *
+     * @param file 上传文件
      */
     @PostMapping
-    public Response<SysAttach> upload(MultipartFile file, AttachUpload attachUpload) throws Exception {
+    public Response<AttachVo> upload(@NotNull(message = "{admin.attach.empty}") MultipartFile file,
+                                     @Validated AttachUpload attachUpload) throws Exception {
         return Response.success(attachService.upload(file, attachUpload));
     }
 
     /**
      * 下载
      *
-     * @param attachId 附件id
+     * @param id 附件关联id
      */
     @PreAuthorize("@permits.hasPermit('sys:attach:download')")
-    @GetMapping("/{attachId}")
-    public void download(HttpServletResponse response, @PathVariable Long attachId) throws Exception {
-        attachService.download(response, attachId);
+    @GetMapping("/{id}")
+    public void download(HttpServletResponse response, @PathVariable Long id) throws Exception {
+        attachService.download(response, id);
     }
 
     /**
      * 预览
      *
-     * @param attachId 附件id
+     * @param id 附件关联id
      */
     @PreAuthorize("@permits.hasPermit('sys:attach:preview')")
-    @GetMapping("/preview/{attachId}")
-    public Response<String> preview(@PathVariable Long attachId) throws Exception {
-        return Response.success(attachService.preview(attachId));
+    @GetMapping("/preview/{id}")
+    public Response<String> preview(@PathVariable Long id) throws Exception {
+        return Response.success(attachService.preview(id));
     }
 
     /**
      * 列表
+     *
+     * @param pageIndex 页码
+     * @param pageSize 每页条数
      */
     @PreAuthorize("@permits.hasPermit('sys:attach:query')")
     @GetMapping
-    public Response<Response.Page<SysAttach>> page(AttachQuery query) throws Exception {
-        return Response.page(attachService.page(Access.tenantId(), query));
+    public Response<Response.Page<AttachVo>> list(AttachQuery query,
+                                                  @RequestParam(defaultValue = "1") long pageIndex,
+                                                  @RequestParam(defaultValue = "10") long pageSize) throws Exception {
+        return Response.page(attachService.list(query, pageIndex, pageSize));
     }
 
     /**
      * 删除
      *
-     * @param attachIds 文件id列表
+     * @param ids 附件关联id列表
      */
     @PreAuthorize("@permits.hasPermit('sys:attach:delete')")
-    @DeleteMapping("/{attachIds}")
-    public Response<Void> delete(@PathVariable List<Long> attachIds) throws Exception {
-        attachService.delete(attachIds);
+    @DeleteMapping("/{ids}")
+    public Response<Void> delete(@PathVariable List<Long> ids) throws Exception {
+        attachService.delete(ids);
         return Response.success();
     }
+
+    /**
+     * 兑换访问地址
+     *
+     * @param accessKey 访问标识
+     */
+    @GetMapping("/url/{accessKey}")
+    public Response<String> url(@PathVariable String accessKey) throws Exception {
+        return Response.success(attachService.url(accessKey));
+    }
+
 }

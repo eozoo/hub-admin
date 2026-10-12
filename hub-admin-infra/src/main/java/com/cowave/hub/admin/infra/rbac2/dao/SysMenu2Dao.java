@@ -12,11 +12,11 @@ import com.cowave.hub.admin.domain.rbac2.entity.pto.ApiPermitMenu;
 import com.cowave.hub.admin.domain.rbac2.entity.pto.PermitScopePto;
 import com.cowave.hub.admin.domain.rbac2.repository.SysMenuRepository;
 import com.cowave.hub.admin.infra.rbac2.mapper.SysMenu2Mapper;
+import com.cowave.zoo.tools.Collections;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * @author shanhuiming
@@ -43,12 +43,12 @@ public class SysMenu2Dao extends ServiceImpl<SysMenu2Mapper, SysMenu> implements
             return menus;
         }
 
-        List<Integer> menuIds = menus.stream().map(ApiPermitMenu::getMenuId).toList();
+        List<Integer> menuIds = Collections.copyToList(menus, ApiPermitMenu::getMenuId);
         List<ApiMenuScopePto> menuScopes = admin
                 ? baseMapper.selectApiScopes(tenantId, menuIds)
                 : baseMapper.selectApiScopesByUser(tenantId, userId, menuIds);
-        Map<Integer, List<SysScope>> scopesByMenu = menuScopes.stream().collect(Collectors.groupingBy(
-                ApiMenuScopePto::getMenuId, Collectors.mapping(scope -> (SysScope) scope, Collectors.toList())));
+        Map<Integer, List<SysScope>> scopesByMenu = Collections.groupToMap(menuScopes,
+                ApiMenuScopePto::getMenuId, scope -> (SysScope) scope);
         for (ApiPermitMenu menu : menus) {
             menu.setScopes(scopesByMenu.getOrDefault(menu.getMenuId(), List.of()));
         }

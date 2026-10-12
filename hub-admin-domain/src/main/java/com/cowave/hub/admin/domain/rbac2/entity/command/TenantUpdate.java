@@ -20,6 +20,11 @@ public class TenantUpdate extends TenantCreate {
     @Positive
     private Integer tenantId;
 
+    /**
+     * 是否移除现有 Logo，默认保留
+     */
+    private boolean removeLogo;
+
     @Override
     public SysTenant newTenant() {
         SysTenant tenant = super.newTenant();

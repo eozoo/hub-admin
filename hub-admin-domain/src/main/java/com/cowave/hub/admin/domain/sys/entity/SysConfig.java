@@ -12,116 +12,106 @@
  */
 package com.cowave.hub.admin.domain.sys.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentStyle;
-import com.alibaba.excel.annotation.write.style.HeadFontStyle;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.alibaba.excel.enums.poi.HorizontalAlignmentEnum;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
-import com.cowave.hub.admin.domain.rbac.enums.converter.YesNoConverter;
+import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
 
 /**
+ * 系统配置
+ *
  * @author shanhuiming
  */
-@ExcelIgnoreUnannotated
-@HeadRowHeight(20)
-@ColumnWidth(20)
-@HeadFontStyle(fontHeightInPoints = 10)
-@ContentStyle(horizontalAlignment = HorizontalAlignmentEnum.LEFT)
 @Getter
 @Setter
-public class SysConfig implements AccessInfoSetter {
+public class SysConfig {
 
     /**
      * 配置id
      */
     @TableId(type = IdType.AUTO)
-    @ExcelProperty(value = "配置id")
     private Integer configId;
 
     /**
-     * 租户id
+     * 租户id，系统默认配置归属tenant_code为hub的系统租户
      */
-    private String tenantId;
+    private Integer tenantId;
 
     /**
      * 配置名称
      */
-    @ExcelProperty(value = "配置名称")
-    @NotBlank(message = "{admin.config.name.null}")
     private String configName;
 
     /**
-     * 配置key
+     * 租户内唯一配置键
      */
-    @ColumnWidth(40)
-    @ExcelProperty(value = "配置key")
-    @NotBlank(message = "{admin.config.key.null}")
     private String configKey;
 
     /**
      * 配置值
      */
-    @ExcelProperty(value = "配置值")
-    @NotBlank(message = "{admin.config.value.null}")
     private String configValue;
 
     /**
-     * 值类型
+     * 值类型，默认string
      */
-    @ExcelProperty(value = "值类型")
     private String valueType;
 
     /**
      * 值转换器
      */
-    @ColumnWidth(60)
-    @ExcelProperty(value = "值转换器")
     private String valueParser;
 
     /**
-     * 是否默认
+     * 是否系统默认配置 1是 0否
      */
-    @ExcelProperty(value = "系统内置", converter = YesNoConverter.class)
-    private YesNo isDefault;
+    private Integer isDefault;
+
+    /**
+     * 是否新租户模板数据 1是 0否
+     */
+    private Integer isTemplate;
+
+    /**
+     * 状态 1启用 0停用
+     */
+    private EnableStatus status;
 
     /**
      * 备注
      */
-    @ColumnWidth(80)
-    @ExcelProperty(value = "备注")
     private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

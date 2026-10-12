@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * OAuth提供方配置修改
+ * OAuth认证方配置修改
  *
  * @author shanhuiming
  */
@@ -40,7 +40,17 @@ public class OAuthConfigUpdate {
     private String authScope;
 
     /**
-     * 状态，0关闭、1开启
+     * 企业id
+     */
+    private String corpId;
+
+    /**
+     * 企业应用id
+     */
+    private Long agentId;
+
+    /**
+     * 状态
      */
     @NotNull(message = "{admin.auth.oauth.status.null}")
     private EnableStatus status;

@@ -12,6 +12,9 @@
  */
 package com.cowave.hub.admin.service.rbac.impl;
 
+import com.cowave.hub.admin.domain.rbac2.entity.pto.RoleNamePto;
+import com.cowave.zoo.framework.access.Access;
+
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.rbac.biz.SysRoleBiz;
 import com.cowave.hub.admin.domain.rbac.entity.SysRole;
@@ -34,6 +37,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class SysRoleServiceImpl implements SysRoleService {
+    private final com.cowave.hub.admin.domain.rbac2.repository.facade.SysRoleRepositoryFacade roleOptionsRepositoryFacade;
+
 
     private final SysRoleBiz roleBiz;
 
@@ -93,4 +98,10 @@ public class SysRoleServiceImpl implements SysRoleService {
     public List<String> queryNames(String tenantId, List<Integer> roleIds) {
         return roleRepositoryFacade.queryNameByIds(tenantId, roleIds);
     }
+
+    @Override
+    public List<RoleNamePto> roleOptions() {
+        return roleOptionsRepositoryFacade.queryRoleOptions(Access.tenantId());
+    }
+
 }

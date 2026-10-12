@@ -1,5 +1,7 @@
 package com.cowave.hub.admin.domain.rbac2.repository.facade;
 
+import com.cowave.hub.admin.domain.rbac2.entity.pto.RoleNamePto;
+
 import java.util.List;
 
 /**
@@ -26,4 +28,16 @@ public interface SysRoleRepositoryFacade {
      * 查询用户角色名称
      */
     List<String> queryRoleNames(Integer tenantId, Integer userId);
+
+    /**
+     * 查询可选角色
+     */
+    List<RoleNamePto> queryRoleOptions(Integer tenantId);
+
+
+    /**
+     * 按id查询名称
+     */
+    List<RoleNamePto> queryRoleOptions(Integer tenantId, List<Integer> ids);
+
 }

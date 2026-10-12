@@ -4,6 +4,9 @@
  */
 package com.cowave.hub.admin.domain.rbac2.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
@@ -31,19 +34,9 @@ public class SysTenantUser {
     private Integer userId;
 
     /**
-     * 租户成员类型
-     */
-    private String userType;
-
-    /**
      * 租户内用户编码
      */
     private String userCode;
-
-    /**
-     * 租户内展示名称
-     */
-    private String displayName;
 
     /**
      * 用户职级
@@ -80,22 +73,26 @@ public class SysTenantUser {
     /**
      * 创建人账号
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人账号
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

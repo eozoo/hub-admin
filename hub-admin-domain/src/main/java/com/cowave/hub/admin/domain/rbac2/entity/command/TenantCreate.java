@@ -32,16 +32,22 @@ public class TenantCreate {
     private String tenantName;
 
     /**
+     * Logo附件关联ID
+     */
+    @Positive
+    private Long logoOwnerId;
+
+    /**
      * 租户类型
      */
     @NotNull(message = "{admin.tenant.type.null}")
     private TenantType tenantType;
 
     /**
-     * 用户上限
+     * 用户上限，0表示不限制
      */
-    @NotNull
-    @Min(1)
+    @NotNull(message = "{admin.tenant.limit.null}")
+    @Min(0)
     private Integer userLimit;
 
     /**
@@ -97,8 +103,13 @@ public class TenantCreate {
     public SysTenant newTenant() {
         SysTenant tenant = new SysTenant();
         tenant.setTenantCode(tenantCode);
-        tenant.setTenantName(tenantName);
         tenant.setTenantType(tenantType);
+        fillTenant(tenant);
+        return tenant;
+    }
+
+    public void fillTenant(SysTenant tenant) {
+        tenant.setTenantName(tenantName);
         tenant.setUserLimit(userLimit);
         tenant.setExpireTime(expireTime);
         tenant.setTitle(title);
@@ -108,6 +119,5 @@ public class TenantCreate {
         tenant.setTenantPhone(tenantPhone);
         tenant.setTenantEmail(tenantEmail);
         tenant.setRemark(remark);
-        return tenant;
     }
 }

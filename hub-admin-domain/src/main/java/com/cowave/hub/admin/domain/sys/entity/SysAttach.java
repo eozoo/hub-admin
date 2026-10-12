@@ -12,30 +12,25 @@
  */
 package com.cowave.hub.admin.domain.sys.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
-import com.cowave.hub.admin.domain.sys.enums.AttachType;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.NO;
-
 /**
+ * 附件
+ *
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
-public class SysAttach implements AccessInfoSetter {
+public class SysAttach {
 
     /**
      * 附件id
@@ -46,22 +41,7 @@ public class SysAttach implements AccessInfoSetter {
     /**
      * 租户id
      */
-    private String tenantId;
-
-    /**
-     * 宿主id
-     */
-    private String ownerId;
-
-    /**
-     * 宿主模块
-     */
-    private String ownerModule;
-
-    /**
-     * 附件类型
-     */
-    private AttachType attachType;
+    private Integer tenantId;
 
     /**
      * 附件名称
@@ -69,62 +49,63 @@ public class SysAttach implements AccessInfoSetter {
     private String attachName;
 
     /**
-     * 附件大小
+     * 文件扩展名
+     */
+    private String fileType;
+
+    /**
+     * 文件MIME类型
+     */
+    private String contentType;
+
+    /**
+     * 附件大小，单位字节
      */
     private Long attachSize;
 
     /**
-     * 附件路径
+     * 附件存储路径或对象键
      */
     private String attachPath;
 
     /**
-     * 文件内容md5
+     * 存储类型，如local、minio
+     */
+    private String storageType;
+
+    /**
+     * 对象存储桶名称
+     */
+    private String bucketName;
+
+    /**
+     * 文件内容MD5
      */
     private String md5;
 
     /**
-     * 是否私有的
-     */
-    private YesNo isPrivate = NO;
-
-    /**
-     * 过期时间
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private Date expireTime;
-
-    /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
-
-    /**
-     * 预览地址
-     */
-    @TableField(exist = false)
-    private String viewUrl;
-
-    /**
-     * 宿主名称
-     */
-    @TableField(exist = false)
-    private String ownerName;
 }

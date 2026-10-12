@@ -24,7 +24,7 @@ import com.cowave.hub.admin.domain.home.repository.facade.HubMemberRepositoryFac
 import com.cowave.hub.admin.domain.rbac.entity.HubRoleApp;
 import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
 import com.cowave.hub.admin.domain.rbac.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac.enums.SuccessStatus;
+import com.cowave.hub.admin.domain.sys.enums.OperationStatus;
 import com.cowave.hub.admin.domain.rbac.repository.facade.SysTenantRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac.repository.facade.SysUserRepositoryFacade;
 import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
@@ -221,7 +221,7 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
 
         // 授权日志
         SysOperation sysOperation = new SysOperation();
-        sysOperation.setOpStatus(SuccessStatus.SUCCESS);
+        sysOperation.setOpStatus(OperationStatus.SUCCESS);
         sysOperation.setOpModule(SYSTEM);
         sysOperation.setOpType(SYSTEM_AUTH);
         sysOperation.setOpAction(LOGIN_OAUTH);

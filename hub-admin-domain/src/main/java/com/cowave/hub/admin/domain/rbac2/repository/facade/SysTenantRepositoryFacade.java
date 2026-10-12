@@ -19,14 +19,14 @@ import java.util.List;
 public interface SysTenantRepositoryFacade {
 
     /**
-     * 列表查询
+     * 租户选项
      */
-    List<SysTenant> queryList();
+    List<SysTenant> queryTenantOptions();
 
     /**
-     * 分页查询
+     * 列表
      */
-    Page<SysTenant> queryPage(TenantQuery query, long pageIndex, long pageSize);
+    Page<SysTenant> queryList(TenantQuery query, long pageIndex, long pageSize);
 
     /**
      * id查询
@@ -34,9 +34,9 @@ public interface SysTenantRepositoryFacade {
     SysTenant queryById(Integer tenantId);
 
     /**
-     * 分页查询管理员
+     * 管理员列表
      */
-    Page<TenantManagerVo> queryManagers(Integer tenantId, long pageIndex, long pageSize);
+    Page<TenantManagerVo> queryListManager(Integer tenantId, long pageIndex, long pageSize);
 
     /**
      * 查询租户成员关系

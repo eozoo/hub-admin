@@ -13,12 +13,17 @@ import java.util.List;
 public interface SysUserTokenRepository extends SysUserTokenRepositoryFacade, IService<SysUserToken> {
 
     /**
-     * 创建令牌及权限
+     * 创建令牌权限
      */
-    void create(SysUserToken token, List<SysUserTokenMenu> menus);
+    void createMenus(Integer tokenId, List<SysUserTokenMenu> menus);
 
     /**
-     * 删除指定用户的令牌及权限
+     * 删除令牌
      */
-    void delete(Integer tenantId, Integer userId, Integer tokenId);
+    boolean delete(Integer tenantId, Integer userId, Integer tokenId);
+
+    /**
+     * 删除令牌权限
+     */
+    void deleteMenus(Integer tenantId, Integer tokenId);
 }

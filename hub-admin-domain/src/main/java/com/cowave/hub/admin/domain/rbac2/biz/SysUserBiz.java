@@ -24,7 +24,13 @@ public interface SysUserBiz {
     void updateProfile(SysUser user);
 
     /**
-     * 设置用户 MFA 密钥，传入 null 表示关闭
+     * 更新用户MFA密钥，空表示关闭
      */
-    void updateMfa(Integer userId, String mfaKey);
+    void updateMfa(SysUser user);
+
+    /**
+     * 更新用户头像
+     */
+    void updateAvatar(SysUser user);
+
 }

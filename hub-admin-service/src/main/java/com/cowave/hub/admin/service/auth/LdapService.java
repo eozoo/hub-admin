@@ -14,7 +14,9 @@ package com.cowave.hub.admin.service.auth;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthLdap;
-import com.cowave.hub.admin.domain.auth.entity.command.AccountBind;
+import com.cowave.hub.admin.domain.auth.entity.command.AccountRegister;
+import com.cowave.hub.admin.domain.auth.entity.command.LdapBind;
+import com.cowave.hub.admin.domain.auth.entity.vo.IdentityBindingVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LdapUserVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
 import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
@@ -27,12 +29,17 @@ public interface LdapService {
     /**
      * Ldap认证
      */
-    LoginVo authenticate(String userAccount, String passWord, String deviceId);
+    LoginVo authorize(String userAccount, String passWord, String deviceId);
 
     /**
-     * 绑定本地账号
+     * Ldap注册本地账号
      */
-    LoginVo bindAccount(AccountBind command);
+    LoginVo registerAccount(AccountRegister register);
+
+    /**
+     * LDAP账号绑定
+     */
+    IdentityBindingVo bindIdentity(LdapBind ldapBind);
 
     /**
      * 获取配置

@@ -17,13 +17,6 @@ import com.cowave.zoo.framework.access.annotation.AnonymousPostMapping;
 import com.cowave.zoo.http.client.response.Response;
 import com.cowave.hub.admin.service.auth.AuthService;
 import com.cowave.hub.admin.service.auth.support.CaptchaService;
-import com.cowave.hub.admin.service.auth.LdapService;
-import com.cowave.hub.admin.domain.auth.enums.ProviderType;
-import com.cowave.zoo.http.client.asserts.HttpException;
-import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
-import com.cowave.hub.admin.service.auth.OAuthService;
-import com.cowave.hub.admin.domain.auth.entity.command.LdapLogin;
-import com.cowave.hub.admin.domain.auth.entity.command.AccountBind;
 import com.cowave.hub.admin.domain.auth.entity.command.MfaLogin;
 import com.cowave.hub.admin.domain.auth.entity.vo.AuthVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
@@ -33,13 +26,14 @@ import com.cowave.hub.admin.domain.auth.entity.command.UserLogin;
 import com.cowave.hub.admin.domain.auth.entity.command.UserRegister;
 import com.cowave.hub.admin.domain.auth.entity.query.OnlineQuery;
 import com.cowave.hub.admin.domain.auth.entity.vo.OnlineVo;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Pattern;
 import java.io.IOException;
 
 /**
@@ -54,8 +48,6 @@ import java.io.IOException;
 public class AuthController {
     private final CaptchaService captchaService;
     private final AuthService authService;
-    private final LdapService ldapService;
-    private final OAuthService oauthService;
 
     /**
      * 验证码
@@ -67,9 +59,13 @@ public class AuthController {
 
     /**
      * 邮箱验证码
+     *
+     * @param email 接收验证码的邮箱
      */
     @AnonymousGetMapping("/public/captcha/email")
-    public Response<Void> captchaEmail(@Email(message = "{admin.user.email.invalid}") @RequestParam("email") String email) {
+    public Response<Void> captchaEmail(
+            @Email(message = "{admin.user.email.invalid}")
+            @NotNull(message = "{admin.user.email.null}") String email) {
         captchaService.captchaEmail(email);
         return Response.success();
     }
@@ -98,83 +94,6 @@ public class AuthController {
     @AnonymousPostMapping("/public/mfa")
     public Response<LoginVo> mfa(@Validated @RequestBody MfaLogin login) {
         return Response.success(authService.mfa(login.getMfaToken(), login.getMfaCode(), login.getDeviceId()));
-    }
-
-    /**
-     * Ldap认证
-     */
-    @AnonymousPostMapping("/public/ldap")
-    public Response<LoginVo> ldap(@Validated @RequestBody LdapLogin login) {
-        return Response.success(ldapService.authenticate(login.getUserAccount(), login.getPassWord(), login.getDeviceId()));
-    }
-
-    /**
-     * 认证账号绑定
-     */
-    @AnonymousPostMapping("/public/bind")
-    public Response<LoginVo> bind(@Validated @RequestBody AccountBind bind) {
-        if (bind.getBindType() == ProviderType.LDAP) {
-            return Response.success(ldapService.bindAccount(bind));
-        }
-        if (bind.getBindType() == ProviderType.OAUTH) {
-            return Response.success(oauthService.bindAccount(bind));
-        }
-        throw new HttpException(BAD_REQUEST, "{admin.auth.bind.expired}");
-    }
-
-    /**
-     * Gitlab回调认证
-     */
-    @AnonymousGetMapping("/public/gitlab")
-    public Response<LoginVo> gitlabCallback(@RequestParam("code") String code,
-                                            @RequestParam("state") String state,
-                                            @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
-                                            @RequestParam("deviceId") String deviceId) {
-        return Response.success(oauthService.gitlabCallback(code, state, deviceId));
-    }
-
-    /**
-     * GitHub回调认证
-     */
-    @AnonymousGetMapping("/public/github")
-    public Response<LoginVo> githubCallback(@RequestParam("code") String code,
-                                            @RequestParam("state") String state,
-                                            @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
-                                            @RequestParam("deviceId") String deviceId) {
-        return Response.success(oauthService.githubCallback(code, state, deviceId));
-    }
-
-    /**
-     * 微信回调认证
-     */
-    @AnonymousGetMapping("/public/wechat")
-    public Response<LoginVo> wechatCallback(@RequestParam("code") String code,
-                                            @RequestParam("state") String state,
-                                            @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
-                                            @RequestParam("deviceId") String deviceId) {
-        return Response.success(oauthService.wechatCallback(code, state, deviceId));
-    }
-
-    /**
-     * QQ回调认证
-     */
-    @AnonymousGetMapping("/public/qq")
-    public Response<LoginVo> qqCallback(@RequestParam("code") String code,
-                                        @RequestParam("state") String state,
-                                        @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
-                                        @RequestParam("deviceId") String deviceId) {
-        return Response.success(oauthService.qqCallback(code, state, deviceId));
-    }
-
-    /**
-     * Bilibili回调认证
-     */
-    @AnonymousGetMapping("/public/bilibili")
-    public Response<LoginVo> bilibiliCallback(@RequestParam("code") String code,
-                                              @RequestParam("state") String state,
-                                              @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
-                                              @RequestParam("deviceId") String deviceId) {
-        return Response.success(oauthService.bilibiliCallback(code, state, deviceId));
     }
 
     /**
@@ -213,23 +132,30 @@ public class AuthController {
 
     /**
      * 撤销Access令牌
+     *
+     * @param id Access令牌id
+     * @param account 用户账号
+     * @param deviceId 登录设备id
      */
     @PreAuthorize("@permits.hasPermit('monitor:online:force')")
     @DeleteMapping("/access")
-    public Response<Void> revokeAccess(@RequestParam("id") String id,
-                                       @RequestParam("account") String account,
-                                       @RequestParam("deviceId") String deviceId) {
+    public Response<Void> revokeAccess(@NotNull(message = "{admin.auth.token.id.null}") String id,
+                                       @NotNull(message = "{admin.user.account.null}") String account,
+                                       @NotBlank(message = "{admin.auth.device.null}") String deviceId) {
         authService.revokeAccess(account, deviceId, id);
         return Response.success();
     }
 
     /**
      * 撤销Refresh令牌
+     *
+     * @param account 用户账号
+     * @param deviceId 登录设备id
      */
     @PreAuthorize("@permits.hasPermit('monitor:online:force')")
     @DeleteMapping("/refresh")
-    public Response<Void> revokeRefresh(@RequestParam("account") String account,
-                                        @RequestParam("deviceId") String deviceId) {
+    public Response<Void> revokeRefresh(@NotNull(message = "{admin.user.account.null}") String account,
+                                        @NotBlank(message = "{admin.auth.device.null}") String deviceId) {
         authService.revokeRefresh(account, deviceId);
         return Response.success();
     }

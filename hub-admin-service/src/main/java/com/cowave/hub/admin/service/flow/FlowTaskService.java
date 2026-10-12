@@ -17,7 +17,7 @@ import com.cowave.zoo.framework.access.Access;
 import com.cowave.hub.admin.domain.flow.entity.FlowTask;
 import com.cowave.hub.admin.domain.flow.entity.command.TaskComplete;
 import com.cowave.hub.admin.domain.rbac.repository.facade.SysUserRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysNoticeBiz;
+import com.cowave.hub.admin.service.notice.support.NoticeDispatcher;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -34,6 +34,7 @@ import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.task.api.history.HistoricTaskInstanceQuery;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +49,7 @@ public class FlowTaskService {
     private final FormService formService;
     private final RuntimeService runtimeService;
     private final HistoryService historyService;
-    private final SysNoticeBiz noticeBiz;
+    private final NoticeDispatcher noticeDispatcher;
     private final SysUserRepositoryFacade userRepositoryFacade;
 
     /**
@@ -203,14 +204,13 @@ public class FlowTaskService {
     /**
      * 催办
      */
+    @Transactional(rollbackFor = Exception.class)
     public void press(String taskId) {
         Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
         ProcessInstance process = runtimeService.createProcessInstanceQuery()
                 .processInstanceId(task.getProcessInstanceId()).singleResult();
-        String startUserName = process.getStartUserId() == null
-                        ? null : userRepositoryFacade.queryNameByCode(process.getStartUserId());
-        noticeBiz.sendFlowNotice(process.getProcessDefinitionName(),
-                task.getName(), process.getStartUserId(), startUserName, task.getAssignee());
+        noticeDispatcher.sendFlowNotice(process.getProcessDefinitionName(),
+                task.getName(), process.getStartUserId(), null, task.getAssignee());
     }
 
     private Response.Page<FlowTask> list(TaskQuery taskQuery){

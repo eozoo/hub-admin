@@ -31,17 +31,17 @@ public interface SysTenantBiz {
     /**
      * 授予账号租户管理员
      */
-    void grantTenantManager(SysTenant tenant, SysUser user, String operator, Date grantedTime);
+    void grantManager(SysTenant tenant, SysUser user, String operator, Date grantedTime);
+
+    /**
+     * 批量撤销管理员角色
+     */
+    void removeManager(SysTenant tenant, List<Integer> userIds);
 
     /**
      * 加入公共租户并授予访客角色
      */
     void grantPublicVisitor(SysUser user, String grantBy, Date grantedTime);
-
-    /**
-     * 批量撤销管理员角色
-     */
-    void removeManagers(SysTenant tenant, List<Integer> userIds);
 
     /**
      * 创建租户成员关系

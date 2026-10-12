@@ -32,7 +32,7 @@ public class GitlabRemoteImpl implements GitlabRemote {
         HttpAsserts.isTrue(tokenResponse.isSuccess(), INTERNAL_SERVER_ERROR, tokenResponse.getMessage());
         // 令牌兑换用户信息
         GitlabToken token = tokenResponse.getBody();
-        HttpAsserts.notNull(token, INTERNAL_SERVER_ERROR, "GitLab token response is empty");
+        HttpAsserts.notNull(token, INTERNAL_SERVER_ERROR, "{admin.auth.oauth.token.empty}", "GitLab");
         HttpResponse<GitlabUser> userResponse = gitlabRemoteClient.getUser(gitlabUrl, token.getAccessToken());
         HttpAsserts.isTrue(userResponse.isSuccess(), INTERNAL_SERVER_ERROR, userResponse.getMessage());
         return userResponse.getBody();

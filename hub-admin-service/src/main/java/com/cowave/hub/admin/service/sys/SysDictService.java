@@ -13,11 +13,13 @@
 package com.cowave.hub.admin.service.sys;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cowave.hub.admin.domain.sys.entity.SysDict;
-import com.cowave.hub.admin.domain.sys.entity.SysDictType;
 import com.cowave.hub.admin.domain.sys.entity.command.DictCreate;
-import com.cowave.hub.admin.domain.sys.entity.command.DictTypeCreate;
+import com.cowave.hub.admin.domain.sys.entity.command.DictUpdate;
+import com.cowave.hub.admin.domain.sys.entity.command.DictStatusUpdate;
+import com.cowave.hub.admin.domain.sys.entity.query.DictQuery;
 import com.cowave.hub.admin.domain.sys.entity.pto.DictPto;
+import com.cowave.hub.admin.domain.sys.entity.vo.DictExportVo;
+import com.cowave.hub.admin.domain.sys.entity.vo.DictValueVo;
 
 import java.util.List;
 
@@ -26,68 +28,48 @@ import java.util.List;
  */
 public interface SysDictService {
 
-	/**
-	 * 获取类型字典
-	 */
-	List<SysDict> queryListByType(String tenantId, String typeCode);
+    /**
+     * 列表
+     */
+    Page<DictPto> list(DictQuery query, long pageIndex, long pageSize);
 
-	/**
-	 * 类型列表（分页）
-	 */
-	Page<SysDictType> queryTypePageByModule(String tenantId, String moduleCode, int pageNum, int pageSize);
+    /**
+     * 详情
+     */
+    DictPto info(Long id);
 
-	/**
-	 * 新增类型
-	 */
-	void addType(String tenantId, DictTypeCreate typeCreate);
+    /**
+     * 新增
+     */
+    void create(DictCreate dictCreate);
 
-	/**
-	 * 修改类型
-	 */
-	void editType(String tenantId, DictTypeCreate typeCreate);
+    /**
+     * 修改
+     */
+    void update(DictUpdate dictUpdate);
 
-	/**
-	 * 删除类型
-	 */
-	void deleteType(String tenantId, List<Integer> typeIds);
+    /**
+     * 删除
+     */
+    void delete(List<Long> ids);
 
-	/**
-	 * 修改类型状态
-	 */
-	void updateTypeStatus(String tenantId, Integer typeId, Integer status);
+    /**
+     * 修改状态
+     */
+    void updateStatus(DictStatusUpdate statusUpdate);
 
-	/**
-	 * 获取字典
-	 */
-	SysDict queryByCode(String tenantId, String dictCode);
+    /**
+     * 导出
+     */
+    List<DictExportVo> export(DictQuery query);
 
-	/**
-	 * 字典列表
-	 */
-	List<DictPto> queryList(String tenantId, String typeCode, String moduleCode);
+    /**
+     * 按类型编码获取
+     */
+    List<DictValueVo> listByType(String typeCode);
 
-	/**
-	 * 字典详情
-	 */
-	DictPto info(String tenantId, Long id);
-
-	/**
-	 * 新增字典
-	 */
-	void add(String tenantId, DictCreate dictCreate);
-
-	/**
-	 * 修改字典
-	 */
-	void edit(String tenantId, DictCreate dictCreate);
-
-	/**
-	 * 删除字典
-	 */
-	void delete(String tenantId, List<Long> dictIds);
-
-	/**
-	 * 修改字典状态
-	 */
-	void updateDictStatus(String tenantId, Long dictId, Integer status);
+    /**
+     * 按字典编码获取
+     */
+    DictValueVo getByCode(String typeCode, String dictCode);
 }

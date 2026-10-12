@@ -4,6 +4,7 @@
  */
 package com.cowave.hub.admin.domain.auth.entity.vo;
 
+import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
 import com.cowave.zoo.framework.access.annotation.Sensitive;
 import com.cowave.hub.admin.domain.auth.enums.ProviderType;
@@ -35,36 +36,46 @@ public class LoginVo {
     private boolean mfaRequired;
 
     /**
-     * 是否需要绑定本地账号
+     * 是否需要注册本地账号
      */
-    private boolean bindRequired;
+    private boolean registerRequired;
 
     /**
-     * 绑定凭证
+     * 注册凭证
      */
     @Sensitive
-    private String bindToken;
+    private String registerToken;
 
     /**
-     * 绑定类型
+     * 注册类型
      */
-    private ProviderType bindType;
+    private ProviderType registerType;
 
     /**
-     * 绑定账号
+     * 注册账号
      */
-    private String bindAccount;
+    private String registerAccount;
 
     /**
-     * 绑定名称
+     * 注册名称
      */
-    private String bindName;
+    private String registerName;
 
     public static LoginVo from(AccessUserDetails userDetails) {
         LoginVo loginVo = new LoginVo();
         loginVo.setAccessToken(userDetails.getAccessToken());
         loginVo.setRefreshToken(userDetails.getRefreshToken());
         loginVo.setMfaRequired(userDetails.isMfaRequired());
+        return loginVo;
+    }
+
+    public static LoginVo fromRegister(SysAuthIdentity identity, String registerToken) {
+        LoginVo loginVo = new LoginVo();
+        loginVo.setRegisterRequired(true);
+        loginVo.setRegisterToken(registerToken);
+        loginVo.setRegisterType(identity.getIdentityType());
+        loginVo.setRegisterAccount(identity.getUserAccount());
+        loginVo.setRegisterName(identity.getUserName());
         return loginVo;
     }
 }

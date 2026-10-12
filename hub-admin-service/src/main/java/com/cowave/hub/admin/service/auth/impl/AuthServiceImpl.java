@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.service.auth.impl;
 
+import com.cowave.hub.admin.domain.sys.enums.OpModule;
+import com.cowave.hub.admin.domain.sys.enums.AttachType;
 import com.cowave.hub.admin.domain.auth.biz.SysAuthBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthLdap;
@@ -27,25 +29,29 @@ import com.cowave.hub.admin.domain.auth.entity.vo.OnlineVo;
 import com.cowave.hub.admin.domain.auth.enums.LoginSource;
 import com.cowave.hub.admin.domain.auth.enums.ProviderType;
 import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.biz.SysMenuBiz;
+import com.cowave.hub.admin.domain.rbac2.entity.SysMenu;
+import com.cowave.hub.admin.domain.rbac2.entity.vo.Route;
+import com.cowave.hub.admin.domain.rbac2.repository.facade.SysMenuRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
 import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
 import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
-import com.cowave.hub.admin.domain.sys2.biz.SysAttachBiz;
-import com.cowave.hub.admin.domain.sys2.repository.facade.SysConfigRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.biz.SysAttachBiz;
+import com.cowave.hub.admin.domain.sys.repository.facade.SysConfigRepositoryFacade;
 import com.cowave.hub.admin.service.auth.AuthService;
 import com.cowave.hub.admin.service.auth.support.MfaConfiguration;
 import com.cowave.hub.admin.service.auth.support.SysUserDetailsServiceImpl;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.operation.OperationInfo;
+import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
+import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.cowave.zoo.framework.access.security.*;
 import com.cowave.zoo.framework.helper.redis.RedisHelper;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import com.cowave.zoo.http.client.asserts.HttpHintException;
 import com.cowave.zoo.http.client.response.Response;
 import io.jsonwebtoken.Claims;
+import com.cowave.zoo.tools.Collections;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -55,6 +61,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -82,9 +89,9 @@ public class AuthServiceImpl implements AuthService {
     private final RedisHelper redisHelper;
     private final MfaConfiguration mfaConfiguration;
     private final SysOperationBiz operationBiz;
-    private final SysMenuBiz menuBiz;
     private final SysAuthBiz authBiz;
     private final SysAttachBiz attachBiz;
+    private final SysMenuRepositoryFacade menuRepositoryFacade;
     private final SysConfigRepositoryFacade configRepositoryFacade;
     private final SysAuthRepositoryFacade authRepositoryFacade;
     private final SysUserRepositoryFacade userRepositoryFacade;
@@ -95,18 +102,20 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public String register(UserRegister userRegister) {
         // 注册开关
-        boolean registerOnOff = configRepositoryFacade.queryConfigValue("hub.registerOnOff");
+        boolean registerOnOff = configRepositoryFacade.queryConfigValue(null, "hub.registerOnOff");
         HttpAsserts.isTrue(registerOnOff, FORBIDDEN, "{admin.register.disable}");
         // 默认租户
         SysTenant publicTenant = tenantAccessRepositoryFacade.queryPublicTenant();
         HttpAsserts.notNull(publicTenant, BAD_REQUEST, "{admin.tenant.user.invalid}");
-        // 账号重复检查
+        // 账号冲突
         String userAccount = userRegister.getUserAccount();
-        boolean accountConflict = userRepositoryFacade.accountConflict(userAccount);
-        HttpAsserts.isFalse(accountConflict, BAD_REQUEST, "{admin.user.account.conflict}", userAccount);
+        HttpAsserts.isFalse(userRepositoryFacade.accountConflict(userAccount),
+                BAD_REQUEST, "{admin.user.account.conflict}", userAccount);
         // 默认密码
-        String initPasswd = configRepositoryFacade.queryConfigValue("hub.initPassword");
+        String initPasswd = configRepositoryFacade.queryConfigValue(null, "hub.initPassword");
         HttpAsserts.notNull(initPasswd, BAD_REQUEST, "{admin.user.passwd.null}");
+        int passwdBytes = initPasswd.getBytes(StandardCharsets.UTF_8).length;
+        HttpAsserts.isTrue(passwdBytes <= 72, BAD_REQUEST, "{admin.user.passwd.length}");
         // 用户信息
         SysUser user = new SysUser();
         user.setUserAccount(userAccount);
@@ -219,13 +228,17 @@ public class AuthServiceImpl implements AuthService {
         // 菜单权限
         SysTenant tenant = tenantAccessRepositoryFacade.queryById(tenantId);
         authVo.setTenantTitle(tenant == null ? null : tenant.getTitle());
-        authVo.setMenus(menuBiz.buildRoutes(tenantId, userId, userDetails.getRoles().contains(ROLE_ADMIN)));
+        authVo.setTenantLogo(tenant == null ? null : tenant.getTenantLogo());
+        List<SysMenu> menus = userDetails.getRoles().contains(ROLE_ADMIN)
+                ? menuRepositoryFacade.queryMenusByAdmin(tenantId)
+                : menuRepositoryFacade.queryMenusByUser(tenantId, userId);
+        authVo.setMenus(Route.fromMenus(menus));
         // 用户头像
-        String avatarUrl = attachBiz.previewLatestAvatar(Access.userAccount());
+        String avatarUrl = attachBiz.previewLatestByOwner(Access.userAccount(), OpModule.SYSTEM_USER, AttachType.AVATAR);
         if (avatarUrl != null) {
             authVo.setAvatar(avatarUrl);
         } else {
-            var user = userRepositoryFacade.queryById(userId);
+            SysUser user = userRepositoryFacade.queryById(userId);
             authVo.setAvatar(user == null ? null : user.getUserAvatar());
         }
         return authVo;
@@ -237,8 +250,8 @@ public class AuthServiceImpl implements AuthService {
         List<OnlineIndex> indexes = bearerTokenService.listTenantOnlineIndex(
                 Access.tenantCode(), query.getBeginTime(), query.getEndTime());
         if (StringUtils.isNotBlank(query.getUserAccount())) {
-            indexes = indexes.stream().filter(index -> StringUtils.containsIgnoreCase(
-                    index.getUserAccount(), query.getUserAccount().trim())).toList();
+            indexes = Collections.filterToList(indexes, index -> StringUtils.containsIgnoreCase(
+                    index.getUserAccount(), query.getUserAccount().trim()));
         }
         // 令牌信息
         List<OnlineVo> onlineList = new ArrayList<>();
@@ -311,7 +324,13 @@ public class AuthServiceImpl implements AuthService {
                 .opAction(LOGIN)
                 .desc(loginDescription)
                 .build();
-        operationBiz.createOperation(operationInfo, null);
+        SysOperation operation = SysOperation.fromOperation(operationInfo);
+        operation.setAccess(Access.accessInfo());
+        operation.setIp(Access.accessIp());
+        operation.setUrl(Access.accessMethod() + " " + Access.accessUrl());
+        operation.setOpTime(Access.accessTime());
+        operation.setRequest(Access.getAccessLogParams());
+        operationBiz.save(operation);
     }
 
     private void requireCurrentTenantDevice(String userAccount, String deviceId) {

@@ -4,7 +4,7 @@ create table hub_oauth
 (
     oauth_id      int auto_increment primary key comment 'id',
     tenant_id     varchar(64) comment '租户id',
-    oauth_provider varchar(64) comment '授权提供方 cowave/gitlab/qq/wechat',
+    oauth_provider varchar(64) comment '授权认证方 cowave/gitlab/qq/wechat',
     oauth_type    varchar(64) comment '入口类型 oauth/link',
     oauth_name    varchar(64) comment '入口名称',
     oauth_icon    varchar(256) comment '入口图标',

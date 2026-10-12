@@ -13,6 +13,9 @@
 package com.cowave.hub.admin.domain.sys.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -22,6 +25,8 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
+ * 字典类型
+ *
  * @author shanhuiming
  */
 @Getter
@@ -37,7 +42,7 @@ public class SysDictType {
     /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
 
     /**
      * 所属模块编码
@@ -45,7 +50,7 @@ public class SysDictType {
     private String moduleCode;
 
     /**
-     * 类型编码
+     * 租户内唯一类型编码
      */
     private String typeCode;
 
@@ -60,6 +65,11 @@ public class SysDictType {
     private EnableStatus status;
 
     /**
+     * 是否新租户模板数据 1是 0否，仅system租户有效，复制后置0
+     */
+    private Integer isTemplate;
+
+    /**
      * 备注
      */
     private String remark;
@@ -67,23 +77,26 @@ public class SysDictType {
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
-
 }

@@ -4,6 +4,9 @@
  */
 package com.cowave.hub.admin.domain.rbac2.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
@@ -41,6 +44,11 @@ public class SysTenant {
     private String tenantName;
 
     /**
+     * 租户Logo
+     */
+    private String tenantLogo;
+
+    /**
      * 租户类型
      */
     private TenantType tenantType;
@@ -51,7 +59,7 @@ public class SysTenant {
     private String tenantDomain;
 
     /**
-     * 用户数量上限
+     * 用户数量上限，0表示不限制
      */
     private Integer userLimit;
 
@@ -115,22 +123,26 @@ public class SysTenant {
     /**
      * 创建人账号
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人账号
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

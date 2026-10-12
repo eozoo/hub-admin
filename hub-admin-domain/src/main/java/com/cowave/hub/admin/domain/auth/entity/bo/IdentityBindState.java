@@ -4,8 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * 账号绑定授权上下文
- *
  * @author shanhuiming
  */
 @Getter
@@ -13,12 +11,12 @@ import lombok.Setter;
 public class IdentityBindState {
 
     /**
-     * 发起绑定的用户ID
+     * 用户ID
      */
     private Integer userId;
 
     /**
-     * 发起绑定的提供方ID
+     * 认证方ID
      */
     private Integer providerId;
 }

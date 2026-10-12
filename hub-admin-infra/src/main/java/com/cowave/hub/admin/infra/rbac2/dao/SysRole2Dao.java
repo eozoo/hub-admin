@@ -1,5 +1,8 @@
 package com.cowave.hub.admin.infra.rbac2.dao;
 
+import com.cowave.hub.admin.domain.rbac2.entity.pto.RoleNamePto;
+import com.cowave.zoo.tools.Collections;
+
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cowave.hub.admin.domain.rbac2.entity.SysRole;
 import com.cowave.hub.admin.domain.rbac2.repository.SysRoleRepository;
@@ -43,4 +46,19 @@ public class SysRole2Dao extends ServiceImpl<SysRole2Mapper, SysRole> implements
     public List<String> queryRoleNames(Integer tenantId, Integer userId) {
         return baseMapper.selectRoleNames(tenantId, userId);
     }
+
+    @Override
+    public List<RoleNamePto> queryRoleOptions(Integer tenantId) {
+        return Collections.copyToList(lambdaQuery().select(SysRole::getRoleId, SysRole::getRoleName)
+                .eq(SysRole::getTenantId, tenantId).eq(SysRole::getRoleStatus, 1)
+                .orderByAsc(SysRole::getRoleId).list(), RoleNamePto::fromRole);
+    }
+
+    @Override
+    public List<RoleNamePto> queryRoleOptions(Integer tenantId, List<Integer> ids) {
+        return ids.isEmpty() ? List.of() : Collections.copyToList(lambdaQuery()
+                .select(SysRole::getRoleId, SysRole::getRoleName)
+                .eq(SysRole::getTenantId, tenantId).in(SysRole::getRoleId, ids).list(), RoleNamePto::fromRole);
+    }
+
 }

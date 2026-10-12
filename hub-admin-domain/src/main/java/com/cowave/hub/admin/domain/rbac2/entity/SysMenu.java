@@ -13,16 +13,13 @@
 package com.cowave.hub.admin.domain.rbac2.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -151,12 +148,6 @@ public class SysMenu {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
-
-    /**
-     * 子菜单
-     */
-    @TableField(exist = false)
-    private List<SysMenu> children = new ArrayList<>();
 
     public boolean ifInnerLink() {
         return Objects.equals(isFrame, 1)

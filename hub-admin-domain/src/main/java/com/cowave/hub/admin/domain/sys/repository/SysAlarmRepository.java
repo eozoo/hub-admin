@@ -1,23 +1,12 @@
-/*
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0.txt
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and limitations under the License.
- */
 package com.cowave.hub.admin.domain.sys.repository;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.cowave.hub.admin.domain.sys.entity.SysAlarm;
-import com.cowave.hub.admin.domain.sys.entity.command.AlarmHandles;
-import com.cowave.hub.admin.domain.sys.entity.pto.AlarmPto;
-import com.cowave.hub.admin.domain.sys.entity.pto.AlarmTypePto;
+import com.cowave.hub.admin.domain.sys.entity.SysAlarmHandle;
+import com.cowave.hub.admin.domain.sys.enums.AlarmStatus;
 import com.cowave.hub.admin.domain.sys.repository.facade.SysAlarmRepositoryFacade;
+
+import java.util.List;
 
 /**
  * @author shanhuiming
@@ -25,37 +14,32 @@ import com.cowave.hub.admin.domain.sys.repository.facade.SysAlarmRepositoryFacad
 public interface SysAlarmRepository extends SysAlarmRepositoryFacade, IService<SysAlarm> {
 
     /**
-     * 类型新增
+     * 删除
      */
-    void insertType(AlarmTypePto alarmTypePto);
+    void deleteAlarms(Integer tenantId, List<Long> ids);
 
     /**
-     * 类型更新
+     * 删除处理记录
      */
-    void updateType(AlarmTypePto alarmTypePto);
+    void deleteHandles(Integer tenantId, List<Long> ids);
 
     /**
-     * 类型删除
+     * 处理
      */
-    void deleteType(Long id);
+    boolean updateAlarm(SysAlarm alarm, AlarmStatus beforeStatus);
 
     /**
-     * 告警累计（累加 alarm_times + 1）
+     * 新增处理记录
      */
-    int alarmIncrease(AlarmPto alarmPto);
+    void createHandle(SysAlarmHandle handle);
 
     /**
-     * 新增告警
+     * 新增
      */
-    void insertAlarm(AlarmPto alarmPto);
+    int createAlarm(SysAlarm alarm);
 
     /**
-     * 删除告警
+     * 累计次数
      */
-    void deleteAlarm(Long id);
-
-    /**
-     * 处理告警
-     */
-    void updateHandle(AlarmHandles alarmHandles);
+    boolean accumulateAlarm(SysAlarm alarm, AlarmStatus beforeStatus);
 }

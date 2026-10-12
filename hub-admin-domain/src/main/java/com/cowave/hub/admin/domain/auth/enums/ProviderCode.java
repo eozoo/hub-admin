@@ -17,37 +17,42 @@ import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 public enum ProviderCode implements EnumVal<String> {
 
     /**
-     * LDAP认证方式
+     * LDAP
      */
     LDAP("ldap"),
 
     /**
-     * GitLab认证提供方
+     * GitLab
      */
     GITLAB("gitlab"),
 
     /**
-     * GitHub认证提供方
+     * GitHub
      */
     GITHUB("github"),
 
     /**
-     * 微信认证提供方
+     * 企业微信
      */
     WECHAT("wechat"),
 
     /**
-     * QQ认证提供方
+     * 钉钉
+     */
+    DINGTALK("dingtalk"),
+
+    /**
+     * QQ
      */
     QQ("qq"),
 
     /**
-     * 哔哩哔哩认证提供方
+     * 哔哩哔哩
      */
     BILIBILI("bilibili"),
 
     /**
-     * 控维认证提供方
+     * 控维
      */
     COWAVE("cowave"),
 

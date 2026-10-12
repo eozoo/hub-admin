@@ -4,8 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * OAuth提供方身份查询
- *
  * @author shanhuiming
  */
 @Getter
@@ -13,7 +11,7 @@ import lombok.Setter;
 public class OAuthUserQuery {
 
     /**
-     * OAuth提供方账号
+     * OAuth认证方账号
      */
     private String userAccount;
 }

@@ -12,7 +12,7 @@
  */
 package com.cowave.hub.admin.service.sys;
 
-import com.cowave.hub.admin.domain.sys.entity.vo.SelectOptionVo;
+import com.cowave.hub.admin.domain.sys.entity.vo.ModuleTreeVo;
 
 import java.util.Collection;
 
@@ -24,5 +24,5 @@ public interface SysModuleService {
 	/**
 	 * 领域模块树
 	 */
-	Collection<SelectOptionVo> queryModuleTree(String tenantId);
+	Collection<ModuleTreeVo> tree();
 }

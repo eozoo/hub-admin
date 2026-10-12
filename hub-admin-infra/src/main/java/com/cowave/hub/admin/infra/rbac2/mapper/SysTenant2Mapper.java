@@ -14,6 +14,8 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.Date;
+
 /**
  * @author shanhuiming
  */
@@ -33,7 +35,7 @@ public interface SysTenant2Mapper extends BaseMapper<SysTenant> {
               and tu.leave_time is null
             order by u.user_id
             """)
-    Page<TenantManagerVo> selectManagers(Page<TenantManagerVo> page, @Param("tenantId") Integer tenantId);
+    Page<TenantManagerVo> queryListManager(Page<TenantManagerVo> page, @Param("tenantId") Integer tenantId);
 
     /**
      * 编码不可复用
@@ -46,7 +48,7 @@ public interface SysTenant2Mapper extends BaseMapper<SysTenant> {
      */
     @Insert("""
             with system_tenant as (
-                select tenant_id from sys_tenant where tenant_code = 'system' and is_delete = 0
+                select tenant_id from sys_tenant where tenant_code = 'hub' and is_delete = 0
             ), role_map as materialized (
                 select r.*, nextval(pg_get_serial_sequence('sys_role', 'role_id')) as new_id
                 from sys_role r join system_tenant s on s.tenant_id = r.tenant_id
@@ -57,19 +59,19 @@ public interface SysTenant2Mapper extends BaseMapper<SysTenant> {
                 where m.is_template = 1
             ), roles as (
                 insert into sys_role (role_id, tenant_id, role_code, role_name, role_type,
-                    role_status, is_template, remark, create_by, create_time)
+                    role_status, is_template, remark, create_by, create_time, update_by, update_time)
                 select new_id, #{tenantId}, role_code, role_name, role_type,
-                    role_status, 0, remark, #{operator}, current_timestamp from role_map
+                    role_status, 0, remark, #{operator}, #{operationTime}, #{operator}, #{operationTime} from role_map
                 returning role_id
             ), menus as (
                 insert into sys_menu (menu_id, parent_id, tenant_id, menu_module, menu_name,
                     menu_order, menu_permit, menu_path, menu_param, menu_type, menu_icon, component,
                     menu_status, is_frame, is_cache, is_visible, is_protected, is_template,
-                    remark, create_by, create_time)
+                    remark, create_by, create_time, update_by, update_time)
                 select m.new_id, coalesce(p.new_id, 0), #{tenantId}, m.menu_module, m.menu_name,
                     m.menu_order, m.menu_permit, m.menu_path, m.menu_param, m.menu_type, m.menu_icon,
                     m.component, m.menu_status, m.is_frame, m.is_cache, m.is_visible,
-                    m.is_protected, 0, m.remark, #{operator}, current_timestamp
+                    m.is_protected, 0, m.remark, #{operator}, #{operationTime}, #{operator}, #{operationTime}
                 from menu_map m left join menu_map p on p.menu_id = m.parent_id
                 returning menu_id
             )
@@ -78,15 +80,16 @@ public interface SysTenant2Mapper extends BaseMapper<SysTenant> {
             from sys_role_menu rm join role_map r on r.role_id = rm.role_id
             join menu_map m on m.menu_id = rm.menu_id
             """)
-    void initializeTenant(@Param("tenantId") Integer tenantId, @Param("operator") String operator);
+    void initializeTenant(@Param("tenantId") Integer tenantId, @Param("operator") String operator,
+                          @Param("operationTime") Date operationTime);
 
     /**
-     * 原子增加人数，普通租户不能超过上限，公共租户不限制人数
+     * 原子增加人数，公共租户或上限为0时不限制人数
      */
     @Update("""
             update sys_tenant set user_count = user_count + 1
             where tenant_id = #{tenantId} and is_delete = 0
-              and (tenant_type = 'public' or user_limit is null or user_count < user_limit)
+              and (tenant_type = 'public' or user_limit is null or user_limit = 0 or user_count < user_limit)
             """)
     int incrementUserCount(@Param("tenantId") Integer tenantId);
 

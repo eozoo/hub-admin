@@ -1,0 +1,45 @@
+package com.cowave.hub.admin.domain.sys.entity.command;
+
+import lombok.Getter;
+import lombok.Setter;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import com.cowave.hub.admin.domain.sys.enums.IssueType;
+import com.cowave.hub.admin.domain.sys.entity.SysIssue;
+
+/**
+ * @author shanhuiming
+ */
+@Getter
+@Setter
+public class IssueCreate {
+
+    /**
+     * 标题
+     */
+    @NotBlank(message = "{admin.issue.title.null}")
+    @Size(max = 200, message = "{admin.issue.title.length}")
+    private String title;
+
+    /**
+     * 正文
+     */
+    @NotBlank(message = "{admin.issue.content.null}")
+    @Size(max = 200000, message = "{admin.issue.content.length}")
+    private String content;
+
+    /**
+     * 问题类型
+     */
+    @NotNull(message = "{admin.issue.type.null}")
+    private IssueType issueType;
+
+    public SysIssue newIssue() {
+        SysIssue issue = new SysIssue();
+        issue.setTitle(title.trim());
+        issue.setContent(content);
+        issue.setIssueType(issueType);
+        return issue;
+    }
+}

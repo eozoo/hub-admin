@@ -1,15 +1,3 @@
-/*
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0.txt
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and limitations under the License.
- */
 package com.cowave.hub.admin.domain.sys.repository.facade;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -24,22 +12,32 @@ import java.util.List;
 public interface SysConfigRepositoryFacade {
 
     /**
-     * 分页查询
+     * 列表
      */
-    Page<SysConfig> queryPage(String tenantId, ConfigQuery query);
+    Page<SysConfig> queryList(Integer tenantId, ConfigQuery query, long pageIndex, long pageSize);
 
     /**
-     * 列表查询
+     * ID查询
      */
-    List<SysConfig> queryList(String tenantId, ConfigQuery query);
+    SysConfig queryById(Integer tenantId, Integer id);
 
     /**
-     * 详情
+     * ID批量查询
      */
-    SysConfig queryById(String tenantId, Integer configId);
+    List<SysConfig> queryByIds(Integer tenantId, List<Integer> ids);
 
     /**
-     * 获取配置值
+     * 导出
      */
-    <T> T queryConfigValue(String tenantId, String configKey);
+    List<SysConfig> queryExport(Integer tenantId, ConfigQuery query);
+
+    /**
+     * 查询配置值，tenantId不传认为是系统租户
+     */
+    <T> T queryConfigValue(Integer tenantId, String configKey);
+
+    /**
+     * 配置键冲突
+     */
+    boolean keyConflict(Integer tenantId, String configKey, Integer excludeId);
 }

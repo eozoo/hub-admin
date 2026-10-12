@@ -49,6 +49,11 @@ public class AuthVo {
     private String tenantTitle;
 
     /**
+     * 当前租户 Logo
+     */
+    private String tenantLogo;
+
+    /**
      * 是否需要修改密码
      */
     private Integer needChangePasswd;

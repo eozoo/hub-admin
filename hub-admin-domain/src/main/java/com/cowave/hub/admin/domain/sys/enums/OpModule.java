@@ -68,6 +68,16 @@ public final class OpModule {
     public static final String SYSTEM_NOTICE = "module_notice";
 
     /**
+     * 系统管理-问题与建议
+     */
+    public static final String SYSTEM_ISSUE = "module_issue";
+
+    /**
+     * 系统管理-问题评论
+     */
+    public static final String SYSTEM_ISSUE_COMMENT = "module_issue_comment";
+
+    /**
      * 系统管理-文件
      */
     public static final String SYSTEM_ATTACH = "module_attach";

@@ -12,6 +12,10 @@
  */
 package com.cowave.hub.admin.service.rbac.impl;
 
+import com.cowave.hub.admin.domain.rbac2.entity.vo.DeptTreeVo;
+import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
+import com.cowave.zoo.framework.access.Access;
+
 import cn.hutool.core.lang.tree.Tree;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.rbac.biz.SysDeptBiz;
@@ -42,6 +46,9 @@ import static com.cowave.hub.admin.domain.AdminRedisKeys.*;
 @Service
 @RequiredArgsConstructor
 public class SysDeptServiceImpl implements SysDeptService {
+    private final com.cowave.hub.admin.domain.rbac2.repository.facade.SysDeptRepositoryFacade deptOptionsRepositoryFacade;
+    private final SysTenantRepositoryFacade tenantOptionsRepositoryFacade;
+
 
     private final SysDeptBiz deptBiz;
 
@@ -228,4 +235,13 @@ public class SysDeptServiceImpl implements SysDeptService {
     public List<String> queryNamesById(String tenantId, List<Integer> deptIds) {
         return deptRepositoryFacade.queryNamesOfTenantById(tenantId, deptIds);
     }
+
+    @Override
+    public List<DeptTreeVo> deptOptions() {
+        Integer tenantId = Access.tenantId();
+        return DeptTreeVo.fromDepartments(deptOptionsRepositoryFacade.queryDeptOptions(tenantId),
+                deptOptionsRepositoryFacade.queryDeptParents(tenantId), tenantId,
+                tenantOptionsRepositoryFacade.queryById(tenantId).getTenantName());
+    }
+
 }

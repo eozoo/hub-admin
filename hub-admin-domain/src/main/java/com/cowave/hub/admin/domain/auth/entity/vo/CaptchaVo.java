@@ -49,7 +49,7 @@ public class CaptchaVo {
     private boolean registerOnOff;
 
     /**
-     * OAuth 提供方授权地址
+     * OAuth认证方授权地址
      */
     private Map<String, String> oauthUrls;
 

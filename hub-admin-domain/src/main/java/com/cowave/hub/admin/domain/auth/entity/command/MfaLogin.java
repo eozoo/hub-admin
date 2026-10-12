@@ -16,7 +16,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 
 /**
  * @author shanhuiming
@@ -28,8 +27,7 @@ public class MfaLogin {
     /**
      * 客户端设备标识
      */
-    @Pattern(regexp = "^[A-Za-z0-9_-]{16,64}$", message = "{admin.auth.device.invalid}")
-    @NotBlank(message = "{admin.auth.device.invalid}")
+    @NotBlank(message = "{admin.auth.device.null}")
     private String deviceId;
 
     /**

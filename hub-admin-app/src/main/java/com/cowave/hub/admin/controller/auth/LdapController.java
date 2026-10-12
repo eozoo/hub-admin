@@ -12,10 +12,14 @@
  */
 package com.cowave.hub.admin.controller.auth;
 
+import com.cowave.zoo.framework.access.annotation.AnonymousPostMapping;
 import com.cowave.zoo.http.client.response.Response;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthLdap;
+import com.cowave.hub.admin.domain.auth.entity.command.AccountRegister;
 import com.cowave.hub.admin.domain.auth.entity.command.IdentityStatusUpdate;
+import com.cowave.hub.admin.domain.auth.entity.command.LdapLogin;
 import com.cowave.hub.admin.domain.auth.entity.vo.LdapUserVo;
+import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
 import com.cowave.hub.admin.service.auth.LdapService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,6 +37,22 @@ import org.springframework.web.bind.annotation.*;
 public class LdapController {
 
     private final LdapService ldapService;
+
+    /**
+     * Ldap认证
+     */
+    @AnonymousPostMapping("/authorize")
+    public Response<LoginVo> authorize(@Validated @RequestBody LdapLogin login) {
+        return Response.success(ldapService.authorize(login.getUserAccount(), login.getPassWord(), login.getDeviceId()));
+    }
+
+    /**
+     * Ldap注册本地账号
+     */
+    @AnonymousPostMapping("/register")
+    public Response<LoginVo> registerAccount(@Validated @RequestBody AccountRegister register) {
+        return Response.success(ldapService.registerAccount(register));
+    }
 
     /**
      * 获取配置
@@ -65,21 +85,23 @@ public class LdapController {
 
     /**
      * 用户列表
-     * @param ldapAccount ladp账号
+     *
+     * @param ldapAccount LDAP账号
      */
     @PreAuthorize("@permits.hasPermit('sys:ldap:query')")
-    @GetMapping(value = {"/user"})
-    public Response<Response.Page<LdapUserVo>> listUser(
-            @RequestParam(value = "ldapAccount", required = false) String ldapAccount) {
+    @GetMapping("/user")
+    public Response<Response.Page<LdapUserVo>> listUser(String ldapAccount) {
         return Response.page(ldapService.listUser(ldapAccount));
     }
 
     /**
      * 修改LDAP身份状态
+     *
+     * @param identityId 身份id
      */
     @PreAuthorize("@permits.hasPermit('sys:ldap:edit')")
     @PatchMapping("/user/{identityId}/status")
-    public Response<Void> updateIdentityStatus(@PathVariable("identityId") Long identityId,
+    public Response<Void> updateIdentityStatus(@PathVariable Long identityId,
                                                @Validated @RequestBody IdentityStatusUpdate command) {
         ldapService.updateIdentityStatus(identityId, command.getAuthStatus());
         return Response.success();
@@ -87,10 +109,12 @@ public class LdapController {
 
     /**
      * 删除LDAP身份绑定
+     *
+     * @param identityId 身份id
      */
     @PreAuthorize("@permits.hasPermit('sys:ldap:delete')")
     @DeleteMapping("/user/{identityId}")
-    public Response<Void> deleteIdentity(@PathVariable("identityId") Long identityId) {
+    public Response<Void> deleteIdentity(@PathVariable Long identityId) {
         ldapService.deleteIdentity(identityId);
         return Response.success();
     }

@@ -43,10 +43,5 @@ spring:
     secretKey: admin123
   socket-io:
     port: 19011
-  mail:
-    host: smtp.163.com
-    username: hubadmin@163.com
-    password: ZBSWYBMkkPiMX3Tk
-
 flowable:
   database-schema-update: true

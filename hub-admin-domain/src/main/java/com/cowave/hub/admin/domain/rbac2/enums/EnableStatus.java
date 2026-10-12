@@ -28,14 +28,16 @@ public enum EnableStatus implements EnumVal<Integer> {
     /**
      * 启用
      */
-    ENABLE(1),
+    ENABLE(1, "启用"),
 
     /**
      * 停用
      */
-    DISABLE(0);
+    DISABLE(0, "停用");
 
     @EnumValue
     @JsonValue
     private final Integer val;
+
+    private final String desc;
 }

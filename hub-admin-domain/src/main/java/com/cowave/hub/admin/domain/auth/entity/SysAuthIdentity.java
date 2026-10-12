@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.domain.auth.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -37,83 +39,93 @@ import java.util.Map;
 public class SysAuthIdentity {
 
     /**
-     * 外部身份id
+     * 身份id
      */
     @TableId(type = IdType.AUTO)
     private Long id;
 
     /**
-     * 绑定的全局用户id
+     * 系统用户id
      */
     private Integer userId;
 
     /**
-     * LDAP配置id，LDAP身份使用
+     * LDAP配置id
      */
     private Integer ldapId;
 
     /**
-     * 认证提供方id，外部认证身份使用
+     * OAuth配置id
      */
     private Integer providerId;
 
     /**
-     * 外部系统稳定用户标识，如entryUUID或OAuth subject
+     * 身份标识
      */
     private String externalSubject;
 
     /**
-     * 外部系统用户账号
+     * 所属企业id
+     */
+    private String corpId;
+
+    /**
+     * 企业成员标识
+     */
+    private String memberId;
+
+    /**
+     * 用户账号
      */
     private String userAccount;
 
     /**
-     * 外部身份密码，LDAP同步场景可正常保存
+     * 用户密码
      */
     private String userPasswd;
 
     /**
-     * 外部系统用户名称
+     * 用户名称
      */
     private String userName;
 
     /**
-     * 外部系统头像地址
+     * 用户头像
      */
     private String userAvatar;
 
     /**
-     * 外部系统用户电话
+     * 用户电话
      */
     private String userPhone;
 
     /**
-     * 外部系统用户邮箱
+     * 用户邮箱
      */
     private String userEmail;
 
     /**
-     * 外部系统岗位信息
+     * 岗位信息
      */
     private String userPost;
 
     /**
-     * 外部系统部门信息
+     * 部门信息
      */
     private String userDept;
 
     /**
-     * 外部系统上级用户标识
+     * 上级用户标识
      */
     private String userLeader;
 
     /**
-     * 身份类型：ldap、oauth
+     * 身份类型
      */
     private ProviderType identityType;
 
     /**
-     * 外部身份扩展原始信息
+     * 身份扩展信息
      */
     @TableField(typeHandler = JsonObjectHandler.class)
     private Map<String, Object> identityInfo;
@@ -139,11 +151,13 @@ public class SysAuthIdentity {
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

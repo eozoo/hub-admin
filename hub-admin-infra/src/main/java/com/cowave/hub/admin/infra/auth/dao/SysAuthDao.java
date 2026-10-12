@@ -46,6 +46,11 @@ public class SysAuthDao extends ServiceImpl<SysAuthIdentityMapper, SysAuthIdenti
     private final SysAuthPasswdMapper authPasswdMapper;
 
     @Override
+    public SysAuthIdentity queryIdentityById(Long identityId) {
+        return getById(identityId);
+    }
+
+    @Override
     public SysAuthPasswd queryCurrentPasswd(Integer userId, Date queryTime) {
         return authPasswdMapper.selectOne(new LambdaQueryWrapper<SysAuthPasswd>()
                 .eq(SysAuthPasswd::getUserId, userId)
@@ -57,52 +62,9 @@ public class SysAuthDao extends ServiceImpl<SysAuthIdentityMapper, SysAuthIdenti
     }
 
     @Override
-    public void createPasswd(SysAuthPasswd passwd) {
-        authPasswdMapper.insert(passwd);
-    }
-
-    @Override
-    public int invalidateCurrentPasswd(SysAuthPasswd passwd) {
-        return authPasswdMapper.update(null, new LambdaUpdateWrapper<SysAuthPasswd>()
-                .eq(SysAuthPasswd::getUserId, passwd.getUserId())
-                .eq(SysAuthPasswd::getIsCurrent, 1)
-                .set(SysAuthPasswd::getIsCurrent, 0)
-                .set(SysAuthPasswd::getInvalidTime, passwd.getEffectiveTime())
-                .set(SysAuthPasswd::getUpdateBy, passwd.getCreateBy())
-                .set(SysAuthPasswd::getUpdateTime, passwd.getCreateTime()));
-    }
-
-    @Override
-    public SysAuthIdentity queryIdentityById(Long identityId) {
-        return getById(identityId);
-    }
-
-    @Override
-    public List<SysAuthIdentity> queryUserProviderIdentities(Integer userId) {
-        return lambdaQuery()
-                .eq(SysAuthIdentity::getUserId, userId)
-                .isNotNull(SysAuthIdentity::getProviderId)
-                .orderByDesc(SysAuthIdentity::getLastSyncTime)
-                .orderByDesc(SysAuthIdentity::getId)
-                .list();
-    }
-
-    @Override
     public SysAuthLdap queryLdap() {
         return authLdapMapper.selectOne(new LambdaQueryWrapper<SysAuthLdap>()
                 .orderByAsc(SysAuthLdap::getLdapId).last("limit 1"));
-    }
-
-    @Override
-    public SysAuthIdentity queryUserLdapIdentity(Integer ldapId, Integer userId) {
-        return lambdaQuery()
-                .eq(SysAuthIdentity::getIdentityType, ProviderType.LDAP)
-                .eq(SysAuthIdentity::getLdapId, ldapId)
-                .eq(SysAuthIdentity::getUserId, userId)
-                .orderByDesc(SysAuthIdentity::getLastSyncTime)
-                .orderByDesc(SysAuthIdentity::getId)
-                .last("limit 1")
-                .one();
     }
 
     @Override
@@ -120,6 +82,98 @@ public class SysAuthDao extends ServiceImpl<SysAuthIdentityMapper, SysAuthIdenti
                 .eq(SysAuthIdentity::getLdapId, ldapId)
                 .like(StringUtils.isNotBlank(userAccount), SysAuthIdentity::getUserAccount, userAccount)
                 .page(page);
+    }
+
+    @Override
+    public SysAuthProvider queryOauthProviderByCode(ProviderCode providerCode) {
+        return authProviderMapper.selectOne(new LambdaQueryWrapper<SysAuthProvider>()
+                .eq(SysAuthProvider::getProviderCode, providerCode)
+                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH));
+    }
+
+    @Override
+    public SysAuthProvider queryOauthProviderById(Integer providerId) {
+        return authProviderMapper.selectOne(new LambdaQueryWrapper<SysAuthProvider>()
+                .eq(SysAuthProvider::getProviderId, providerId)
+                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH));
+    }
+
+    @Override
+    public SysAuthIdentity queryProviderIdentity(Integer providerId, String externalSubject) {
+        return lambdaQuery()
+                .eq(SysAuthIdentity::getProviderId, providerId)
+                .eq(SysAuthIdentity::getExternalSubject, externalSubject)
+                .one();
+    }
+
+    @Override
+    public Page<SysAuthIdentity> queryProviderUsers(Integer providerId, String userAccount, Page<SysAuthIdentity> page) {
+        return lambdaQuery()
+                .eq(SysAuthIdentity::getIdentityType, ProviderType.OAUTH)
+                .eq(SysAuthIdentity::getProviderId, providerId)
+                .like(StringUtils.isNotBlank(userAccount), SysAuthIdentity::getUserAccount, userAccount)
+                .page(page);
+    }
+
+    @Override
+    public List<SysAuthIdentity> queryUserProviderIdentities(Integer userId) {
+        return lambdaQuery()
+                .eq(SysAuthIdentity::getUserId, userId)
+                .isNotNull(SysAuthIdentity::getProviderId)
+                .orderByDesc(SysAuthIdentity::getLastSyncTime)
+                .orderByDesc(SysAuthIdentity::getId)
+                .list();
+    }
+
+    @Override
+    public SysAuthIdentity queryUserLdapIdentity(Integer ldapId, Integer userId) {
+        return lambdaQuery()
+                .eq(SysAuthIdentity::getIdentityType, ProviderType.LDAP)
+                .eq(SysAuthIdentity::getLdapId, ldapId)
+                .eq(SysAuthIdentity::getUserId, userId)
+                .orderByDesc(SysAuthIdentity::getLastSyncTime)
+                .orderByDesc(SysAuthIdentity::getId)
+                .last("limit 1")
+                .one();
+    }
+
+    @Override
+    public List<SysAuthProvider> queryOauthProviders() {
+        return authProviderMapper.selectList(new LambdaQueryWrapper<SysAuthProvider>()
+                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH)
+                .orderByAsc(SysAuthProvider::getProviderSort));
+    }
+
+    @Override
+    public List<SysAuthProvider> queryEnabledOauthProviders() {
+        return authProviderMapper.selectList(new LambdaQueryWrapper<SysAuthProvider>()
+                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH)
+                .eq(SysAuthProvider::getStatus, EnableStatus.ENABLE)
+                .orderByAsc(SysAuthProvider::getProviderSort));
+    }
+
+    @Override
+    public List<SysAuthIdentity> queryProviderIdentities(Integer providerId, List<Integer> userIds) {
+        return userIds.isEmpty() ? List.of() : lambdaQuery().eq(SysAuthIdentity::getProviderId, providerId)
+                .eq(SysAuthIdentity::getIdentityType, ProviderType.OAUTH)
+                .eq(SysAuthIdentity::getAuthStatus, EnableStatus.ENABLE)
+                .in(SysAuthIdentity::getUserId, userIds).list();
+    }
+
+    @Override
+    public void createPasswd(SysAuthPasswd passwd) {
+        authPasswdMapper.insert(passwd);
+    }
+
+    @Override
+    public int invalidateCurrentPasswd(SysAuthPasswd passwd) {
+        return authPasswdMapper.update(null, new LambdaUpdateWrapper<SysAuthPasswd>()
+                .eq(SysAuthPasswd::getUserId, passwd.getUserId())
+                .eq(SysAuthPasswd::getIsCurrent, 1)
+                .set(SysAuthPasswd::getIsCurrent, 0)
+                .set(SysAuthPasswd::getInvalidTime, passwd.getEffectiveTime())
+                .set(SysAuthPasswd::getUpdateBy, passwd.getCreateBy())
+                .set(SysAuthPasswd::getUpdateTime, passwd.getCreateTime()));
     }
 
     @Override
@@ -153,35 +207,6 @@ public class SysAuthDao extends ServiceImpl<SysAuthIdentityMapper, SysAuthIdenti
     }
 
     @Override
-    public SysAuthProvider queryOauthProviderById(Integer providerId) {
-        return authProviderMapper.selectOne(new LambdaQueryWrapper<SysAuthProvider>()
-                .eq(SysAuthProvider::getProviderId, providerId)
-                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH));
-    }
-
-    @Override
-    public List<SysAuthProvider> queryOauthProviders() {
-        return authProviderMapper.selectList(new LambdaQueryWrapper<SysAuthProvider>()
-                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH)
-                .orderByAsc(SysAuthProvider::getProviderSort));
-    }
-
-    @Override
-    public SysAuthProvider queryOauthProviderByCode(ProviderCode providerCode) {
-        return authProviderMapper.selectOne(new LambdaQueryWrapper<SysAuthProvider>()
-                .eq(SysAuthProvider::getProviderCode, providerCode)
-                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH));
-    }
-
-    @Override
-    public List<SysAuthProvider> queryEnabledOauthProviders() {
-        return authProviderMapper.selectList(new LambdaQueryWrapper<SysAuthProvider>()
-                .eq(SysAuthProvider::getProviderType, ProviderType.OAUTH)
-                .eq(SysAuthProvider::getStatus, EnableStatus.ENABLE)
-                .orderByAsc(SysAuthProvider::getProviderSort));
-    }
-
-    @Override
     public void createOauthProvider(SysAuthProvider provider) {
         authProviderMapper.insert(provider);
     }
@@ -195,26 +220,11 @@ public class SysAuthDao extends ServiceImpl<SysAuthIdentityMapper, SysAuthIdenti
                 .set(SysAuthProvider::getAuthUrl, provider.getAuthUrl())
                 .set(SysAuthProvider::getRedirectUrl, provider.getRedirectUrl())
                 .set(SysAuthProvider::getAuthScope, provider.getAuthScope())
+                .set(SysAuthProvider::getCorpId, provider.getCorpId())
+                .set(SysAuthProvider::getAgentId, provider.getAgentId())
                 .set(SysAuthProvider::getStatus, provider.getStatus())
                 .set(SysAuthProvider::getUpdateBy, provider.getUpdateBy())
                 .set(SysAuthProvider::getUpdateTime, provider.getUpdateTime()));
-    }
-
-    @Override
-    public SysAuthIdentity queryProviderIdentity(Integer providerId, String externalSubject) {
-        return lambdaQuery()
-                .eq(SysAuthIdentity::getProviderId, providerId)
-                .eq(SysAuthIdentity::getExternalSubject, externalSubject)
-                .one();
-    }
-
-    @Override
-    public Page<SysAuthIdentity> queryProviderUsers(Integer providerId, String userAccount, Page<SysAuthIdentity> page) {
-        return lambdaQuery()
-                .eq(SysAuthIdentity::getIdentityType, ProviderType.OAUTH)
-                .eq(SysAuthIdentity::getProviderId, providerId)
-                .like(StringUtils.isNotBlank(userAccount), SysAuthIdentity::getUserAccount, userAccount)
-                .page(page);
     }
 
     @Override

@@ -18,10 +18,13 @@ import com.cowave.zoo.http.client.response.Response;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.AccessExceptionHandler;
 import com.cowave.zoo.framework.configuration.ApplicationProperties;
-import com.cowave.hub.admin.domain.sys.entity.pto.AlarmPto;
+import com.cowave.hub.admin.domain.sys.entity.SysAlarm;
+import com.cowave.hub.admin.domain.sys.enums.AlarmLevel;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,6 +42,7 @@ public class AdminExceptionHandler implements AccessExceptionHandler {
 
     private final SysAlarmBiz alarmBiz;
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void handler(Exception e, int status, Response<Void> response) {
         if(response.getCode().startsWith("4")){
@@ -48,23 +52,38 @@ public class AdminExceptionHandler implements AccessExceptionHandler {
 
         Map<String, Object> content = new HashMap<>();
         content.put("requestId", Access.accessId());
+        content.put("requestMethod", Access.accessMethod());
         content.put("requestUrl", Access.accessUrl());
         content.put("requestParam", Access.getAccessLogParams());
+        content.put("httpStatus", status);
+        content.put("durationMs", Math.max(0L, System.currentTimeMillis() - Access.accessTime().getTime()));
         content.put("responseCode", response.getCode());
         content.put("responseMsg", response.getMsg());
         content.put("responseData", response.getData());
+        Map<String, Object> responseContent = new HashMap<>();
+        responseContent.put("code", response.getCode());
+        responseContent.put("msg", response.getMsg());
+        responseContent.put("data", response.getData());
+        content.put("response", responseContent);
+        content.put("exceptionType", e.getClass().getName());
+        content.put("exceptionStack", ExceptionUtils.getStackTrace(e));
 
-        AlarmPto alarmPto = new AlarmPto();
         String group = applicationProperties.getName();
         String type = "access_failed";
-
         String param = "";
         if(Access.getAccessLogParams() != null){
             param = JSON.toJSONString(Access.getAccessLogParams());
         }
         String md5 = DigestUtils.md5Hex(Access.accessUrl() + param);
-        alarmPto.recordAlarm(md5, group, type, Access.accessUrl(), content);
-        alarmPto.setAlarmLevel(3);
-        alarmBiz.recordAlarm(alarmPto);
+
+        SysAlarm alarm = new SysAlarm();
+        alarm.setTenantId(1);
+        alarm.setAlarmCode(md5);
+        alarm.setSourceName(group);
+        alarm.setSourceType(type);
+        alarm.setAlarmDesc(Access.accessUrl());
+        alarm.setAlarmContent(content);
+        alarm.setAlarmLevel(AlarmLevel.IMPORTANT);
+        alarmBiz.record(alarm, type, Access.accessTime());
     }
 }

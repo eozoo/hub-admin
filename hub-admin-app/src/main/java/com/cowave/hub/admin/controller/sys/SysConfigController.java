@@ -14,9 +14,12 @@ package com.cowave.hub.admin.controller.sys;
 
 import com.alibaba.excel.EasyExcel;
 import com.cowave.zoo.http.client.response.Response;
-import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.support.excel.write.ExcelIgnoreStyle;
 import com.cowave.hub.admin.domain.sys.entity.SysConfig;
+import com.cowave.hub.admin.domain.sys.entity.command.ConfigCreate;
+import com.cowave.hub.admin.domain.sys.entity.command.ConfigUpdate;
+import com.cowave.hub.admin.domain.sys.entity.command.ConfigStatusUpdate;
+import com.cowave.hub.admin.domain.sys.entity.vo.ConfigExportVo;
 import com.cowave.hub.admin.domain.sys.entity.query.ConfigQuery;
 import com.cowave.hub.admin.service.sys.SysConfigService;
 import lombok.RequiredArgsConstructor;
@@ -45,20 +48,27 @@ public class SysConfigController {
 
     /**
      * 列表
+     *
+     * @param pageIndex 页码
+     * @param pageSize 每页条数
      */
     @PreAuthorize("@permits.hasPermit('sys:config:query')")
     @GetMapping
-    public Response<Response.Page<SysConfig>> list(ConfigQuery query) {
-        return Response.page(configService.page(Access.tenantId(), query));
+    public Response<Response.Page<SysConfig>> list(ConfigQuery query,
+                                                   @RequestParam(defaultValue = "1") long pageIndex,
+                                                   @RequestParam(defaultValue = "10") long pageSize) {
+        return Response.page(configService.list(query, pageIndex, pageSize));
     }
 
     /**
      * 详情
+     *
+     * @param configId 配置id
      */
     @PreAuthorize("@permits.hasPermit('sys:config:query')")
     @GetMapping("/{configId}")
     public Response<SysConfig> info(@PathVariable Integer configId) {
-        return Response.success(configService.info(Access.tenantId(), configId));
+        return Response.success(configService.info(configId));
     }
 
     /**
@@ -66,18 +76,20 @@ public class SysConfigController {
      */
     @PreAuthorize("@permits.hasPermit('sys:config:create')")
     @PostMapping
-    public Response<Void> create(@RequestBody SysConfig sysConfig) {
-        configService.add(sysConfig);
+    public Response<Void> create(@Validated @RequestBody ConfigCreate configCreate) {
+        configService.create(configCreate);
         return Response.success();
     }
 
     /**
      * 删除
+     *
+     * @param configIds 配置id列表
      */
     @PreAuthorize("@permits.hasPermit('sys:config:delete')")
     @DeleteMapping("/{configIds}")
     public Response<Void> delete(@PathVariable List<Integer> configIds) {
-        configService.delete(Access.tenantId(), configIds);
+        configService.delete(configIds);
         return Response.success();
     }
 
@@ -86,8 +98,18 @@ public class SysConfigController {
      */
     @PreAuthorize("@permits.hasPermit('sys:config:edit')")
     @PatchMapping
-    public Response<Void> edit(@RequestBody SysConfig sysConfig) {
-        configService.edit(sysConfig);
+    public Response<Void> update(@Validated @RequestBody ConfigUpdate configUpdate) {
+        configService.update(configUpdate);
+        return Response.success();
+    }
+
+    /**
+     * 修改状态
+     */
+    @PreAuthorize("@permits.hasPermit('sys:config:edit')")
+    @PatchMapping("/status")
+    public Response<Void> updateStatus(@Validated @RequestBody ConfigStatusUpdate statusUpdate) {
+        configService.updateStatus(statusUpdate);
         return Response.success();
     }
 
@@ -97,12 +119,12 @@ public class SysConfigController {
     @PreAuthorize("@permits.hasPermit('sys:config:export')")
     @PostMapping("/export")
     public void export(HttpServletResponse response, ConfigQuery query) throws IOException {
-        String fileName = URLEncoder.encode("系统参数", StandardCharsets.UTF_8).replace("\\+", "%20");
+        String fileName = URLEncoder.encode("系统参数", StandardCharsets.UTF_8).replace("+", "%20");
         response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
         response.setCharacterEncoding("utf-8");
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        List<SysConfig> configList = configService.list(Access.tenantId(), query);
-        EasyExcel.write(response.getOutputStream(), SysConfig.class)
+        List<ConfigExportVo> configList = configService.export(query);
+        EasyExcel.write(response.getOutputStream(), ConfigExportVo.class)
                 .sheet("系统参数").registerWriteHandler(new ExcelIgnoreStyle()).doWrite(configList);
     }
 
@@ -111,17 +133,19 @@ public class SysConfigController {
      */
     @PreAuthorize("@permits.hasPermit('sys:config:reset')")
     @GetMapping("/reset")
-    public Response<Void> resetConfig() {
-        configService.resetConfig(Access.tenantId());
+    public Response<Void> reset() {
+        configService.reset();
         return Response.success();
     }
 
     /**
      * 获取配置
+     *
+     * @param configKey 配置键
      */
     @GetMapping("/value/{configKey}")
-    public Response<Object> getConfigValue(@PathVariable String configKey) {
-        Object configValue = configService.queryConfigValue(Access.tenantId(), configKey);
+    public Response<Object> configValue(@PathVariable String configKey) {
+        Object configValue = configService.queryConfigValue(configKey);
         return Response.success(configValue);
     }
 }

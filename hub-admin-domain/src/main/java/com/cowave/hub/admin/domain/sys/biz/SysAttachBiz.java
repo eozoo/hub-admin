@@ -1,22 +1,12 @@
-/*
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0.txt
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and limitations under the License.
- */
 package com.cowave.hub.admin.domain.sys.biz;
 
-import com.cowave.hub.admin.domain.sys.entity.SysAttach;
 import com.cowave.hub.admin.domain.sys.enums.AttachType;
+import com.cowave.hub.admin.domain.sys.entity.SysAttach;
+import com.cowave.hub.admin.domain.sys.entity.SysAttachOwner;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.servlet.http.HttpServletResponse;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -25,52 +15,52 @@ import java.util.List;
 public interface SysAttachBiz {
 
     /**
-     * 上传附件
+     * 获取图片流
      */
-    void uploadAttach(MultipartFile file, SysAttach attach) throws Exception;
+    void image(HttpServletResponse response, SysAttach attach) throws Exception;
 
     /**
-     * 下载附件
+     * 上传
      */
-    void downloadAttach(HttpServletResponse response, SysAttach attach) throws Exception;
+    void upload(MultipartFile file, SysAttach attach, SysAttachOwner owner) throws Exception;
 
     /**
-     * 预览附件地址
+     * 下载
      */
-    String previewAttach(SysAttach sysAttach) throws Exception;
+    void download(HttpServletResponse response, SysAttach attach) throws Exception;
 
     /**
-     * 预览附件流
+     * 预览
      */
-    void previewStream(HttpServletResponse response, SysAttach attach) throws Exception;
+    String preview(SysAttach attach) throws Exception;
 
     /**
-     * 删除附件
+     * 删除附件关联，保留共享文件
      */
-    void removeAttach(SysAttach attach) throws Exception;
+    void delete(Integer tenantId, List<Long> ids, String operator, Date updateTime);
 
     /**
-     * 删除附件
+     * 绑定指定宿主附件
      */
-    void removeAttachByIds(List<Long> attachIds) throws Exception;
+    void bindOwner(Long id, String ownerId, String ownerModule, AttachType attachType, String operator, Date updateTime);
 
     /**
-     * 更新附件宿主
+     * 物理删除指定宿主附件关联，清理无引用文件
      */
-    void updateOwner(String ownerId, Long attachId);
+    void removeOwners(Integer tenantId, String ownerId, String ownerModule, List<Long> ids);
 
     /**
-     * 清除附件宿主
+     * 清理宿主附件关联，保留id指定的关联
      */
-    void clearOwner(String ownerId, String ownerModule, AttachType attachType, Long attachId);
+    void clearByOwner(String ownerId, String ownerModule, AttachType attachType, Long id, String operator, Date updateTime);
 
     /**
-     * 保留最近N个附件，删除其余
+     * 预览宿主最新附件
      */
-    void reserveByOwner(String ownerId, String ownerModule, AttachType attachType, int reserve) throws Exception;
+    String previewLatestByOwner(String ownerId, String ownerModule, AttachType attachType) throws Exception;
 
     /**
-     * 宿主最新附件
+     * 保留宿主最近的附件
      */
-    SysAttach previewLatestByOwner(String ownerId, String ownerModule, AttachType attachType) throws Exception;
+    void reserveByOwner(String ownerId, String ownerModule, AttachType attachType, int reserve, String operator, Date updateTime);
 }

@@ -41,7 +41,7 @@ public class HubMember {
     private String tenantId;
 
     /**
-     * 会员类型（授权服务类型 gitlab/qq/wechat）
+     * 会员类型
      */
     private UserType memberType;
 

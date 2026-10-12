@@ -10,7 +10,6 @@ import com.cowave.hub.admin.domain.auth.entity.vo.ApiTokenVo;
 import com.cowave.hub.admin.domain.auth.repository.facade.SysUserTokenRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac2.entity.pto.ApiPermitMenu;
 import com.cowave.hub.admin.domain.rbac2.entity.pto.PermitScopePto;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.cowave.hub.admin.domain.rbac2.repository.facade.SysMenuRepositoryFacade;
 import com.cowave.hub.admin.service.auth.ApiTokenService;
 import com.cowave.zoo.framework.access.Access;
@@ -19,11 +18,13 @@ import com.cowave.zoo.framework.access.security.BearerTokenDelegate;
 import com.cowave.zoo.framework.configuration.ApplicationProperties;
 import com.cowave.zoo.framework.helper.redis.RedisHelper;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
+import com.cowave.zoo.http.client.asserts.HttpHintException;
 import com.cowave.zoo.tools.NetUtils;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.SecureDigestAlgorithm;
+import com.cowave.zoo.tools.Collections;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -78,27 +79,30 @@ public class ApiTokenServiceImpl implements ApiTokenService {
     @Override
     public List<ApiTokenVo> listApiToken() {
         Integer tenantId = Access.userDetails().getTenantId();
+        // 令牌信息
         List<SysUserToken> tokens = userTokenRepositoryFacade.queryByUser(tenantId, Access.userId());
-        List<Integer> tokenIds = tokens.stream().map(SysUserToken::getTokenId).toList();
-        Map<Integer, List<SysUserTokenMenu>> tokenMenus = userTokenRepositoryFacade.queryMenus(tenantId, tokenIds)
-                .stream().collect(Collectors.groupingBy(SysUserTokenMenu::getTokenId));
+        if (tokens.isEmpty()) {
+            return List.of();
+        }
+        // 令牌权限
+        List<Integer> tokenIds = Collections.copyToList(tokens, SysUserToken::getTokenId);
+        Map<Integer, List<SysUserTokenMenu>> tokenMenus = Collections.groupToMap(
+                userTokenRepositoryFacade.queryMenus(tenantId, tokenIds), SysUserTokenMenu::getTokenId);
+        // MGET保持请求顺序，缺失记录为null
+        List<String> accessKeys = Collections.copyToList(tokens,
+                token -> AUTH_API_CURRENT.formatted(token.getTokenId()));
+        List<Map<String, Object>> accessInfos = redisHelper.getMultiValue(accessKeys);
+        // 填充信息
         List<ApiTokenVo> tokenVoList = new ArrayList<>();
-        for (SysUserToken token : tokens) {
-            ApiTokenVo tokenVo = new ApiTokenVo();
-            tokenVo.setTokenId(token.getTokenId());
-            tokenVo.setTokenName(token.getTokenName());
-            tokenVo.setTenantId(token.getTenantId());
-            tokenVo.setUserId(token.getUserId());
-            tokenVo.setTokenStatus(token.getTokenStatus());
-            tokenVo.setExpireTime(token.getExpireTime());
-            tokenVo.setIpRule(token.getIpRule());
-            tokenVo.setCreateTime(token.getCreateTime());
-            // 令牌权限
+        for (int i = 0; i < tokens.size(); i++) {
+            SysUserToken token = tokens.get(i);
+            ApiTokenVo tokenVo = ApiTokenVo.fromToken(token);
+            // 权限
             List<String> tokenPermits = tokenMenus.getOrDefault(token.getTokenId(), List.of())
                     .stream().map(SysUserTokenMenu::getPermit).distinct().toList();
             tokenVo.setPermits(tokenPermits);
-            // 令牌访问信息
-            Map<String, Object> accessInfo = redisHelper.getValue(AUTH_API_CURRENT.formatted(token.getTokenId()));
+            // 访问信息
+            Map<String, Object> accessInfo = accessInfos.get(i);
             if (accessInfo != null) {
                 tokenVo.setAccessIp((String) accessInfo.get("ip"));
                 tokenVo.setAccessUrl((String) accessInfo.get("url"));
@@ -111,44 +115,58 @@ public class ApiTokenServiceImpl implements ApiTokenService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public String creatApiToken(ApiTokenCreate tokenCreate) {
+    public String createApiToken(ApiTokenCreate tokenCreate) {
+        SysUserToken userToken = tokenCreate.newToken();
+        userToken.setCreateTime(Access.accessTime());
+        HttpAsserts.isTrue(userToken.getExpireTime() == null || userToken.getExpireTime().after(userToken.getCreateTime()),
+                BAD_REQUEST, "{admin.auth.api.expiry.invalid}");
+        // IP限制
+        List<NetUtils.IpMask> rules = new ArrayList<>();
+        if (StringUtils.isNotBlank(userToken.getIpRule())) {
+            try {
+                for (String ip : userToken.getIpRule().split(",", -1)) {
+                    rules.add(new NetUtils.IpMask(ip.trim()));
+                }
+            } catch (IllegalArgumentException exception) {
+                throw new HttpHintException(BAD_REQUEST, "{admin.auth.api.ip.invalid}");
+            }
+        }
         // 申请的令牌权限
         List<PermitScopePto> applyPermits = tokenCreate.getMenuScopes() == null ? List.of() : tokenCreate.getMenuScopes();
-        // 用户拥有的权限
-        List<ApiPermitMenu> permitMenus = queryApiPermits();
-        Map<String, ApiPermitMenu> allowed = permitMenus.stream().filter(
-                menu -> "B".equals(menu.getMenuType()) && StringUtils.isNotBlank(menu.getMenuPermit()))
-                .collect(Collectors.toMap(ApiPermitMenu::getMenuPermit, menu -> menu, (first, next) -> first));
-        // 选择的权限
         Map<String, Integer> selected = new LinkedHashMap<>();
         for (PermitScopePto apply : applyPermits) {
             HttpAsserts.notNull(apply, BAD_REQUEST, "{admin.auth.api.permission.invalid}");
             if (StringUtils.isBlank(apply.getPermit())) {
                 continue;
             }
+            HttpAsserts.isFalse(selected.containsKey(apply.getPermit()),
+                    BAD_REQUEST, "{admin.auth.api.permission.duplicate}");
+            selected.put(apply.getPermit(), apply.getScopeId());
+        }
+        // 用户拥有的权限
+        List<ApiPermitMenu> permitMenus = queryApiPermits();
+        Map<String, ApiPermitMenu> allowed = permitMenus.stream().filter(
+                menu -> "B".equals(menu.getMenuType()) && StringUtils.isNotBlank(menu.getMenuPermit()))
+                .collect(Collectors.toMap(ApiPermitMenu::getMenuPermit, menu -> menu, (first, next) -> first));
+        // 选择的权限
+        for (Map.Entry<String, Integer> entry : selected.entrySet()) {
             // 权限不足
-            ApiPermitMenu menu = allowed.get(apply.getPermit());
+            ApiPermitMenu menu = allowed.get(entry.getKey());
             HttpAsserts.notNull(menu, FORBIDDEN, "{admin.auth.api.permission.invalid}");
-            if (apply.getScopeId() != null) {
+            if (entry.getValue() != null) {
                 boolean scopeAllowed = menu.getScopes().stream().anyMatch(
-                        scope -> Objects.equals(scope.getScopeId(), apply.getScopeId()));
+                        scope -> Objects.equals(scope.getScopeId(), entry.getValue()));
                 HttpAsserts.isTrue(scopeAllowed, FORBIDDEN, "{admin.auth.api.scope.invalid}");
             }
-            // 重复permit
-            boolean permissionDuplicate = selected.containsKey(apply.getPermit());
-            HttpAsserts.isFalse(permissionDuplicate, BAD_REQUEST, "{admin.auth.api.permission.duplicate}");
-            selected.put(apply.getPermit(), apply.getScopeId() != null
-                    ? apply.getScopeId() : Access.isAdminUser() ? null : menu.getScopeId());
+            if (entry.getValue() == null && !Access.isAdminUser()) {
+                entry.setValue(menu.getScopeId());
+            }
         }
         // 保存令牌信息
-        SysUserToken userToken = tokenCreate.newToken();
         AccessUserDetails userDetails = Access.userDetails();
         userToken.setTenantId(userDetails.getTenantId());
         userToken.setUserId(userDetails.getUserId());
         userToken.setTokenValue("");
-        userToken.setTokenStatus(EnableStatus.ENABLE);
-        userToken.setCreateBy(Access.userAccount());
-        userToken.setCreateTime(Access.accessTime());
         List<SysUserTokenMenu> menus = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : selected.entrySet()) {
             SysUserTokenMenu menu = new SysUserTokenMenu();
@@ -202,12 +220,6 @@ public class ApiTokenServiceImpl implements ApiTokenService {
         // 更新令牌值
         tokenBiz.updateValue(userToken);
         // 生效令牌访问限制
-        List<NetUtils.IpMask> rules = new ArrayList<>();
-        if (StringUtils.isNotBlank(userToken.getIpRule())) {
-            for (String ip : userToken.getIpRule().split(",")) {
-                rules.add(new NetUtils.IpMask(ip.trim()));
-            }
-        }
         if (userToken.getExpireTime() == null) {
             redisHelper.putValue(AUTH_API.formatted(userToken.getTokenId()), rules);
         } else {
@@ -223,7 +235,9 @@ public class ApiTokenServiceImpl implements ApiTokenService {
     public void deleteApiToken(Integer tokenId) {
         Integer tenantId = Access.userDetails().getTenantId();
         SysUserToken ownedToken = userTokenRepositoryFacade.queryOwned(tenantId, Access.userId(), tokenId);
-        HttpAsserts.notNull(ownedToken, FORBIDDEN, "{admin.auth.api.owner.invalid}");
+        if (ownedToken == null) {
+            return;
+        }
         tokenBiz.delete(tenantId, Access.userId(), tokenId);
         redisHelper.delete(AUTH_API.formatted(tokenId));
         redisHelper.delete(AUTH_API_CURRENT.formatted(tokenId));

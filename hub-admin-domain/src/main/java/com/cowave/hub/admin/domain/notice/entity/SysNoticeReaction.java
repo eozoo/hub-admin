@@ -12,8 +12,13 @@
  */
 package com.cowave.hub.admin.domain.notice.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.cowave.hub.admin.domain.notice.enums.NoticeReactionTarget;
+import com.cowave.hub.admin.domain.notice.enums.NoticeReactionType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,7 +26,7 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
- * 通知/评论评价表
+ * 消息及评论的评价
  *
  * @author shanhuiming
  */
@@ -41,9 +46,9 @@ public class SysNoticeReaction {
     private Integer tenantId;
 
     /**
-     * 目标类型(1通知 2评论)
+     * 目标类型
      */
-    private Integer targetType;
+    private NoticeReactionTarget targetType;
 
     /**
      * 目标id
@@ -51,14 +56,14 @@ public class SysNoticeReaction {
     private Long targetId;
 
     /**
-     * 通知id(冗余,便于按通知统计)
+     * 消息id(冗余,便于按消息统计)
      */
     private Long noticeId;
 
     /**
-     * 评价类型(1点赞 2差评)
+     * 评价类型
      */
-    private Integer reactionType;
+    private NoticeReactionType reactionType;
 
     /**
      * 评价用户id
@@ -74,11 +79,13 @@ public class SysNoticeReaction {
      * 首次评价时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 评价更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

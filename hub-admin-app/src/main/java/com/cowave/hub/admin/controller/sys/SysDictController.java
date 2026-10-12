@@ -13,20 +13,22 @@
 package com.cowave.hub.admin.controller.sys;
 
 import com.alibaba.excel.EasyExcel;
-import com.cowave.hub.admin.domain.sys.entity.SysDict;
-import com.cowave.hub.admin.domain.sys.entity.SysDictType;
 import com.cowave.hub.admin.domain.sys.entity.command.DictCreate;
-import com.cowave.hub.admin.domain.sys.entity.command.DictTypeCreate;
+import com.cowave.hub.admin.domain.sys.entity.command.DictUpdate;
+import com.cowave.hub.admin.domain.sys.entity.command.DictStatusUpdate;
+import com.cowave.hub.admin.domain.sys.entity.query.DictQuery;
 import com.cowave.hub.admin.domain.sys.entity.pto.DictPto;
+import com.cowave.hub.admin.domain.sys.entity.vo.DictExportVo;
+import com.cowave.hub.admin.domain.sys.entity.vo.DictValueVo;
 import com.cowave.hub.admin.service.sys.SysDictService;
-import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.http.client.response.Response;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -42,145 +44,107 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/dict")
 public class SysDictController {
+    private final SysDictService dictService;
 
-	private final SysDictService dictService;
+    /**
+     * 列表
+     *
+     * @param pageIndex 页码
+     * @param pageSize 每页条数
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:query')")
+    @GetMapping
+    public Response<Response.Page<DictPto>> list(DictQuery query,
+                                                @RequestParam(defaultValue = "1") long pageIndex,
+                                                @RequestParam(defaultValue = "10") long pageSize) {
+        return Response.page(dictService.list(query, pageIndex, pageSize));
+    }
 
-	/**
-	 * 获取类型字典
-	 */
-	@GetMapping("/type/{typeCode}")
-	public Response<List<SysDict>> listByType(@PathVariable String typeCode) {
-		return Response.success(dictService.queryListByType(Access.tenantId(), typeCode));
-	}
+    /**
+     * 详情
+     *
+     * @param dictId 字典id
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:query')")
+    @GetMapping("/{dictId}")
+    public Response<DictPto> info(@PathVariable @Positive Long dictId) {
+        return Response.success(dictService.info(dictId));
+    }
 
-	/**
-	 * 类型列表
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:query')")
-	@GetMapping("/type")
-	public Response<Response.Page<SysDictType>> listType(String moduleCode,
-														 @RequestParam(defaultValue = "1") Integer pageNum,
-														 @RequestParam(defaultValue = "10") Integer pageSize) {
-		return Response.page(dictService.queryTypePageByModule(Access.tenantId(), moduleCode, pageNum, pageSize));
-	}
+    /**
+     * 新增
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:create')")
+    @PostMapping
+    public Response<Void> create(@Validated @RequestBody DictCreate dictCreate) {
+        dictService.create(dictCreate);
+        return Response.success();
+    }
 
-	/**
-	 * 新增类型
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:create')")
-	@PostMapping("/type")
-	public Response<Void> createType(@RequestBody DictTypeCreate typeCreate) {
-		dictService.addType(Access.tenantId(), typeCreate);
-		return Response.success();
-	}
+    /**
+     * 修改
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:edit')")
+    @PatchMapping
+    public Response<Void> update(@Validated @RequestBody DictUpdate dictUpdate) {
+        dictService.update(dictUpdate);
+        return Response.success();
+    }
 
-	/**
-	 * 修改类型
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:edit')")
-	@PatchMapping("/type")
-	public Response<Void> editType(@RequestBody DictTypeCreate typeCreate) {
-		dictService.editType(Access.tenantId(), typeCreate);
-		return Response.success();
-	}
+    /**
+     * 删除
+     *
+     * @param dictIds 字典id列表
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:delete')")
+    @DeleteMapping("/{dictIds}")
+    public Response<Void> delete(@PathVariable List<@Positive Long> dictIds) {
+        dictService.delete(dictIds);
+        return Response.success();
+    }
 
-	/**
-	 * 删除类型
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:delete')")
-	@DeleteMapping("/type/{typeIds}")
-	public Response<Void> deleteType(@PathVariable List<Integer> typeIds) {
-		dictService.deleteType(Access.tenantId(), typeIds);
-		return Response.success();
-	}
+    /**
+     * 修改状态
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:edit')")
+    @PatchMapping("/status")
+    public Response<Void> updateStatus(@Validated @RequestBody DictStatusUpdate statusUpdate) {
+        dictService.updateStatus(statusUpdate);
+        return Response.success();
+    }
 
-	/**
-	 * 修改类型状态
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:edit')")
-	@PatchMapping("/type/status")
-	public Response<Void> updateTypeStatus(@RequestParam Integer typeId, @RequestParam Integer status) {
-		dictService.updateTypeStatus(Access.tenantId(), typeId, status);
-		return Response.success();
-	}
+    /**
+     * 导出
+     */
+    @PreAuthorize("@permits.hasPermit('sys:dict:export')")
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, DictQuery query) throws IOException {
+        String fileName = URLEncoder.encode("字典数据", StandardCharsets.UTF_8).replace("+", "%20");
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+        response.setCharacterEncoding("utf-8");
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        EasyExcel.write(response.getOutputStream(), DictExportVo.class)
+                .sheet("字典数据").doWrite(dictService.export(query));
+    }
 
-	/**
-	 * 导出字典
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:export')")
-	@PostMapping("/export")
-	public void export(HttpServletResponse response, String typeCode, String moduleCode) throws IOException {
-		String fileName = URLEncoder.encode("字典数据", StandardCharsets.UTF_8).replace("\\+", "%20");
-		response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
-		response.setCharacterEncoding("utf-8");
-		response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-		EasyExcel.write(response.getOutputStream(), DictPto.class)
-				.sheet("字典数据").doWrite(dictService.queryList(Access.tenantId(), typeCode, moduleCode));
-	}
+    /**
+     * 按类型编码获取
+     *
+     * @param typeCode 类型编码
+     */
+    @GetMapping("/type/{typeCode}")
+    public Response<List<DictValueVo>> listByType(@PathVariable String typeCode) {
+        return Response.success(dictService.listByType(typeCode));
+    }
 
-	/**
-	 * 获取字典
-	 */
-	@GetMapping("/code/{dictCode}")
-	public Response<SysDict> getByCode(@PathVariable String dictCode) {
-		return Response.success(dictService.queryByCode(Access.tenantId(), dictCode));
-	}
-
-	/**
-	 * 字典列表
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:query')")
-	@GetMapping("/list")
-	public Response<List<DictPto>> list(String typeCode, String moduleCode) {
-		return Response.success(dictService.queryList(Access.tenantId(), typeCode, moduleCode));
-	}
-
-	/**
-	 * 字典详情
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:query')")
-	@GetMapping("/{dictId}")
-	public Response<DictPto> info(@PathVariable Long dictId) {
-		return Response.success(dictService.info(Access.tenantId(), dictId));
-	}
-
-	/**
-	 * 新增字典
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:create')")
-	@PostMapping
-	public Response<Void> create(@RequestBody DictCreate dictCreate) {
-		dictService.add(Access.tenantId(), dictCreate);
-		return Response.success();
-	}
-
-	/**
-	 * 修改字典
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:edit')")
-	@PatchMapping
-	public Response<Void> edit(@RequestBody DictCreate dictCreate) {
-		dictService.edit(Access.tenantId(), dictCreate);
-		return Response.success();
-	}
-
-	/**
-	 * 删除字典
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:delete')")
-	@DeleteMapping("/{dictIds}")
-	public Response<Void> delete(@PathVariable List<Long> dictIds) {
-		dictService.delete(Access.tenantId(), dictIds);
-		return Response.success();
-	}
-
-	/**
-	 * 修改字典状态
-	 */
-	@PreAuthorize("@permits.hasPermit('sys:dict:edit')")
-	@PatchMapping("/status")
-	public Response<Void> updateStatus(@RequestParam Long dictId, @RequestParam Integer status) {
-		dictService.updateDictStatus(Access.tenantId(), dictId, status);
-		return Response.success();
-	}
+    /**
+     * 按字典编码获取
+     *
+     * @param typeCode 类型编码
+     * @param dictCode 字典编码
+     */
+    @GetMapping("/code/{typeCode}/{dictCode}")
+    public Response<DictValueVo> getByCode(@PathVariable String typeCode, @PathVariable String dictCode) {
+        return Response.success(dictService.getByCode(typeCode, dictCode));
+    }
 }

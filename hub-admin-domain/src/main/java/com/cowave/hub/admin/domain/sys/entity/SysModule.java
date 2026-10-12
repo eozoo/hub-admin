@@ -14,7 +14,6 @@ package com.cowave.hub.admin.domain.sys.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,6 +21,8 @@ import lombok.Setter;
 import java.util.Date;
 
 /**
+ * 领域模块
+ *
  * @author shanhuiming
  */
 @Getter
@@ -37,15 +38,15 @@ public class SysModule {
     /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
 
     /**
-     * 上级模块编码
+     * 上级模块编码，空表示顶级模块
      */
     private String parentCode;
 
     /**
-     * 模块编码
+     * 租户内唯一模块编码
      */
     private String moduleCode;
 
@@ -60,9 +61,14 @@ public class SysModule {
     private Integer moduleOrder;
 
     /**
-     * 状态
+     * 状态 1启用 2停用
      */
-    private EnableStatus status;
+    private Integer status;
+
+    /**
+     * 是否新租户模板数据 1是 0否，仅system租户有效，复制后置0
+     */
+    private Integer isTemplate;
 
     /**
      * 备注
@@ -90,5 +96,4 @@ public class SysModule {
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
-
 }

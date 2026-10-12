@@ -1,7 +1,6 @@
 package com.cowave.hub.admin.infra.auth.dao;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cowave.hub.admin.domain.auth.entity.SysUserToken;
 import com.cowave.hub.admin.domain.auth.entity.SysUserTokenMenu;
@@ -50,22 +49,25 @@ public class SysUserTokenDao extends ServiceImpl<SysUserTokenMapper, SysUserToke
     }
 
     @Override
-    public void create(SysUserToken token, List<SysUserTokenMenu> menus) {
-        save(token);
+    public void createMenus(Integer tokenId, List<SysUserTokenMenu> menus) {
         if (!menus.isEmpty()) {
-            tokenMenuMapper.insertBatch(token.getTokenId(), menus);
+            tokenMenuMapper.insertBatch(tokenId, menus);
         }
     }
 
     @Override
-    public void delete(Integer tenantId, Integer userId, Integer tokenId) {
-        tokenMenuMapper.delete(new LambdaUpdateWrapper<SysUserTokenMenu>()
-                .eq(SysUserTokenMenu::getTenantId, tenantId)
-                .eq(SysUserTokenMenu::getTokenId, tokenId));
-        lambdaUpdate()
+    public boolean delete(Integer tenantId, Integer userId, Integer tokenId) {
+        return lambdaUpdate()
                 .eq(SysUserToken::getTenantId, tenantId)
                 .eq(SysUserToken::getUserId, userId)
                 .eq(SysUserToken::getTokenId, tokenId)
                 .remove();
+    }
+
+    @Override
+    public void deleteMenus(Integer tenantId, Integer tokenId) {
+        tokenMenuMapper.delete(new LambdaQueryWrapper<SysUserTokenMenu>()
+                .eq(SysUserTokenMenu::getTenantId, tenantId)
+                .eq(SysUserTokenMenu::getTokenId, tokenId));
     }
 }

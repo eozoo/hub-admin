@@ -12,64 +12,79 @@
  */
 package com.cowave.hub.admin.domain.sys.entity;
 
+import com.cowave.hub.admin.domain.sys.enums.AlarmLevel;
+
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
+import com.cowave.hub.admin.domain.sys.enums.AlarmStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.Map;
 
 /**
+ * 系统告警
+ *
  * @author shanhuiming
  */
 @Getter
 @Setter
+@TableName(autoResultMap = true)
 public class SysAlarm {
 
     /**
-	 * 告警id
-	 */
+     * 告警id
+     */
     @TableId(type = IdType.AUTO)
-    private Long id;
+    private Long alarmId;
 
     /**
-     * 告警校验码
+     * 租户id
+     */
+    private Integer tenantId;
+
+    /**
+     * 告警唯一编码或聚合指纹
      */
     private String alarmCode;
 
     /**
-     * 告警类型
+     * 告警类型id
      */
-    private Long alarmType;
+    private Long alarmTypeId;
 
     /**
-     * 告警等级
+     * 告警级别
      */
-    private Integer alarmLevel;
+    private AlarmLevel alarmLevel;
 
     /**
-     * 告警源id
+     * 告警来源类型
      */
-    private Long sourceId;
+    private String sourceType;
 
     /**
-     * 告警源类型
+     * 告警来源业务标识
      */
-    private Long sourceType;
+    private String sourceId;
 
     /**
-     * 告警源名称
+     * 告警来源名称快照
      */
     private String sourceName;
 
     /**
      * 告警状态
      */
-    private Integer alarmStatus;
+    private AlarmStatus alarmStatus;
 
     /**
-     * 告警次数
+     * 同一告警累计发生次数
      */
     private Integer alarmTimes;
 
@@ -80,7 +95,7 @@ public class SysAlarm {
     private Date firstTime;
 
     /**
-     * 最近告警时间
+     * 最后告警时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date lastTime;
@@ -91,28 +106,31 @@ public class SysAlarm {
     private String alarmDesc;
 
     /**
-     * 告警详情
+     * 告警扩展内容
      */
-    private Object alarmContent;
+    @TableField(typeHandler = JsonObjectHandler.class)
+    private Map<String, Object> alarmContent;
 
     /**
-     * 处理人
+     * 解决用户
      */
-    private Long resolveUser;
+    private Integer resolveUser;
 
     /**
-	 * 处理意见
-	 */
-	private String resolveMsg;
+     * 解决意见
+     */
+    private String resolveMsg;
 
     /**
-     * 处理时间
+     * 解决时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date resolveTime;
 
-    /**
-     * 处理方式
-     */
-    private Integer resolveType;
+    public void reopen() {
+        alarmStatus = AlarmStatus.UNRESOLVED;
+        resolveUser = null;
+        resolveMsg = null;
+        resolveTime = null;
+    }
 }

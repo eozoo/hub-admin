@@ -12,10 +12,15 @@
  */
 package com.cowave.hub.admin.domain.notice.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
+import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
+import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
@@ -25,7 +30,7 @@ import java.util.Date;
 import java.util.Map;
 
 /**
- * 通知模板表
+ * 消息模板
  *
  * @author shanhuiming
  */
@@ -46,6 +51,16 @@ public class SysNoticeTemplate {
     private Integer tenantId;
 
     /**
+     * 类型id
+     */
+    private Long typeId;
+
+    /**
+     * 渠道类型
+     */
+    private NoticeChannelType channelType;
+
+    /**
      * 模板编码
      */
     private String templateCode;
@@ -61,14 +76,19 @@ public class SysNoticeTemplate {
     private String content;
 
     /**
-     * 分类id
+     * 卡片按钮文字
      */
-    private Long categoryId;
+    private String buttonText;
 
     /**
-     * 适用渠道类型(1邮箱 2钉钉 3企微,空为通用)
+     * 卡片跳转地址
      */
-    private Integer channelType;
+    private String buttonUrl;
+
+    /**
+     * 内容格式
+     */
+    private NoticeContentFormat contentFormat;
 
     /**
      * 变量定义(JSON)
@@ -77,19 +97,9 @@ public class SysNoticeTemplate {
     private Map<String, Object> variables;
 
     /**
-     * 语言
+     * 状态
      */
-    private String lang;
-
-    /**
-     * 版本号
-     */
-    private Integer version;
-
-    /**
-     * 状态(0停用 1启用)
-     */
-    private Integer status;
+    private EnableStatus status;
 
     /**
      * 备注
@@ -104,22 +114,26 @@ public class SysNoticeTemplate {
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
 }

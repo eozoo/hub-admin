@@ -15,11 +15,14 @@ package com.cowave.hub.admin.socketio.event;
 import com.corundumstudio.socketio.AckRequest;
 import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.listener.DataListener;
-import com.cowave.hub.admin.domain.notice.repository.facade.SysNoticeReceiverRepositoryFacade;
+import com.cowave.hub.admin.domain.notice.repository.facade.NoticeRepositoryFacade;
+import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.zoo.framework.helper.socketio.SocketIdentity;
 import com.cowave.zoo.framework.helper.socketio.SocketIoHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 /**
  * @author shanhuiming
@@ -27,8 +30,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class GetNoticeCountEvent implements DataListener<Object> {
-
-    private final SysNoticeReceiverRepositoryFacade noticeReceiverRepository;
+    private final NoticeRepositoryFacade noticeRepositoryFacade;
     private final SocketIoHelper socketIoHelper;
 
     @Override
@@ -36,7 +38,7 @@ public class GetNoticeCountEvent implements DataListener<Object> {
         SocketIdentity identity = socketIoHelper.identity(client);
         Integer tenantId = identity.getUserDetails().getTenantId();
         Integer userId = identity.getUserDetails().getUserId();
-        long noticeCount = noticeReceiverRepository.countUnread(tenantId, userId);
+        long noticeCount = noticeRepositoryFacade.countUnread(List.of(tenantId, 1), userId, NoticeChannelType.SYSTEM);
         ackSender.sendAckData(noticeCount);
     }
 }

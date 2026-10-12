@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.controller.rbac;
 
+import com.cowave.hub.admin.domain.rbac2.entity.vo.UserDirectoryVo;
+
 import cn.hutool.core.lang.tree.Tree;
 import com.alibaba.excel.EasyExcel;
 import com.cowave.hub.admin.domain.rbac.entity.query.UserExportQuery;
@@ -231,4 +233,13 @@ public class SysUserController {
     public Response<Response.Page<UserMemberOption>> getUserOptions(@RequestBody UserMemberQuery query) {
         return Response.page(userService.queryUserOptions(Access.tenantId(), query), UserMemberOption.class);
     }
+
+    /**
+     * 用户选项
+     */
+    @GetMapping("/options")
+    public Response<List<UserDirectoryVo>> userOptions() {
+        return Response.success(userService.userOptions());
+    }
+
 }

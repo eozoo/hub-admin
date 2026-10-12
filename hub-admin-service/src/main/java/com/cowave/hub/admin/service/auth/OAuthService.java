@@ -14,9 +14,10 @@ package com.cowave.hub.admin.service.auth;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthProvider;
-import com.cowave.hub.admin.domain.auth.entity.command.AccountBind;
+import com.cowave.hub.admin.domain.auth.entity.command.AccountRegister;
 import com.cowave.hub.admin.domain.auth.entity.command.OAuthConfigUpdate;
 import com.cowave.hub.admin.domain.auth.entity.query.OAuthUserQuery;
+import com.cowave.hub.admin.domain.auth.entity.vo.IdentityBindingVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.OAuthUserVo;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
@@ -28,34 +29,24 @@ import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 public interface OAuthService {
 
     /**
-     * 绑定本地账号
+     * OAuth回调认证
      */
-    LoginVo bindAccount(AccountBind bind);
+    LoginVo authorize(ProviderCode providerCode, String code, String state, String deviceId);
 
     /**
-     * gitlab回调
+     * OAuth注册本地账号
      */
-    LoginVo gitlabCallback(String code, String state, String deviceId);
+    LoginVo registerAccount(AccountRegister register);
 
     /**
-     * GitHub回调认证
+     * OAuth账号绑定
      */
-    LoginVo githubCallback(String code, String state, String deviceId);
+    String bindIdentity(ProviderCode providerCode);
 
     /**
-     * 微信回调认证
+     * OAuth绑定回调
      */
-    LoginVo wechatCallback(String code, String state, String deviceId);
-
-    /**
-     * QQ回调认证
-     */
-    LoginVo qqCallback(String code, String state, String deviceId);
-
-    /**
-     * Bilibili回调认证
-     */
-    LoginVo bilibiliCallback(String code, String state, String deviceId);
+    IdentityBindingVo bindCallback(ProviderCode providerCode, String code, String state);
 
     /**
      * 获取授权服务配置
@@ -73,13 +64,12 @@ public interface OAuthService {
     Page<OAuthUserVo> listUser(ProviderCode providerCode, OAuthUserQuery userQuery);
 
     /**
-     * 修改身份状态
+     * 修改OAuth身份状态
      */
     void updateIdentityStatus(ProviderCode providerCode, Long identityId, EnableStatus status);
 
     /**
-     * 删除身份绑定
+     * 删除OAuth身份绑定
      */
     void deleteIdentity(ProviderCode providerCode, Long identityId);
-
 }

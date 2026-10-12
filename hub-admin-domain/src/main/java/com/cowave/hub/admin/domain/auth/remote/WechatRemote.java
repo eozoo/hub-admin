@@ -9,7 +9,7 @@ import com.cowave.hub.admin.domain.auth.entity.bo.WechatUser;
 public interface WechatRemote {
 
     /**
-     * 回调获取微信用户信息
+     * 获取企微用户
      */
     WechatUser getUser(SysAuthProvider provider, String code);
 }

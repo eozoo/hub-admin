@@ -12,12 +12,18 @@
  */
 package com.cowave.hub.admin.domain.notice.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
+import com.cowave.hub.admin.domain.notice.enums.NoticeRecipientType;
+import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,7 +31,7 @@ import java.util.Date;
 import java.util.Map;
 
 /**
- * 通知发送渠道配置表
+ * 消息渠道
  *
  * @author shanhuiming
  */
@@ -35,20 +41,10 @@ import java.util.Map;
 public class SysNoticeChannel {
 
     /**
-     * 渠道id
+     * 渠道类型
      */
-    @TableId(type = IdType.AUTO)
-    private Long channelId;
-
-    /**
-     * 租户id
-     */
-    private Integer tenantId;
-
-    /**
-     * 渠道编码
-     */
-    private String channelCode;
+    @TableId(type = IdType.INPUT)
+    private NoticeChannelType channelType;
 
     /**
      * 渠道名称
@@ -56,9 +52,14 @@ public class SysNoticeChannel {
     private String channelName;
 
     /**
-     * 渠道类型(1邮箱 2钉钉 3企微)
+     * 租户id
      */
-    private Integer channelType;
+    private Integer tenantId;
+
+    /**
+     * 类型id
+     */
+    private Long typeId;
 
     /**
      * 渠道配置(JSON)
@@ -67,9 +68,9 @@ public class SysNoticeChannel {
     private Map<String, Object> configJson;
 
     /**
-     * 状态(0停用 1启用)
+     * 状态
      */
-    private Integer status;
+    private EnableStatus status;
 
     /**
      * 备注
@@ -77,29 +78,38 @@ public class SysNoticeChannel {
     private String remark;
 
     /**
-     * 是否删除(0否 1是)
-     */
-    private Integer isDeleted;
-
-    /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
+
+    /**
+     * 是否发送群机器人
+     */
+    @JsonIgnore
+    public boolean isGroup() {
+        return (channelType == NoticeChannelType.DINGTALK || channelType == NoticeChannelType.WECHAT)
+                && configJson != null && NoticeRecipientType.WEBHOOK.getVal().equals(configJson.get("recipientType"));
+    }
+
 }

@@ -32,7 +32,7 @@ public class SysTenant2Dao extends ServiceImpl<SysTenant2Mapper, SysTenant> impl
     private final SysTenantUserMapper tenantUserMapper;
 
     @Override
-    public List<SysTenant> queryList() {
+    public List<SysTenant> queryTenantOptions() {
         return lambdaQuery()
                 .eq(SysTenant::getStatus, EnableStatus.ENABLE)
                 .orderByAsc(SysTenant::getTenantId)
@@ -40,10 +40,11 @@ public class SysTenant2Dao extends ServiceImpl<SysTenant2Mapper, SysTenant> impl
     }
 
     @Override
-    public Page<SysTenant> queryPage(TenantQuery query, long pageIndex, long pageSize) {
+    public Page<SysTenant> queryList(TenantQuery query, long pageIndex, long pageSize) {
         return lambdaQuery()
-                .like(StringUtils.isNotBlank(query.getTenantCode()), SysTenant::getTenantCode, query.getTenantCode())
-                .like(StringUtils.isNotBlank(query.getTenantName()), SysTenant::getTenantName, query.getTenantName())
+                .and(StringUtils.isNotBlank(query.getKeyword()), wrapper -> wrapper
+                        .like(SysTenant::getTenantCode, query.getKeyword())
+                        .or().like(SysTenant::getTenantName, query.getKeyword()))
                 .eq(query.getTenantType() != null, SysTenant::getTenantType, query.getTenantType())
                 .eq(query.getStatus() != null, SysTenant::getStatus, query.getStatus())
                 .orderByDesc(SysTenant::getTenantId)
@@ -56,8 +57,8 @@ public class SysTenant2Dao extends ServiceImpl<SysTenant2Mapper, SysTenant> impl
     }
 
     @Override
-    public Page<TenantManagerVo> queryManagers(Integer tenantId, long pageIndex, long pageSize) {
-        return baseMapper.selectManagers(new Page<>(pageIndex, pageSize), tenantId);
+    public Page<TenantManagerVo> queryListManager(Integer tenantId, long pageIndex, long pageSize) {
+        return baseMapper.queryListManager(new Page<>(pageIndex, pageSize), tenantId);
     }
 
     @Override
@@ -74,15 +75,16 @@ public class SysTenant2Dao extends ServiceImpl<SysTenant2Mapper, SysTenant> impl
 
     @Override
     public void initializeTenant(SysTenant tenant) {
-        baseMapper.initializeTenant(tenant.getTenantId(), tenant.getCreateBy());
+        baseMapper.initializeTenant(tenant.getTenantId(), tenant.getCreateBy(), tenant.getCreateTime());
     }
 
     @Override
     public boolean updateTenant(SysTenant tenant) {
         return lambdaUpdate()
                 .eq(SysTenant::getTenantId, tenant.getTenantId())
-                .le(SysTenant::getUserCount, tenant.getUserLimit())
+                .le(tenant.getUserLimit() > 0, SysTenant::getUserCount, tenant.getUserLimit())
                 .set(SysTenant::getTenantName, tenant.getTenantName())
+                .set(SysTenant::getTenantLogo, tenant.getTenantLogo())
                 .set(SysTenant::getTenantDomain, tenant.getTenantDomain())
                 .set(SysTenant::getUserLimit, tenant.getUserLimit())
                 .set(SysTenant::getExpireTime, tenant.getExpireTime())
@@ -109,8 +111,8 @@ public class SysTenant2Dao extends ServiceImpl<SysTenant2Mapper, SysTenant> impl
 
     @Override
     public int joinMember(SysTenantUser member) {
-        return tenantUserMapper.joinMember(member.getTenantId(), member.getUserId(), member.getUserCode(),
-                member.getDisplayName(), member.getUserType(), member.getCreateBy());
+        return tenantUserMapper.joinMember(member.getTenantId(),
+                member.getUserId(), member.getUserCode(), member.getCreateBy(), member.getJoinTime());
     }
 
     @Override

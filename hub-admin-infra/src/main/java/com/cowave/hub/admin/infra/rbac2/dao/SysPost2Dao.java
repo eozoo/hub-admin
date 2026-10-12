@@ -16,6 +16,9 @@ public class SysPost2Dao extends ServiceImpl<SysPost2Mapper, SysPost> implements
 
     @Override
     public List<SysPost> queryByIds(Integer tenantId, List<Integer> postIds) {
+        if (postIds.isEmpty()) {
+            return List.of();
+        }
         return lambdaQuery()
                 .select(SysPost::getPostId, SysPost::getPostName)
                 .eq(SysPost::getTenantId, tenantId)

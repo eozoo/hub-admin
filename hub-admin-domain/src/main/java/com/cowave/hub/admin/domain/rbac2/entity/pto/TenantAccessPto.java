@@ -4,6 +4,7 @@
  */
 package com.cowave.hub.admin.domain.rbac2.entity.pto;
 
+import com.cowave.hub.admin.domain.rbac2.enums.AccountType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,9 +26,9 @@ public class TenantAccessPto {
     private String tenantCode;
 
     /**
-     * 租户成员类型
+     * 账号类型
      */
-    private String userType;
+    private AccountType userType;
 
     /**
      * 租户内用户编码
@@ -35,9 +36,9 @@ public class TenantAccessPto {
     private String userCode;
 
     /**
-     * 租户内展示名称
+     * 用户名称
      */
-    private String displayName;
+    private String userName;
 
     /**
      * 主部门 ID

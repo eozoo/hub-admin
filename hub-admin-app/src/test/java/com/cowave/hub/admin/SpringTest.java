@@ -124,8 +124,10 @@ public class SpringTest {
                 "/api/v1/auth/public/login",
                 "/api/v1/auth/public/mfa",
                 "/api/v1/auth/public/refresh",
-                "/api/v1/auth/public/ldap",
                 "/api/v1/auth/public/register",
+                "/api/v1/ldap/login",
+                "/api/v1/ldap/register",
+                "/api/v1/oauth/register",
                 "/api/v1/home/app/authorize/token"));
         anonymousUrls.put("GET", Set.of(
                 "/api/v1/auth/public/captcha",

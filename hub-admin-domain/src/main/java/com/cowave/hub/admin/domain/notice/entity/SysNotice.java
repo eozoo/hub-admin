@@ -12,22 +12,29 @@
  */
 package com.cowave.hub.admin.domain.notice.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.cowave.zoo.framework.support.mybatis.handler.ArrayListHandler;
+import com.cowave.hub.admin.domain.notice.entity.bo.NoticeTargetScope;
+import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
+import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
+import com.cowave.hub.admin.domain.notice.enums.NoticePriority;
+import com.cowave.hub.admin.domain.notice.enums.NoticeStatus;
+import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.cowave.hub.admin.domain.notice.enums.SmsProvider;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.Date;
-import java.util.List;
 import java.util.Map;
+import java.util.Date;
 
 /**
- * 系统通知主表
+ * 消息内容
  *
  * @author shanhuiming
  */
@@ -37,7 +44,7 @@ import java.util.Map;
 public class SysNotice {
 
     /**
-     * 通知id
+     * 消息id
      */
     @TableId(type = IdType.AUTO)
     private Long noticeId;
@@ -48,44 +55,14 @@ public class SysNotice {
     private Integer tenantId;
 
     /**
-     * 通知业务编号，用于幂等和外部追踪
-     */
-    private String noticeNo;
-
-    /**
-     * 通知标题
-     */
-    private String title;
-
-    /**
-     * 通知内容
-     */
-    private String content;
-
-    /**
-     * 内容格式(1纯文本 2HTML 3Markdown 4富文本)
-     */
-    private Integer contentFormat;
-
-    /**
-     * 通知封面
-     */
-    private String cover;
-
-    /**
-     * 业务模块标识
-     */
-    private String noticeModule;
-
-    /**
-     * 优先级(0普通 1重要 2紧急)
-     */
-    private Integer noticePriority;
-
-    /**
-     * 分类id
+     * 类型id（0表示用户自定义消息）
      */
     private Long typeId;
+
+    /**
+     * 渠道类型
+     */
+    private NoticeChannelType channelType;
 
     /**
      * 模板id
@@ -93,32 +70,56 @@ public class SysNotice {
     private Long templateId;
 
     /**
-     * 发布时使用的模板版本
+     * 消息标题
      */
-    private Integer templateVersion;
+    private String title;
 
     /**
-     * 模板渲染变量(JSON)
+     * 内容快照
+     */
+    private String content;
+
+    /**
+     * 卡片按钮文字
+     */
+    private String buttonText;
+
+    /**
+     * 卡片跳转地址
+     */
+    private String buttonUrl;
+
+    /**
+     * 参数快照，比如短信模板参数
      */
     @TableField(typeHandler = JsonObjectHandler.class)
-    private Map<String, Object> variables;
+    private Map<String, Object> contentParams;
 
     /**
-     * 发送渠道id数组
+     * 短信服务商
      */
-    @TableField(typeHandler = ArrayListHandler.class)
-    private List<Long> channelIds;
+    private SmsProvider smsProvider;
 
     /**
-     * 发送目标(JSON)：all、userIds、deptIds、roleIds、groupIds，可组合选择
+     * 短信云平台模板id
+     */
+    private String smsTemplateId;
+
+    /**
+     * 内容格式
+     */
+    private NoticeContentFormat contentFormat;
+
+    /**
+     * 优先级
+     */
+    private NoticePriority noticePriority;
+
+    /**
+     * 发送目标
      */
     @TableField(typeHandler = JsonObjectHandler.class)
-    private Map<String, Object> targetScope;
-
-    /**
-     * 是否补发给发布后新进入目标范围的成员(0否 1是)
-     */
-    private Integer toFutureMembers;
+    private NoticeTargetScope targetScope;
 
     /**
      * 发送人id
@@ -131,14 +132,9 @@ public class SysNotice {
     private String senderName;
 
     /**
-     * 业务状态(0草稿 1待发布 2发布中 3已发布 4已撤回 5已过期 6发布失败)
+     * 消息状态
      */
-    private Integer noticeStatus;
-
-    /**
-     * 原始发送目标数量
-     */
-    private Integer targetCount;
+    private NoticeStatus noticeStatus;
 
     /**
      * 展开去重后的实际接收人数
@@ -149,6 +145,11 @@ public class SysNotice {
      * 已读人数统计
      */
     private Integer readCount;
+
+    /**
+     * 允许评论和点赞
+     */
+    private EnableStatus commentEnabled;
 
     /**
      * 评论数统计
@@ -166,20 +167,16 @@ public class SysNotice {
     private Integer dislikeCount;
 
     /**
-     * 跳转类型(0无 1内部路由 2外部URL 3业务详情)
-     */
-    private Integer linkType;
-
-    /**
-     * 跳转地址
-     */
-    private String linkUrl;
-
-    /**
-     * 定时发送时间
+     * 计划发布时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date scheduleTime;
+
+    /**
+     * 有效期截止时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date expireTime;
 
     /**
      * 实际发布时间
@@ -194,12 +191,6 @@ public class SysNotice {
     private Date revokeTime;
 
     /**
-     * 过期时间
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private Date expireTime;
-
-    /**
      * 是否删除(0否 1是)
      */
     private Integer isDeleted;
@@ -207,22 +198,26 @@ public class SysNotice {
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

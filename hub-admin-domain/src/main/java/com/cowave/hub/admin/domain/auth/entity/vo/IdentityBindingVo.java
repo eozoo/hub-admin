@@ -3,7 +3,6 @@ package com.cowave.hub.admin.domain.auth.entity.vo;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.cowave.hub.admin.domain.auth.entity.SysAuthProvider;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
 import lombok.Getter;
@@ -19,12 +18,12 @@ import java.util.Date;
 public class IdentityBindingVo {
 
     /**
-     * 提供方编码
+     * 认证方编码
      */
     private ProviderCode providerCode;
 
     /**
-     * 提供方启用状态
+     * 启用状态
      */
     private EnableStatus status;
 
@@ -34,12 +33,12 @@ public class IdentityBindingVo {
     private boolean bound;
 
     /**
-     * 外部账号
+     * 身份账号
      */
     private String userAccount;
 
     /**
-     * 外部用户名称
+     * 身份名称
      */
     private String userName;
 

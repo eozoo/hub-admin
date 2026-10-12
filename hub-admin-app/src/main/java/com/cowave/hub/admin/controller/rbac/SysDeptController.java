@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.controller.rbac;
 
+import com.cowave.hub.admin.domain.rbac2.entity.vo.DeptTreeVo;
+
 import cn.hutool.core.lang.tree.Tree;
 import com.alibaba.excel.EasyExcel;
 import com.cowave.hub.admin.domain.rbac.entity.pto.*;
@@ -259,4 +261,13 @@ public class SysDeptController {
     public Response<List<String>> getNamesById(@PathVariable List<Integer> userIds) {
         return Response.success(deptService.queryNamesById(Access.tenantId(), userIds));
     }
+
+    /**
+     * 部门选项
+     */
+    @GetMapping("/options")
+    public Response<List<DeptTreeVo>> deptOptions() {
+        return Response.success(deptService.deptOptions());
+    }
+
 }

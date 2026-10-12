@@ -43,22 +43,22 @@ public interface SysAuthRepository extends SysAuthRepositoryFacade, IService<Sys
     void deleteLdapIdentity(Integer ldapId, Long identityId);
 
     /**
-     * 创建OAuth提供方配置
+     * 创建OAuth认证方配置
      */
     void createOauthProvider(SysAuthProvider provider);
 
     /**
-     * 修改OAuth提供方配置
+     * 修改OAuth认证方配置
      */
     void updateOauthProvider(SysAuthProvider provider);
 
     /**
-     * 修改指定提供方的身份状态
+     * 修改指定认证方的身份状态
      */
     void updateProviderIdentityStatus(SysAuthIdentity identity);
 
     /**
-     * 删除指定提供方的身份绑定
+     * 删除指定认证方的身份绑定
      */
     void deleteProviderIdentity(Integer providerId, Long identityId);
 

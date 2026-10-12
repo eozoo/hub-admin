@@ -13,7 +13,7 @@
 package com.cowave.hub.admin.controller.auth;
 
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
-import com.cowave.hub.admin.domain.auth.entity.command.LdapLogin;
+import com.cowave.hub.admin.domain.auth.entity.command.LdapBind;
 
 import cn.hutool.core.lang.tree.Tree;
 import com.cowave.zoo.http.client.asserts.I18Messages;
@@ -29,7 +29,10 @@ import com.cowave.hub.admin.domain.auth.entity.vo.ApiTokenVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.MfaVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.IdentityBindingVo;
 import com.cowave.hub.admin.service.auth.ApiTokenService;
+import com.cowave.hub.admin.service.auth.LdapService;
+import com.cowave.hub.admin.service.auth.OAuthService;
 import com.cowave.hub.admin.service.auth.ProfileService;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -49,6 +52,8 @@ import static com.cowave.zoo.http.client.constants.HttpCode.UNAUTHORIZED;
 @RequestMapping("/api/v1/profile")
 public class ProfileController {
     private final ProfileService profileService;
+    private final LdapService ldapService;
+    private final OAuthService oauthService;
     private final ApiTokenService apiTokenService;
 
     /**
@@ -78,7 +83,7 @@ public class ProfileController {
                 I18Messages.translateIfNeed("{admin.auth.passwd.reset}")));
     }
 
-	/**
+    /**
      * MFA获取
      */
     @GetMapping("/mfa")
@@ -105,36 +110,38 @@ public class ProfileController {
     }
 
     /**
-	 * Api令牌权限集
-	 */
-	@GetMapping("/api/permits")
-	public Response<List<Tree<Integer>>> getApiTree(){
-		return Response.success(apiTokenService.getApiTree());
-	}
+     * Api令牌权限集
+     */
+    @GetMapping("/api/permits")
+    public Response<List<Tree<Integer>>> getApiTree() {
+        return Response.success(apiTokenService.getApiTree());
+    }
 
     /**
-	 * Api令牌列表
-	 */
-	@GetMapping("/api/token")
-	public Response<List<ApiTokenVo>> listApiToken() {
-		return Response.success(apiTokenService.listApiToken());
-	}
+     * Api令牌列表
+     */
+    @GetMapping("/api/token")
+    public Response<List<ApiTokenVo>> listApiToken() {
+        return Response.success(apiTokenService.listApiToken());
+    }
 
     /**
-	 * 创建Api令牌
-	 */
-	@PostMapping("/api/token")
-	public Response<String> creatApiToken(@Validated @RequestBody ApiTokenCreate tokenCreate) {
-		return Response.success(apiTokenService.creatApiToken(tokenCreate));
-	}
+     * 创建Api令牌
+     */
+    @PostMapping("/api/token")
+    public Response<String> createApiToken(@Validated @RequestBody ApiTokenCreate tokenCreate) {
+        return Response.success(apiTokenService.createApiToken(tokenCreate));
+    }
 
     /**
-	 * 删除Api令牌
-	 */
-	@DeleteMapping("/api/token/{tokenId}")
-    public Response<Void> deleteApiToken(@PathVariable("tokenId") Integer tokenId) {
-		apiTokenService.deleteApiToken(tokenId);
-		return Response.success();
+     * 删除Api令牌
+     *
+     * @param tokenId 令牌id
+     */
+    @DeleteMapping("/api/token/{tokenId}")
+    public Response<Void> deleteApiToken(@PathVariable Integer tokenId) {
+        apiTokenService.deleteApiToken(tokenId);
+        return Response.success();
     }
 
     /**
@@ -146,28 +153,34 @@ public class ProfileController {
     }
 
     /**
-     * OAuth账号绑定
-     */
-    @PostMapping("/identities/bind/{providerCode}")
-    public Response<String> oauthBind(@PathVariable("providerCode") String providerCode) {
-        return Response.success(profileService.oauthBind(ProviderCode.of(providerCode)));
-    }
-
-    /**
      * LDAP账号绑定
      */
-    @PostMapping("/identities/bind/ldap")
-    public Response<IdentityBindingVo> ldapBind(@Validated @RequestBody LdapLogin login) {
-        return Response.success(profileService.ldapBind(login));
+    @PostMapping("/ldap/bind")
+    public Response<IdentityBindingVo> bindIdentity(@Validated @RequestBody LdapBind ldapBind) {
+        return Response.success(ldapService.bindIdentity(ldapBind));
     }
 
     /**
-     * 账号绑定回调
+     * OAuth账号绑定
+     *
+     * @param providerCode 认证方编码
      */
-    @GetMapping("/identities/callback/{providerCode}")
-    public Response<IdentityBindingVo> identityCallback(@PathVariable("providerCode") String providerCode,
-                                                        @RequestParam("code") String code,
-                                                        @RequestParam("state") String state) {
-        return Response.success(profileService.identityCallback(ProviderCode.of(providerCode), code, state));
+    @PostMapping("/oauth/bind/{providerCode}")
+    public Response<String> bindIdentity(@PathVariable String providerCode) {
+        return Response.success(oauthService.bindIdentity(ProviderCode.of(providerCode)));
+    }
+
+    /**
+     * OAuth绑定回调
+     *
+     * @param providerCode 认证方编码
+     * @param code 授权码
+     * @param state OAuth状态校验串
+     */
+    @GetMapping("/oauth/callback/{providerCode}")
+    public Response<IdentityBindingVo> bindCallback(@PathVariable String providerCode,
+                                                    @NotBlank(message = "{admin.auth.code.null}") String code,
+                                                    @NotBlank(message = "{admin.auth.state.null}") String state) {
+        return Response.success(oauthService.bindCallback(ProviderCode.of(providerCode), code, state));
     }
 }

@@ -14,7 +14,7 @@ package com.cowave.hub.admin.kafka;
 
 import com.alibaba.fastjson.JSON;
 import com.cowave.hub.admin.SpringTest;
-import com.cowave.hub.admin.domain.rbac.enums.SuccessStatus;
+import com.cowave.hub.admin.domain.sys.enums.OperationStatus;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.cowave.zoo.framework.access.security.AccessInfo;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -53,7 +53,7 @@ public class HubOperationConsumerTest extends SpringTest {
         operation.setOpType("单元测试类型");
         operation.setOpAction("CREATE");
         operation.setOpTime(new Date());
-        operation.setOpStatus(SuccessStatus.SUCCESS);
+        operation.setOpStatus(OperationStatus.SUCCESS);
         kafkaTemplate.send("hub-oplog", JSON.toJSONString(operation)).get();
         Thread.sleep(1000); // 等待消费
         // 登录

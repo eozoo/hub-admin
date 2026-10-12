@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.domain.auth.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -19,7 +21,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.cowave.hub.admin.domain.auth.enums.ProviderType;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
 import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
@@ -42,18 +43,18 @@ import java.util.Map;
 public class SysAuthProvider {
 
     /**
-     * 认证提供方id
+     * 认证方id
      */
     @TableId(type = IdType.AUTO)
     private Integer providerId;
 
     /**
-     * 提供方编码，如gitlab、wechat
+     * 认证方编码，如gitlab、wechat
      */
     private ProviderCode providerCode;
 
     /**
-     * 提供方类型，如oauth、oidc、saml、link
+     * 认证方类型，如oauth、oidc、saml、link
      */
     private ProviderType providerType;
 
@@ -118,10 +119,14 @@ public class SysAuthProvider {
     private String authScope;
 
     /**
-     * 不同认证类型的扩展配置
+     * 企业id
      */
-    @TableField(typeHandler = JsonObjectHandler.class)
-    private Map<String, Object> providerConfig;
+    private String corpId;
+
+    /**
+     * 企业应用id
+     */
+    private Long agentId;
 
     /**
      * 状态 0关闭 1开启
@@ -131,23 +136,27 @@ public class SysAuthProvider {
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 
     public String buildAuthorizeUrl(String state) {
@@ -165,6 +174,12 @@ public class SysAuthProvider {
         if (StringUtils.isNotBlank(authScope)) {
             builder.replaceQueryParam("scope", "{scope}");
             parameters.put("scope", authScope);
+        }
+        if (providerCode == ProviderCode.WECHAT) {
+            builder.replaceQueryParam("agentid", "{agentId}");
+            parameters.put("agentId", String.valueOf(agentId));
+        } else if (providerCode == ProviderCode.DINGTALK) {
+            builder.replaceQueryParam("prompt", "consent");
         }
         return builder.encode(StandardCharsets.UTF_8).buildAndExpand(parameters).toUriString();
     }
