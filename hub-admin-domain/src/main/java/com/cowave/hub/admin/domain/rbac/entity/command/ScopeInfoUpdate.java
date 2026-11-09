@@ -12,11 +12,13 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
+import com.cowave.hub.admin.domain.rbac.entity.SysScope;
+import com.cowave.zoo.tools.Converts;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotNull;
-import java.util.Map;
 
 /**
  * @author shanhuiming
@@ -26,13 +28,19 @@ import java.util.Map;
 public class ScopeInfoUpdate {
 
     /**
-     * 权限id
+     * 范围id
      */
     @NotNull(message = "{admin.scope.id.null}")
+    @Positive
     private Integer scopeId;
 
     /**
-     * 权限内容
+     * 范围规则
      */
+    @NotNull(message = "{admin.scope.content.null}")
     private Map<String, Object> scopeContent;
+
+    public SysScope newScope() {
+        return Converts.copyProperties(this, SysScope.class);
+    }
 }

@@ -23,12 +23,10 @@ import lombok.Setter;
 public class DeptQuery {
 
     /**
-     * 部门名称
+     * 名称或编码关键词
      */
-    private String deptName;
+    private String keyword;
 
-    /**
-     * 部门电话
-     */
-    private String deptPhone;
+
+
 }

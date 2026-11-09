@@ -12,8 +12,10 @@
 ##   ├─lib
 ##   │  └─${app_name}_${app_version}.jar
 ##   ├─config
-##   │  └─application.yml
-##   │  └─...
+##   │  ├─application.yml
+##   │  ├─application-dev.yml
+##   │  ├─application-uat.yml
+##   │  └─application-prod.yml
 ##   ├─install.sh
 ##   └─changelog.md
 

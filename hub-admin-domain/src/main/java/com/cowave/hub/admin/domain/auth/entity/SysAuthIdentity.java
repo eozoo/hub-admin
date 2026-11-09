@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.cowave.hub.admin.domain.auth.enums.ProviderType;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;

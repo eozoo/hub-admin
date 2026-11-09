@@ -1,5 +1,19 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.domain.notice.biz.impl;
 
+import com.cowave.hub.admin.domain.notice.entity.SysNoticeTypeChannel;
+import com.cowave.hub.admin.domain.notice.enums.NoticeRecordMode;
 import com.cowave.hub.admin.domain.notice.biz.NoticeChannelBiz;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeChannel;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeType;
@@ -8,7 +22,7 @@ import com.cowave.hub.admin.domain.notice.repository.NoticeTypeRepository;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.enums.NoticeRecipientType;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.zoo.http.client.asserts.HttpHintException;
 import lombok.RequiredArgsConstructor;
 import java.net.URI;
@@ -82,4 +96,28 @@ public class NoticeChannelBizImpl implements NoticeChannelBiz {
         channelRepository.updateConfig(channel);
     }
 
+
+    @Override
+    public void updatePolicy(SysNoticeTypeChannel channel) {
+        // 重试依赖失败记录，选择不记录时不能启用重试
+        HttpAsserts.isTrue(!channel.getRetryEnabled() || channel.getRecordMode() != NoticeRecordMode.NONE,
+                BAD_REQUEST, "{admin.notice.retry.record.required}");
+        Integer tenantId = channel.getTenantId();
+        Long typeId = channel.getTypeId();
+        SysNoticeType noticeType = typeRepository.queryById(tenantId, typeId);
+        HttpAsserts.isTrue(noticeType != null && noticeType.getIsDeleted() == 0,
+                BAD_REQUEST, "{admin.notice.type.not.exist}");
+        if (noticeType.isRegisterCaptcha()) {
+            // 验证码由注册流程同步发送，不可以重试
+            HttpAsserts.isFalse(channel.getRetryEnabled(),
+                    BAD_REQUEST, "{admin.notice.captcha.retry.unsupported}");
+        }
+        // 保存或更新
+        SysNoticeTypeChannel preChannel = channelRepository.queryPolicy(tenantId, typeId, channel.getChannelType());
+        if (preChannel == null) {
+            channelRepository.createPolicy(channel);
+        } else {
+            channelRepository.updatePolicy(channel);
+        }
+    }
 }

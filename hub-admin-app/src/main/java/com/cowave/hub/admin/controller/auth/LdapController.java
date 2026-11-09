@@ -35,7 +35,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/ldap")
 public class LdapController {
-
     private final LdapService ldapService;
 
     /**
@@ -66,17 +65,17 @@ public class LdapController {
     /**
      * 修改配置
      */
-    @PreAuthorize("@permits.hasPermit('sys:ldap:edit')")
+    @PreAuthorize("@permits.hasPermit('sys:ldap:update')")
     @PatchMapping
-    public Response<Void> editLdap(@Validated @RequestBody SysAuthLdap config) {
-        ldapService.editLdap(config);
+    public Response<Void> updateLdap(@Validated @RequestBody SysAuthLdap config) {
+        ldapService.updateLdap(config);
         return Response.success();
     }
 
     /**
      * 测试配置
      */
-    @PreAuthorize("@permits.hasPermit('sys:ldap:edit')")
+    @PreAuthorize("@permits.hasPermit('sys:ldap:update')")
     @PostMapping("/valid")
     public Response<Void> validConfig(@Validated @RequestBody SysAuthLdap config) {
         ldapService.validConfig(config);
@@ -88,7 +87,7 @@ public class LdapController {
      *
      * @param ldapAccount LDAP账号
      */
-    @PreAuthorize("@permits.hasPermit('sys:ldap:query')")
+    @PreAuthorize("@permits.hasPermit('sys:ldap:user:query')")
     @GetMapping("/user")
     public Response<Response.Page<LdapUserVo>> listUser(String ldapAccount) {
         return Response.page(ldapService.listUser(ldapAccount));
@@ -99,7 +98,7 @@ public class LdapController {
      *
      * @param identityId 身份id
      */
-    @PreAuthorize("@permits.hasPermit('sys:ldap:edit')")
+    @PreAuthorize("@permits.hasPermit('sys:ldap:user:update')")
     @PatchMapping("/user/{identityId}/status")
     public Response<Void> updateIdentityStatus(@PathVariable Long identityId,
                                                @Validated @RequestBody IdentityStatusUpdate command) {
@@ -112,7 +111,7 @@ public class LdapController {
      *
      * @param identityId 身份id
      */
-    @PreAuthorize("@permits.hasPermit('sys:ldap:delete')")
+    @PreAuthorize("@permits.hasPermit('sys:ldap:user:delete')")
     @DeleteMapping("/user/{identityId}")
     public Response<Void> deleteIdentity(@PathVariable Long identityId) {
         ldapService.deleteIdentity(identityId);

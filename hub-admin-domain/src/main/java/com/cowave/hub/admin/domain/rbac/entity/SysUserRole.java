@@ -12,19 +12,26 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import lombok.AllArgsConstructor;
+import com.cowave.hub.admin.domain.rbac.enums.RoleGrant;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
+
+import java.util.Date;
 
 /**
+ * 用户角色
+ *
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysUserRole {
+
+    /**
+     * 租户id
+     */
+    private Integer tenantId;
 
     /**
      * 用户id
@@ -35,4 +42,20 @@ public class SysUserRole {
      * 角色id
      */
     private Integer roleId;
+
+    /**
+     * 授权类型，默认直接授权
+     */
+    private RoleGrant grantType;
+
+    /**
+     * 授权人
+     */
+    private String grantedBy;
+
+    /**
+     * 授权时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    private Date grantedTime;
 }

@@ -12,6 +12,8 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.query;
 
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.TenantType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,7 +25,17 @@ import lombok.Setter;
 public class TenantQuery {
 
     /**
-     * 租户标识
+     * 租户编码或名称
      */
-    private String tenantId;
+    private String keyword;
+
+    /**
+     * 租户类型
+     */
+    private TenantType tenantType;
+
+    /**
+     * 启停状态
+     */
+    private EnableStatus status;
 }

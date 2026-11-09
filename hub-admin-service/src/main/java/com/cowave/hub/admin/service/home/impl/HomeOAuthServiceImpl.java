@@ -17,11 +17,9 @@ import com.cowave.zoo.framework.access.security.BearerTokenService;
 import com.cowave.hub.admin.domain.home.repository.facade.UserDetailsRepositoryFacade;
 import com.cowave.hub.admin.domain.home.biz.HubMemberBiz;
 import com.cowave.hub.admin.domain.home.entity.HubOAuth;
-import com.cowave.hub.admin.domain.home.entity.vo.HubOAuthVo;
+import com.cowave.hub.admin.rpc.proto.entity.auth.OAuthEntry;
 import com.cowave.hub.admin.domain.home.repository.facade.HubMemberRepositoryFacade;
 import com.cowave.hub.admin.domain.home.repository.facade.HubOAuthRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysRoleRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysTenantRepositoryFacade;
 import com.cowave.hub.admin.service.home.HomeOAuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -39,16 +37,14 @@ public class HomeOAuthServiceImpl implements HomeOAuthService {
     private final HubOAuthRepositoryFacade hubOAuthRepositoryFacade;
     private final HubMemberRepositoryFacade hubMemberRepositoryFacade;
     private final HubMemberBiz hubMemberBiz;
-    private final SysRoleRepositoryFacade roleRepositoryFacade;
-    private final SysTenantRepositoryFacade tenantRepositoryFacade;
     private final UserDetailsRepositoryFacade userDetailsRepositoryFacade;
 
     @Override
-    public List<HubOAuthVo> oauthList(String tenantId) {
+    public List<OAuthEntry> oauthList(String tenantId) {
         List<HubOAuth> oauthList = hubOAuthRepositoryFacade.queryListByTenantId(tenantId);
-        List<HubOAuthVo> voList = new ArrayList<>();
+        List<OAuthEntry> voList = new ArrayList<>();
         for (HubOAuth oauth : oauthList) {
-            HubOAuthVo vo = new HubOAuthVo();
+            OAuthEntry vo = new OAuthEntry();
             vo.setOauthProvider(oauth.getOauthProvider());
             vo.setOauthType(oauth.getOauthType());
             vo.setOauthName(oauth.getOauthName());
@@ -88,7 +84,7 @@ public class HomeOAuthServiceImpl implements HomeOAuthService {
 //            hubMember.setUpdateTime(new Date());
 //            hubMemberBiz.saveMember(hubMember);
 //            // 默认角色
-//            SysRole sysRole = roleRepositoryFacade.queryByCode(tenantId, oauth.getRoleCode());
+//            Role sysRole = roleRepositoryFacade.queryByCode(tenantId, oauth.getRoleCode());
 //            if (sysRole != null) {
 //                hubMemberBiz.saveMemberRole(hubMember.getMemberId(), sysRole.getRoleId());
 //            }
@@ -101,7 +97,7 @@ public class HomeOAuthServiceImpl implements HomeOAuthService {
 //        }
 //
 //        // 创建令牌
-//        SysTenant sysTenant = tenantRepositoryFacade.queryById(tenantId);
+//        Tenant sysTenant = tenantRepositoryFacade.queryById(tenantId);
 //        AccessUserDetails userDetails = userDetailsRepositoryFacade.queryMemberDetails(sysTenant, hubMember);
 //        bearerTokenService.assignAccessRefreshToken(userDetails);
 //

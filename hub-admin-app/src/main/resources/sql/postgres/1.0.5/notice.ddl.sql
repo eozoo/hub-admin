@@ -125,6 +125,8 @@ drop table if exists sys_notice;
 create table sys_notice
 (
     notice_id       bigserial primary key,
+    event_id        varchar(36),
+    event_type      varchar(32),
     tenant_id       int4         not null,
     type_id         int8         not null default 0,
     channel_type    varchar(32)  not null default 'system',
@@ -158,10 +160,13 @@ create table sys_notice
     update_by       varchar(64),
     update_time     timestamptz
 );
+create unique index uk_notice_event_id on sys_notice(event_id);
 create index idx_notice_channel on sys_notice(tenant_id, type_id, channel_type, template_id, create_time desc);
 create index idx_notice_target_scope on sys_notice using gin(target_scope);
 comment on table sys_notice is '系统消息主表';
 comment on column sys_notice.notice_id is '消息id';
+comment on column sys_notice.event_id is '来源事件标识，用于重复投递去重';
+comment on column sys_notice.event_type is '来源事件类型';
 comment on column sys_notice.tenant_id is '租户id';
 comment on column sys_notice.type_id is '消息类型id，0为自定义消息';
 comment on column sys_notice.channel_type is '渠道类型';

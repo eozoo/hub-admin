@@ -12,11 +12,13 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
-import com.cowave.hub.admin.domain.rbac.entity.pto.MenuScopePto;
+import com.cowave.hub.admin.domain.rbac.entity.SysRoleMenu;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,11 +33,40 @@ public class RoleMenuUpdate {
      * 角色id
      */
     @NotNull(message = "{admin.role.id.null}")
+    @Positive
     private Integer roleId;
 
     /**
-	 * 菜单id列表
-	 */
+     * 菜单及范围，空集合清除全部菜单授权
+     */
     @NotNull(message = "{admin.menu.ids.null}")
-	private List<MenuScopePto> menuScopes = new ArrayList<>();
+    private List<@Valid @NotNull MenuScope> menuScopes = new ArrayList<>();
+
+    @Getter
+    @Setter
+    public static class MenuScope {
+
+        /**
+         * 菜单id
+         */
+        @NotNull(message = "{admin.menu.id.null}")
+        @Positive
+        private Integer menuId;
+
+        /**
+         * 数据范围id，空值表示不设置范围
+         */
+        @Positive
+        private Integer scopeId;
+
+        public SysRoleMenu newRoleMenu(Integer tenantId, Integer roleId) {
+            SysRoleMenu relation = new SysRoleMenu();
+            relation.setTenantId(tenantId);
+            relation.setRoleId(roleId);
+            relation.setMenuId(menuId);
+            relation.setScopeId(scopeId);
+            return relation;
+        }
+    }
+
 }

@@ -14,7 +14,7 @@ package com.cowave.hub.admin.controller.rbac;
 
 import com.cowave.hub.admin.SpringTest;
 import com.cowave.hub.admin.domain.rbac.entity.SysPost;
-import com.cowave.hub.admin.domain.rbac.entity.pto.PostInfoPto;
+import com.cowave.hub.admin.domain.rbac.entity.dto.PostDto;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -71,7 +71,7 @@ public class HubPostControllerTest extends SpringTest {
         Assertions.assertEquals(postName, post.getPostName());
         // 详情
         mvcResult = mockGet("/api/v1/post/" + postId, accessToken);
-        PostInfoPto detail = readData(mvcResult, "/data", new TypeReference<>() {});
+        PostDto detail = readData(mvcResult, "/data", new TypeReference<>() {});
         Assertions.assertEquals(postId, detail.getPostId());
         Assertions.assertEquals(postName, detail.getPostName());
         // 修改岗位
@@ -130,7 +130,7 @@ public class HubPostControllerTest extends SpringTest {
         Assertions.assertFalse(postList.isEmpty(), "岗位列表至少应有1条");
         // 岗位详情（postId=1 总经理）
         mvcResult = mockGet("/api/v1/post/1", accessToken);
-        PostInfoPto detail = readData(mvcResult, "/data", new TypeReference<>() {});
+        PostDto detail = readData(mvcResult, "/data", new TypeReference<>() {});
         Assertions.assertNotNull(detail);
         Assertions.assertEquals("GM", detail.getPostCode());
         // 岗位组织架构

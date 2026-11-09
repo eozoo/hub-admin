@@ -12,10 +12,10 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.query;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotNull;
 
 /**
  * @author shanhuiming
@@ -25,18 +25,15 @@ import jakarta.validation.constraints.NotNull;
 public class RoleUserQuery {
 
     /**
-     * 部门id
+     * 角色id
      */
     @NotNull(message = "{admin.role.id.null}")
+    @Positive
     private Integer roleId;
 
     /**
-     * 用户名称
+     * 用户名称或账号关键词
      */
-    private String userName;
+    private String keyword;
 
-    /**
-     * 用户电话
-     */
-    private String userPhone;
 }

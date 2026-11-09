@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.infra.notice.dao;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -8,7 +20,7 @@ import com.cowave.hub.admin.domain.notice.entity.SysNotice;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeComment;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeMsg;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeReaction;
-import com.cowave.hub.admin.domain.notice.entity.pto.NoticeMsgPto;
+import com.cowave.hub.admin.domain.notice.entity.dto.NoticeMsgDto;
 import com.cowave.hub.admin.domain.notice.entity.query.NoticeMsgQuery;
 import com.cowave.hub.admin.domain.notice.entity.query.NoticeQuery;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
@@ -70,7 +82,7 @@ public class NoticeDao extends ServiceImpl<NoticeMapper, SysNotice> implements N
     }
 
     @Override
-    public Page<NoticeMsgPto> queryMsgList(List<Integer> tenantIds, Integer userId, NoticeMsgQuery query, long pageIndex, long pageSize) {
+    public Page<NoticeMsgDto> queryMsgList(List<Integer> tenantIds, Integer userId, NoticeMsgQuery query, long pageIndex, long pageSize) {
         return msgMapper.queryMsgList(new Page<>(pageIndex, pageSize), tenantIds, userId, query);
     }
 
@@ -299,14 +311,19 @@ public class NoticeDao extends ServiceImpl<NoticeMapper, SysNotice> implements N
                 .eq(SysNoticeReaction::getTenantId, preReaction.getTenantId())
                 .eq(SysNoticeReaction::getReactionId, preReaction.getReactionId())
                 .eq(SysNoticeReaction::getReactionType, preReaction.getReactionType());
-        if (reactionType == null) {
-            return reactionMapper.delete(query) == 1;
-        }
         SysNoticeReaction reaction = new SysNoticeReaction();
         reaction.setReactionType(reactionType);
         reaction.setUpdateTime(time);
         return reactionMapper.update(reaction, query) == 1;
     }
+    @Override
+    public boolean removeReaction(SysNoticeReaction preReaction) {
+        return reactionMapper.delete(new LambdaQueryWrapper<SysNoticeReaction>()
+                .eq(SysNoticeReaction::getTenantId, preReaction.getTenantId())
+                .eq(SysNoticeReaction::getReactionId, preReaction.getReactionId())
+                .eq(SysNoticeReaction::getReactionType, preReaction.getReactionType())) == 1;
+    }
+
     @Override
     public void saveMsg(SysNoticeMsg message) {
         msgMapper.insert(message);
@@ -351,4 +368,9 @@ public class NoticeDao extends ServiceImpl<NoticeMapper, SysNotice> implements N
         return baseMapper.queryVisible(tenantId, userId, adminUser, noticeId, managedTypeId, channelType);
     }
 
+
+    @Override
+    public boolean saveByEventId(SysNotice notice) {
+        return baseMapper.saveByEventId(notice) == 1;
+    }
 }

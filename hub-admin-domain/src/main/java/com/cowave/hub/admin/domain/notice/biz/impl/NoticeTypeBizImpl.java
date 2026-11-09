@@ -1,13 +1,26 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.domain.notice.biz.impl;
 
 import com.cowave.hub.admin.domain.notice.biz.NoticeTypeBiz;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeType;
-import com.cowave.hub.admin.domain.notice.entity.SysNoticeTypeChannel;
-import com.cowave.hub.admin.domain.notice.enums.NoticeRecordMode;
 import com.cowave.hub.admin.domain.notice.repository.NoticeTypeRepository;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Objects;
+import com.cowave.zoo.framework.access.operation.OperationContext;
 
 import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 
@@ -32,13 +45,13 @@ public class NoticeTypeBizImpl implements NoticeTypeBiz {
         if (preType == null || preType.getIsDeleted() == 1) {
             return;
         }
-        // 内置类型编码固定
-        if (preType.isBuiltin()) {
-            HttpAsserts.equals(preType.getTypeCode(), type.getTypeCode(),
-                    BAD_REQUEST, "{admin.notice.type.builtin}");
+        if (!Objects.equals(preType.getTypeCode(), type.getTypeCode())) {
+            // 内置类型编码固定，普通类型改码时检查占用。
+            HttpAsserts.isFalse(preType.isBuiltin(), BAD_REQUEST, "{admin.notice.type.builtin}");
+            HttpAsserts.isFalse(typeRepository.codeConflict(type.getTenantId(), type.getTypeCode(), type.getTypeId()),
+                    BAD_REQUEST, "{admin.notice.type.code.conflict}");
         }
-        HttpAsserts.isFalse(typeRepository.codeConflict(type.getTenantId(), type.getTypeCode(), type.getTypeId()),
-                BAD_REQUEST, "{admin.notice.type.code.conflict}");
+        OperationContext.prepareContent(preType);
         typeRepository.updateType(type);
     }
 
@@ -49,30 +62,8 @@ public class NoticeTypeBizImpl implements NoticeTypeBiz {
             return;
         }
         HttpAsserts.isFalse(preType.isBuiltin(), BAD_REQUEST, "{admin.notice.type.builtin}");
+        OperationContext.prepareContent(preType);
         typeRepository.deleteType(tenantId, id);
     }
 
-    @Override
-    public void updatePolicy(SysNoticeTypeChannel channel) {
-        // 重试依赖失败记录，选择不记录时不能启用重试
-        HttpAsserts.isTrue(!channel.getRetryEnabled() || channel.getRecordMode() != NoticeRecordMode.NONE,
-                BAD_REQUEST, "{admin.notice.retry.record.required}");
-        Integer tenantId = channel.getTenantId();
-        Long typeId = channel.getTypeId();
-        SysNoticeType noticeType = typeRepository.queryById(tenantId, typeId);
-        HttpAsserts.isTrue(noticeType != null && noticeType.getIsDeleted() == 0,
-                BAD_REQUEST, "{admin.notice.type.not.exist}");
-        if (noticeType.isRegisterCaptcha()) {
-            // 验证码由注册流程同步发送，不可以重试
-            HttpAsserts.isFalse(channel.getRetryEnabled(),
-                    BAD_REQUEST, "{admin.notice.captcha.retry.unsupported}");
-        }
-        // 保存或更新
-        SysNoticeTypeChannel preChannel = typeRepository.queryPolicy(tenantId, typeId, channel.getChannelType());
-        if (preChannel == null) {
-            typeRepository.createPolicy(channel);
-        } else {
-            typeRepository.updatePolicy(channel);
-        }
-    }
 }

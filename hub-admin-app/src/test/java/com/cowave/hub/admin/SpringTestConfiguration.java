@@ -50,14 +50,14 @@ public class SpringTestConfiguration {
     }
 
     @Bean
-    public MinioClient minioClient(){
+    public MinioClient minioClient() {
         return MinioClient.builder().endpoint(SpringTest.MINIO.getS3URL()).credentials("admin", "admin123").build();
     }
 
     @Bean
     public LettuceConnectionFactory redisConnectionFactory(ObjectProvider<RedisSentinelConfiguration> sentinelConfigurationProvider,
                                    ObjectProvider<RedisClusterConfiguration> clusterConfigurationProvider,
-                                   ObjectProvider<LettuceClientConfigurationBuilderCustomizer> builderCustomizers){
+                                   ObjectProvider<LettuceClientConfigurationBuilderCustomizer> builderCustomizers) {
         RedisProperties redisProperties = new RedisProperties();
         redisProperties.setHost(SpringTest.REDIS.getHost());
         redisProperties.setPort(SpringTest.REDIS.getMappedPort(6379));

@@ -68,8 +68,8 @@ public class ProfileController {
      * 修改
      */
     @PatchMapping
-    public Response<Void> edit(@Validated @RequestBody ProfileUpdate profile) throws Exception {
-        profileService.edit(profile);
+    public Response<Void> update(@Validated @RequestBody ProfileUpdate profile) throws Exception {
+        profileService.update(profile);
         return Response.success();
     }
 

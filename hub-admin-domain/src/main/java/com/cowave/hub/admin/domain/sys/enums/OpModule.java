@@ -23,6 +23,21 @@ public final class OpModule {
     public static final String SYSTEM = "domain_system";
 
     /**
+     * 系统监控
+     */
+    public static final String MONITOR = "domain_monitor";
+
+    /**
+     * 系统监控-告警
+     */
+    public static final String MONITOR_ALARM = "module_alarm";
+
+    /**
+     * 系统管理-数据权限
+     */
+    public static final String SYSTEM_SCOPE = "module_scope";
+
+    /**
      * 系统管理-鉴权
      */
     public static final String SYSTEM_AUTH = "module_auth";
@@ -81,4 +96,8 @@ public final class OpModule {
      * 系统管理-文件
      */
     public static final String SYSTEM_ATTACH = "module_attach";
+    /**
+     * 系统管理-操作日志
+     */
+    public static final String SYSTEM_OPLOG = "module_oplog";
 }

@@ -1,0 +1,55 @@
+spring:
+  config:
+    import:
+      - "optional:nacos:hub-admin.yml"
+  access:
+    auth:
+      verify-mode: gateway
+      mode: access-refresh
+      access-expire: 60
+      access-secret: hub-admin-access-secret-0123456789-abcdefghijklmnopqrstuvwxyz-2026
+      refresh-secret: hub-admin-refresh-secret-0123456789-abcdefghijklmnopqrstuvwxyz-2026
+      ignore-urls:
+        - /api/rpc/**
+        - /actuator/health
+        - /actuator/prometheus
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/hub-admin
+    username: postgres
+    password: postgres
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+  elasticsearch:
+    rest:
+      uris: 127.0.0.1:9200
+  minio:
+    endpoint: http://127.0.0.1:9100
+    accessKey: admin
+    secretKey: admin123
+  socket-io:
+    port: 19011
+  kafka:
+    bootstrap-servers: 127.0.0.1:9094,127.0.0.1:9095,127.0.0.1:9096
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      username: nacos
+      password: nacos
+      config:
+        namespace: dev
+        group: hub_group
+      discovery:
+        ip: 127.0.0.1
+        namespace: dev
+        group: hub_group
+        cluster-name: local
+
+hub:
+  job:
+    address:
+      - 127.0.0.1:19041
+    token: ""
+  flow:
+    url: http://127.0.0.1:19020

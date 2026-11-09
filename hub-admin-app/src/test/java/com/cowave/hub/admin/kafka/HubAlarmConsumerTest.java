@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 ///*
 // * Licensed under the Apache License, Version 2.0 (the "License");
 // * you may not use this file except in compliance with the License.
@@ -43,9 +55,9 @@
 //    public void consumeAlarm() throws Exception {
 //        // 发送告警Kafka消息
 //        String alarmCode = UUID.randomUUID().toString();
-//        AlarmPto alarmPto = new AlarmPto();
-//        alarmPto.recordAlarm(alarmCode, "单元测试告警源", "1", "单元测试告警描述", "{}");
-//        kafkaTemplate.send("hub-alarm", JSON.toJSONString(alarmPto)).get();
+//        AlarmDto alarmDto = new AlarmDto();
+//        alarmDto.recordAlarm(alarmCode, "单元测试告警源", "1", "单元测试告警描述", "{}");
+//        kafkaTemplate.send("hub-alarm", JSON.toJSONString(alarmDto)).get();
 //        Thread.sleep(1000); // 等待消费
 //        // 登录
 //        String body = """
@@ -59,7 +71,7 @@
 //        String accessToken = "Bearer " + readString(mvcResult, "/data/accessToken");
 //        // 查询告警列表验证消费
 //        mvcResult = mockPost("/api/v1/alarm/list", "{}", accessToken);
-//        List<AlarmPto> alarmList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+//        List<AlarmDto> alarmList = readData(mvcResult, "/data/list", new TypeReference<>() {});
 //        Assertions.assertFalse(alarmList.isEmpty());
 //        Assertions.assertTrue(alarmList.stream().anyMatch(a -> alarmCode.equals(a.getAlarmCode())));
 //        // 退出登录

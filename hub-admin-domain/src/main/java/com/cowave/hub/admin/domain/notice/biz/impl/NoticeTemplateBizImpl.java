@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.domain.notice.biz.impl;
 
 import com.cowave.hub.admin.domain.notice.biz.NoticeTemplateBiz;
@@ -5,12 +17,15 @@ import com.cowave.hub.admin.domain.notice.entity.SysNoticeTemplate;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeType;
 import com.cowave.hub.admin.domain.notice.repository.NoticeTemplateRepository;
 import com.cowave.hub.admin.domain.notice.repository.NoticeTypeRepository;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Objects;
+import com.cowave.zoo.framework.access.operation.OperationContext;
 
 import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 
@@ -47,20 +62,27 @@ public class NoticeTemplateBizImpl implements NoticeTemplateBiz {
                 BAD_REQUEST, "{admin.notice.template.type.fixed}");
         HttpAsserts.equals(preTemplate.getChannelType(), template.getChannelType(),
                 BAD_REQUEST, "{admin.notice.template.channel.mismatch}");
-        // 编码冲突
-        HttpAsserts.isFalse(templateRepository.codeConflict(template.getTenantId(),
-                        template.getTypeId(), template.getTemplateCode(), template.getTemplateId()),
-                BAD_REQUEST, "{admin.notice.template.code.conflict}");
+        if (!Objects.equals(preTemplate.getTemplateCode(), template.getTemplateCode())) {
+            HttpAsserts.isFalse(templateRepository.codeConflict(template.getTenantId(),
+                            template.getTypeId(), template.getTemplateCode(), template.getTemplateId()),
+                    BAD_REQUEST, "{admin.notice.template.code.conflict}");
+        }
         if (template.getStatus() == EnableStatus.ENABLE) {
             SysNoticeType noticeType = typeRepository.queryById(template.getTenantId(), template.getTypeId());
             HttpAsserts.isTrue(noticeType != null && noticeType.getIsDeleted() == 0,
                     BAD_REQUEST, "{admin.notice.type.not.exist}");
         }
+        OperationContext.prepareContent(preTemplate);
         templateRepository.updateTemplate(template);
     }
 
     @Override
     public void delete(Integer tenantId, Long id) {
+        SysNoticeTemplate preTemplate = templateRepository.queryById(tenantId, id);
+        if (preTemplate == null) {
+            return;
+        }
+        OperationContext.prepareContent(preTemplate);
         templateRepository.deleteTemplate(tenantId, id);
     }
 

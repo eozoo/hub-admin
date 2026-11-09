@@ -27,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(rollbackFor = Exception.class)
 public class HubMemberBizImpl implements HubMemberBiz {
-
     private final HubMemberRepository memberRepository;
 
     @Override

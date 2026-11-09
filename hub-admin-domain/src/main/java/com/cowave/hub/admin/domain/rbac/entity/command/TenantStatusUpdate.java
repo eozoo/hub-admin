@@ -12,11 +12,11 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * @author shanhuiming
@@ -26,20 +26,15 @@ import jakarta.validation.constraints.NotNull;
 public class TenantStatusUpdate {
 
     /**
-     * 租户id
+     * 租户 ID
      */
-    @NotBlank(message = "{admin.tenant.id.null}")
-    private String tenantId;
+    @NotNull(message = "{admin.tenant.id.null}")
+    @Positive
+    private Integer tenantId;
 
     /**
-     * 租户名称
-     */
-    @NotBlank(message = "{admin.tenant.name.null}")
-    private String tenantName;
-
-    /**
-     * 用户状态
+     * 启停状态
      */
     @NotNull(message = "{admin.tenant.status.null}")
-    private Integer status;
+    private EnableStatus status;
 }

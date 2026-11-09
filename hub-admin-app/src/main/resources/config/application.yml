@@ -1,23 +1,81 @@
+server:
+  address: 0.0.0.0
+  port: ${http_port:19010}
+  servlet:
+    context-path: /admin
+
 spring:
+  application:
+    name: hub-admin
   servlet:
     multipart:
       max-file-size: 5MB
       max-request-size: 10MB
+  profiles:
+    active: dev
+  access:
+    filter:
+      - /api/v1/*
+    oauth:
+      appId: hub-admin
+  cache:
+    l2-enable: true
+  datasource:
+    driverClassName: org.postgresql.Driver
+  liquibase:
+    enabled: true
+    change-log: sql/changelog.yml
+  kafka:
+    listener:
+      missing-topics-fatal: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      retries: 0
+      acks: 1
+      buffer-memory: 5242880
+      batch-size: 5120
+      properties:
+        linger.ms: 0
+    consumer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      enable-auto-commit: true
+      auto-offset-reset: earliest
+      max-poll-records: 10
+      auto:
+        commit:
+          interval:
+            ms: 1000
+      properties:
+        group:
+          id: hub-admin
+        spring:
+          json:
+            trusted:
+              packages: '*'
+        session:
+          timeout:
+            ms: 120000
+        request:
+          timeout:
+            ms: 180000
+  cloud:
+    discovery:
+      client:
+        composite-indicator:
+          enabled: false
+    nacos:
+      discovery:
+        metadata:
+          socket-port: ${spring.socket-io.port}
+          path: ${server.servlet.context-path}
+          management:
+            context-path: ${server.servlet.context-path}/actuator
 
----
-spring:
-  config:
-    activate:
-      on-profile: dev
-    import:
-      - dev\application.yml
-      - dev\application-kafka.yml
-
----
-spring:
-  config:
-    activate:
-      on-profile: prod
-    import:
-      - prod\application.yml
-      - prod\application-kafka.yml
+hub:
+  kafka:
+    topic:
+      oplog: hub-oplog
+      alarm: hub-alarm
+      notice: hub-notice

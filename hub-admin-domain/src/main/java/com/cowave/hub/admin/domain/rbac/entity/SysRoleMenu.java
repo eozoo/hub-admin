@@ -12,19 +12,22 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
 
 /**
+ * 角色菜单
+ *
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysRoleMenu {
+
+    /**
+     * 租户id
+     */
+    private Integer tenantId;
 
     /**
      * 角色id
@@ -37,7 +40,7 @@ public class SysRoleMenu {
     private Integer menuId;
 
     /**
-     * 数据权限
+     * 数据权限id，模板复制时未复制数据权限则置空
      */
     private Integer scopeId;
 }

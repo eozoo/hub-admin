@@ -17,13 +17,13 @@ import com.cowave.hub.admin.domain.home.biz.HubAppBiz;
 import com.cowave.hub.admin.domain.home.entity.HubApp;
 import com.cowave.hub.admin.domain.home.entity.HubAppMenu;
 import com.cowave.hub.admin.domain.home.entity.command.RoleAppGrant;
-import com.cowave.hub.admin.domain.home.entity.vo.OAuthAppCard;
+import com.cowave.hub.admin.rpc.proto.entity.auth.OAuthAppCard;
 import com.cowave.hub.admin.domain.auth.enums.AuthType;
 import com.cowave.hub.admin.domain.home.repository.facade.HubAppRepositoryFacade;
 import com.cowave.hub.admin.domain.home.repository.facade.HubMemberRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac.entity.HubRoleApp;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysUserRepositoryFacade;
+import com.cowave.hub.admin.domain.home.entity.HubRoleApp;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
 import com.cowave.hub.admin.service.home.HomeAppService;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
@@ -43,29 +43,29 @@ import java.util.Set;
 public class HomeAppServiceImpl implements HomeAppService {
     private final HubAppBiz hubAppBiz;
     private final HubAppRepositoryFacade hubAppRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
     private final HubMemberRepositoryFacade memberRepositoryFacade;
 
     @Override
     public List<OAuthAppCard> queryAppNav(String tenantId) {
         AccessUserDetails userDetails = Access.userDetails();
         if (tenantId == null && userDetails != null) {
-            tenantId = userDetails.getTenantId();
+            tenantId = String.valueOf(userDetails.<Object>getTenantId());
         }
 
         List<HubApp> appList;
-        if (userDetails != null) {
+        if (userDetails != null && tenantId.equals(String.valueOf(userDetails.<Object>getTenantId()))) {
             // 登录
             List<Integer> roleIdList;
             if (AuthType.MEMBER.getVal().equals(userDetails.getAuthType())) {
                 roleIdList = memberRepositoryFacade.queryMemberRoleIdsByMemberId(Access.userId());
             } else {
-                roleIdList = userRepositoryFacade.queryUserRoleIdsByUserId(Access.userId());
+                roleIdList = userRepositoryFacade.queryMemberRoleIds(Access.tenantId(), Access.userId());
             }
 
             if (roleIdList.isEmpty()) {
                 appList = hubAppRepositoryFacade.queryPublicNavByTenantId(tenantId);
-            } else if (roleIdList.contains(1)) {
+            } else if (Access.isAdminUser()) {
                 appList = hubAppRepositoryFacade.queryNavByTenantId(tenantId);
             } else {
                 List<HubRoleApp> roleAppList = hubAppRepositoryFacade.queryRoleAppsByRoleIdList(roleIdList);

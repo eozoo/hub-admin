@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.domain.notice.biz.impl;
 
 import com.cowave.hub.admin.domain.notice.biz.NoticeBiz;
@@ -17,9 +29,9 @@ import com.cowave.hub.admin.domain.notice.enums.NoticeRecordMode;
 import com.cowave.hub.admin.domain.notice.enums.NoticeSendStatus;
 import com.cowave.hub.admin.domain.notice.enums.NoticeStatus;
 import com.cowave.hub.admin.domain.notice.repository.NoticeRepository;
-import com.cowave.hub.admin.domain.rbac2.entity.pto.UserNamePto;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac2.repository.SysUserRepository;
+import com.cowave.hub.admin.domain.rbac.entity.dto.UserNameDto;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.repository.UserRepository;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -39,7 +51,7 @@ import static com.cowave.zoo.http.client.constants.HttpCode.FORBIDDEN;
 @RequiredArgsConstructor
 public class NoticeBizImpl implements NoticeBiz {
     private final NoticeRepository noticeRepository;
-    private final SysUserRepository userRepository;
+    private final UserRepository userRepository;
 
     @Override
     public void add(SysNotice notice) {
@@ -64,7 +76,7 @@ public class NoticeBizImpl implements NoticeBiz {
     }
 
     @Override
-    public void edit(SysNotice notice) {
+    public void update(SysNotice notice) {
         HttpAsserts.equals(NoticeStatus.DRAFT, notice.getNoticeStatus(),
                 BAD_REQUEST, "{admin.notice.edit.unpublish}");
         boolean updated = noticeRepository.updateDraft(notice);
@@ -72,7 +84,7 @@ public class NoticeBizImpl implements NoticeBiz {
     }
 
     @Override
-    public List<UserNamePto> publish(SysNotice notice, String publishUser, Date publishTime) {
+    public List<UserNameDto> publish(SysNotice notice, String publishUser, Date publishTime) {
         if (notice.getNoticeStatus() == NoticeStatus.PUBLISHED) {
             return List.of();
         }
@@ -83,7 +95,7 @@ public class NoticeBizImpl implements NoticeBiz {
         // 展开发送范围为实际接收人，发布后保留当时的接收人快照。
         NoticeTargetScope scope = notice.getTargetScope();
         HttpAsserts.isFalse(scope.isEmpty(), BAD_REQUEST, "{admin.notice.targets.null}");
-        List<UserNamePto> users = userRepository.queryRecipients(notice.getTenantId(),
+        List<UserNameDto> users = userRepository.queryRecipients(notice.getTenantId(),
                 scope.isAll(), scope.getUserIds(), scope.getDeptIds(), scope.getRoleIds());
         HttpAsserts.notEmpty(users, BAD_REQUEST, "{admin.notice.receivers.empty}");
 
@@ -97,7 +109,7 @@ public class NoticeBizImpl implements NoticeBiz {
 
         // 消息记录
         List<SysNoticeMsg> msgList = new ArrayList<>();
-        for (UserNamePto user : users) {
+        for (UserNameDto user : users) {
             SysNoticeMsg noticeMsg = new SysNoticeMsg();
             noticeMsg.setTenantId(notice.getTenantId());
             noticeMsg.setNoticeId(notice.getNoticeId());
@@ -192,6 +204,8 @@ public class NoticeBizImpl implements NoticeBiz {
             reaction.setTenantId(notice.getTenantId());
             reaction.setNoticeId(notice.getNoticeId());
             changed = noticeRepository.saveReaction(reaction);
+        } else if (reactionType == null) {
+            changed = noticeRepository.removeReaction(preReaction);
         } else {
             changed = noticeRepository.updateReaction(preReaction, reactionType, reaction.getUpdateTime());
         }
@@ -223,7 +237,7 @@ public class NoticeBizImpl implements NoticeBiz {
     }
 
     @Override
-    public void saveMessage(SysNotice notice, List<SysNoticeMsg> msgList) {
+    public boolean saveMessage(SysNotice notice, List<SysNoticeMsg> msgList) {
         List<SysNoticeMsg> list = new ArrayList<>();
         for (SysNoticeMsg msg : msgList) {
             // 非系统渠道时，根据策略进行保存
@@ -239,16 +253,20 @@ public class NoticeBizImpl implements NoticeBiz {
         }
         // 如果没有消息记录需要保存，则不保留孤立的内容快照
         if (list.isEmpty()) {
-            return;
+            return false;
         }
         // 保存内容快照，和消息记录
         notice.setReceiverCount(msgList.size());
-        noticeRepository.save(notice);
+        boolean saved = notice.getEventId() == null ? noticeRepository.save(notice) : noticeRepository.saveByEventId(notice);
+        if (!saved) {
+            return false;
+        }
         for (SysNoticeMsg message : list) {
             message.setNoticeId(notice.getNoticeId());
             message.setTenantId(notice.getTenantId());
             noticeRepository.saveMsg(message);
         }
+        return true;
     }
 
     @Override
@@ -284,7 +302,7 @@ public class NoticeBizImpl implements NoticeBiz {
             noticeMsg.setRetryStatus(NoticeRetryStatus.PENDING);
             long delay = noticeMsg.getRetryInterval() * 1000L;
             if (noticeMsg.getRetryPolicy() == NoticeRetryPolicy.EXPONENTIAL) {
-                delay *= 1L << Math.min(noticeMsg.getRetryCount(), 30);
+                delay *= 1L << noticeMsg.getRetryCount();
             }
             noticeMsg.setNextRetryTime(new Date(time.getTime() + delay));
         }

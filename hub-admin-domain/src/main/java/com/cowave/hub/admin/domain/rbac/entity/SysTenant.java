@@ -10,41 +10,94 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and limitations under the License.
  */
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.TenantType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
 
 /**
- * 租户
+ * 租户信息
+ *
+ * @author shanhuiming
  */
 @Getter
 @Setter
-public class SysTenant implements AccessInfoSetter {
+public class SysTenant {
 
     /**
-     * 租户id
+     * 租户 ID
      */
-    @NotBlank(message = "{admin.tenant.id.null}")
-    @TableId
-    private String tenantId;
+    @TableId(type = IdType.AUTO)
+    private Integer tenantId;
+
+    /**
+     * 对外使用的唯一租户编码
+     */
+    private String tenantCode;
 
     /**
      * 租户名称
      */
-    @NotBlank(message = "{admin.tenant.name.null}")
     private String tenantName;
 
     /**
-     * 租户首页
+     * 租户Logo
+     */
+    private String tenantLogo;
+
+    /**
+     * 租户类型
+     */
+    private TenantType tenantType;
+
+    /**
+     * 租户域名
+     */
+    private String tenantDomain;
+
+    /**
+     * 用户数量上限，0表示不限制
+     */
+    private Integer userLimit;
+
+    /**
+     * 当前用户数量
+     */
+    private Integer userCount;
+
+    /**
+     * 租户启停状态
+     */
+    private EnableStatus status;
+
+    /**
+     * 租户到期时间
+     */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    private Date expireTime;
+
+    /**
+     * 页面展示标题
+     */
+    private String title;
+
+    /**
+     * 首页视图
      */
     private String viewIndex;
 
@@ -54,77 +107,54 @@ public class SysTenant implements AccessInfoSetter {
     private String tenantUser;
 
     /**
-     * 租户地址
+     * 租户联系地址
      */
     private String tenantAddr;
 
     /**
-     * 租户电话
+     * 租户联系电话
      */
     private String tenantPhone;
 
     /**
-     * 租户邮箱
+     * 租户联系邮箱
      */
     private String tenantEmail;
 
     /**
-     * 用户序号
+     * 是否删除
      */
-    private Integer userIndex;
-
-    /**
-     * 用户统计
-     */
-    private Integer userCount;
-
-    /**
-     * 用户上限
-     */
-    private Integer userLimit;
-
-    /**
-     * 租户标题
-     */
-    @NotBlank(message = "{admin.tenant.title.null}")
-    private String title;
-
-    /**
-     * 租户状态
-     */
-    private EnableStatus status;
-
-    /**
-     * 租户到期时间
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
-    private Date expireTime;
+    @TableLogic
+    private Integer isDelete;
 
     /**
      * 备注
      */
-    @ExcelProperty("备注")
     private String remark;
 
     /**
-     * 创建人
+     * 创建人账号
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
-     * 更新人
+     * 更新人账号
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "Asia/Shanghai")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

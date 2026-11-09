@@ -12,32 +12,23 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentStyle;
-import com.alibaba.excel.annotation.write.style.HeadFontStyle;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.alibaba.excel.enums.poi.HorizontalAlignmentEnum;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac.enums.converter.EnableStatusConverter;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
 
 /**
+ * 岗位信息
+ *
  * @author shanhuiming
  */
-@ExcelIgnoreUnannotated
-@HeadRowHeight(20)
-@ColumnWidth(20)
-@HeadFontStyle(fontHeightInPoints = 10)
-@ContentStyle(horizontalAlignment = HorizontalAlignmentEnum.LEFT)
 @Getter
 @Setter
 public class SysPost {
@@ -51,26 +42,16 @@ public class SysPost {
     /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
 
     /**
      * 岗位编码
      */
-    @ColumnWidth(50)
-	@ExcelProperty(value = "岗位编码")
     private String postCode;
-
-    /**
-     * 岗位类型
-     */
-    @ExcelProperty(value = "岗位类型")
-    private String postType;
 
     /**
      * 岗位名称
      */
-    @NotBlank(message = "{admin.post.name.null}")
-	@ExcelProperty(value = "岗位名称")
     private String postName;
 
     /**
@@ -79,37 +60,43 @@ public class SysPost {
     private Integer postLevel;
 
     /**
+     * 岗位类型
+     */
+    private String postType;
+
+    /**
      * 岗位状态
      */
-    @ExcelProperty(value = "岗位状态", converter = EnableStatusConverter.class)
     private EnableStatus postStatus;
 
     /**
      * 备注
      */
-    @ExcelProperty("备注")
     private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
-
 }

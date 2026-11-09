@@ -30,7 +30,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @Repository
 public class HubMemberDao extends ServiceImpl<HubMemberMapper, HubMember> implements HubMemberRepository {
-
     private final HubMemberRoleMapper memberRoleMapper;
 
     @Override

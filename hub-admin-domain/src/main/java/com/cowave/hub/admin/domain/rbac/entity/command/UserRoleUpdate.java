@@ -12,15 +12,12 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
-import com.cowave.zoo.tools.Collections;
-import com.cowave.hub.admin.domain.rbac.entity.SysUserRole;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author shanhuiming
@@ -33,21 +30,13 @@ public class UserRoleUpdate {
      * 用户id
      */
     @NotNull(message = "{admin.user.id.null}")
+    @Positive
     private Integer userId;
 
     /**
-     * 用户名称
+     * 角色id列表，空集合清除可撤销角色
      */
-    @NotBlank(message = "{admin.user.name.null}")
-    private String userName;
+    @NotNull(message = "{admin.user.roles.null}")
+    private Set<@NotNull(message = "{admin.role.id.null}") @Positive Integer> roleIds;
 
-    /**
-     * 角色id列表
-     */
-    @NotEmpty(message = "{admin.role.ids.null}")
-    private List<Integer> roleIds;
-
-    public List<SysUserRole> getUserRoles(){
-        return Collections.copyToList(roleIds, v -> new SysUserRole(userId, v));
-    }
 }

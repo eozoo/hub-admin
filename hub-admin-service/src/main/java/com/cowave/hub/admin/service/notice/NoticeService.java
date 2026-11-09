@@ -1,8 +1,21 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.notice;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.notice.entity.SysNotice;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeMsg;
+import com.cowave.hub.flow.rpc.proto.entity.notice.FlowNotice;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeCommentSwitch;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeCreate;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeUpdate;
@@ -39,7 +52,7 @@ public interface NoticeService {
     /**
      * 修改
      */
-    void edit(NoticeUpdate noticeUpdate);
+    void update(NoticeUpdate noticeUpdate);
 
     /**
      * 发布
@@ -55,4 +68,9 @@ public interface NoticeService {
      * 互动开关
      */
     void updateInteraction(NoticeCommentSwitch commentSwitch);
+
+    /**
+     * 接收流程催办
+     */
+    void receiveFlowReminder(FlowNotice reminder);
 }

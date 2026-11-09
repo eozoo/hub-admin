@@ -19,7 +19,7 @@ import com.cowave.hub.admin.domain.auth.entity.command.LdapBind;
 import com.cowave.hub.admin.domain.auth.entity.vo.IdentityBindingVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LdapUserVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 
 /**
  * @author shanhuiming
@@ -49,7 +49,7 @@ public interface LdapService {
     /**
      * 修改配置
      */
-    void editLdap(SysAuthLdap config);
+    void updateLdap(SysAuthLdap config);
 
     /**
      * 测试配置

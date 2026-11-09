@@ -8,8 +8,8 @@ spring:
     name: hub-admin
   access:
     auth:
-      enable: true
       mode: access-refresh
+      verify-mode: local
       accessExpire: 60
       ignoreUrls:
         - /designer/**

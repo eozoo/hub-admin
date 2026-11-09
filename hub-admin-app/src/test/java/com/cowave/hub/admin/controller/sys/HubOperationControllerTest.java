@@ -14,7 +14,7 @@ package com.cowave.hub.admin.controller.sys;
 
 import com.cowave.hub.admin.SpringTest;
 import com.cowave.hub.admin.domain.rbac.entity.SysPost;
-import com.cowave.hub.admin.domain.rbac.entity.pto.UserListPto;
+import com.cowave.hub.admin.domain.rbac.entity.dto.UserDto;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.junit.jupiter.api.Assertions;
@@ -150,7 +150,7 @@ public class HubOperationControllerTest extends SpringTest {
         mockPost("/api/v1/user", body, accessToken);
         // 列表获取userId
         mvcResult = mockGet("/api/v1/user?userName=" + userName + "&page=1&pageSize=100", accessToken);
-        List<UserListPto> userList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<UserDto> userList = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(1, userList.size());
         Integer userId = userList.get(0).getUserId();
         // 删除用户（产生 opAction=op_delete 日志）

@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.notice.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -5,6 +17,7 @@ import com.cowave.hub.admin.domain.notice.biz.NoticeBiz;
 import com.cowave.hub.admin.domain.notice.entity.SysNotice;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeMsg;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeType;
+import com.cowave.hub.flow.rpc.proto.entity.notice.FlowNotice;
 import com.cowave.hub.admin.domain.notice.entity.bo.NoticeSendBo;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeCommentSwitch;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeCreate;
@@ -14,16 +27,18 @@ import com.cowave.hub.admin.domain.notice.entity.vo.NoticeVo;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.repository.facade.NoticeRepositoryFacade;
 import com.cowave.hub.admin.domain.notice.sender.NoticeChannelSender;
-import com.cowave.hub.admin.domain.rbac2.entity.pto.UserNamePto;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysDeptRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysRoleRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac.entity.dto.UserNameDto;
+import com.cowave.hub.admin.domain.rbac.repository.facade.DeptRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.RoleRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
 import com.cowave.hub.admin.domain.sys.enums.OpModule;
-import com.cowave.hub.admin.domain.sys.biz.SysAttachBiz;
-import com.cowave.hub.admin.domain.sys.entity.pto.AttachPto;
-import com.cowave.hub.admin.domain.sys.repository.facade.SysAttachRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.biz.AttachBiz;
+import com.cowave.hub.admin.domain.sys.entity.dto.AttachDto;
+import com.cowave.hub.admin.domain.sys.repository.facade.AttachRepositoryFacade;
 import com.cowave.hub.admin.service.notice.NoticeService;
 import com.cowave.hub.admin.service.notice.support.HtmlContentSupport;
+import com.cowave.hub.admin.service.notice.support.NoticeDispatcher;
 import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
 import com.cowave.zoo.http.client.asserts.HttpHintException;
 import com.cowave.zoo.framework.access.Access;
@@ -36,6 +51,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -49,15 +65,16 @@ import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 @Service
 @RequiredArgsConstructor
 public class NoticeServiceImpl implements NoticeService {
-    private final SysAttachBiz attachBiz;
+    private final AttachBiz attachBiz;
     private final HtmlContentSupport htmlContentSupport;
-    private final SysAttachRepositoryFacade attachRepositoryFacade;
+    private final AttachRepositoryFacade attachRepositoryFacade;
     private final NoticeBiz noticeBiz;
     private final NoticeRepositoryFacade noticeRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysDeptRepositoryFacade deptRepositoryFacade;
-    private final SysRoleRepositoryFacade roleRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final DeptRepositoryFacade deptRepositoryFacade;
+    private final RoleRepositoryFacade roleRepositoryFacade;
     private final List<NoticeChannelSender> channelSenders;
+    private final NoticeDispatcher noticeDispatcher;
 
     @Override
     public Page<SysNotice> list(NoticeQuery query, long pageIndex, long pageSize) {
@@ -70,16 +87,16 @@ public class NoticeServiceImpl implements NoticeService {
         SysNotice notice = noticeRepositoryFacade.queryById(Access.tenantId(),
                 Access.isAdminUser() ? null : Access.userId(), id, SysNoticeType.CUSTOM_TYPE, NoticeChannelType.SYSTEM);
         if (notice != null) {
-            List<AttachPto> attachments = attachRepositoryFacade.queryByOwner(
+            List<AttachDto> attachments = attachRepositoryFacade.queryByOwner(
                     String.valueOf(id), OpModule.SYSTEM_NOTICE, null);
-            NoticeVo vo = NoticeVo.fromNotice(notice, Collections.copyToList(attachments, AttachPto::getId));
+            NoticeVo vo = NoticeVo.fromNotice(notice, Collections.copyToList(attachments, AttachDto::getId));
             if (notice.getContentFormat() == NoticeContentFormat.RICH_TEXT
                     && notice.getContent() != null && notice.getContent().contains("data-owner-id")) {
                 Map<String, String> keys = Collections.copyToMap(attachments,
-                        attach -> String.valueOf(attach.getId()), AttachPto::getAccessKey);
+                        attach -> String.valueOf(attach.getId()), AttachDto::getAccessKey);
                 vo.setContent(htmlContentSupport.fillAccessKeys(notice.getContent(), keys));
             }
-            vo.setUserOptions(userRepositoryFacade.queryUserOptions(notice.getTenantId(), notice.getTargetScope().getUserIds()));
+            vo.setUserOptions(userRepositoryFacade.queryMemberNameOptions(notice.getTenantId(), notice.getTargetScope().getUserIds()));
             vo.setDeptOptions(deptRepositoryFacade.queryDeptOptions(notice.getTenantId(), notice.getTargetScope().getDeptIds()));
             vo.setRoleOptions(roleRepositoryFacade.queryRoleOptions(notice.getTenantId(), notice.getTargetScope().getRoleIds()));
             return vo;
@@ -122,7 +139,7 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void edit(NoticeUpdate noticeUpdate) {
+    public void update(NoticeUpdate noticeUpdate) {
         SysNotice preNotice = noticeRepositoryFacade.queryById(Access.tenantId(), Access.isAdminUser() ? null : Access.userId(),
                 noticeUpdate.getNoticeId(), SysNoticeType.CUSTOM_TYPE, NoticeChannelType.SYSTEM);
         if (preNotice == null) {
@@ -132,7 +149,7 @@ public class NoticeServiceImpl implements NoticeService {
         preNotice.setContent(prepareContent(preNotice.getContent(), noticeUpdate.getOwnerAttachIds()));
         preNotice.setUpdateBy(Access.userAccount());
         preNotice.setUpdateTime(Access.accessTime());
-        noticeBiz.edit(preNotice);
+        noticeBiz.update(preNotice);
         syncAttachments(preNotice, noticeUpdate.getOwnerAttachIds());
     }
 
@@ -144,13 +161,12 @@ public class NoticeServiceImpl implements NoticeService {
         if (preNotice == null) {
             return;
         }
-        List<UserNamePto> users = noticeBiz.publish(preNotice, Access.userAccount(), Access.accessTime());
-        List<Integer> userIds = Collections.copyToList(users, UserNamePto::getUserId);
+        List<UserNameDto> users = noticeBiz.publish(preNotice, Access.userAccount(), Access.accessTime());
+        List<Integer> userIds = Collections.copyToList(users, UserNameDto::getUserId);
         if (!userIds.isEmpty()) {
             NoticeChannelSender sender = channelSenders.stream().filter(
                     channelSender -> channelSender.channelType() == NoticeChannelType.SYSTEM)
-                    .findFirst().orElse(null);
-            HttpAsserts.notNull(sender, BAD_REQUEST, "{admin.notice.channel.unsupported}");
+                    .findFirst().orElseThrow();
             NoticeSendBo sendBo = new NoticeSendBo();
             sendBo.setTenantId(preNotice.getTenantId());
             sendBo.setUserIds(userIds);
@@ -194,20 +210,32 @@ public class NoticeServiceImpl implements NoticeService {
         noticeBiz.updateInteraction(preNotice);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void receiveFlowReminder(FlowNotice reminder) {
+        SysUser recipient = userRepositoryFacade.queryEnabledMembersByAccounts(
+                reminder.tenantId(), List.of(reminder.userAccount())).stream().findFirst().orElse(null);
+        if (recipient == null) {
+            return;
+        }
+        noticeDispatcher.saveFlowReminder(reminder.eventId(), reminder.tenantId(), recipient.getUserId(),
+                recipient.getUserName(), reminder.taskName(), null, "system", "system", new Date());
+    }
+
     private void syncAttachments(SysNotice notice, Set<Long> ownerAttachIds) {
         String ownerId = String.valueOf(notice.getNoticeId());
-        List<AttachPto> preAttachments = attachRepositoryFacade.queryByOwner(ownerId, OpModule.SYSTEM_NOTICE, null);
+        List<AttachDto> preAttachments = attachRepositoryFacade.queryByOwner(ownerId, OpModule.SYSTEM_NOTICE, null);
         // 确认附件属于当前租户，避免越权
-        List<AttachPto> attachList = attachRepositoryFacade.queryByIds(notice.getTenantId(), List.copyOf(ownerAttachIds));
+        List<AttachDto> attachList = attachRepositoryFacade.queryByIds(notice.getTenantId(), List.copyOf(ownerAttachIds));
         HttpAsserts.equals(ownerAttachIds.size(), attachList.size(), BAD_REQUEST, "{admin.attach.owner.invalid}");
         // 附件绑定到消息
-        for (AttachPto attach : attachList) {
+        for (AttachDto attach : attachList) {
             attachBiz.bindOwner(attach.getId(), ownerId,
                     OpModule.SYSTEM_NOTICE, attach.getAttachType(), notice.getUpdateBy(), notice.getUpdateTime());
         }
         // 清除本次未保留的附件
         List<Long> removedIds = Collections.filterCopyToList(preAttachments,
-                AttachPto::getId, attach -> !ownerAttachIds.contains(attach.getId()));
+                AttachDto::getId, attach -> !ownerAttachIds.contains(attach.getId()));
         attachBiz.removeOwners(notice.getTenantId(), ownerId, OpModule.SYSTEM_NOTICE, removedIds);
     }
 

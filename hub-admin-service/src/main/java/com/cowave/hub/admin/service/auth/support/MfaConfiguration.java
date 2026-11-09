@@ -39,7 +39,6 @@ import static com.cowave.zoo.http.client.constants.HttpCode.UNAUTHORIZED;
 @Configuration
 @RequiredArgsConstructor
 public class MfaConfiguration {
-
     private final RedisHelper redisHelper;
 
     @Value("${mfa.expire:300}")

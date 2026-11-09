@@ -12,34 +12,16 @@
  */
 package com.cowave.hub.admin.domain.home.entity.vo;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-
 import java.util.List;
 
 /**
+ * 授权码及其对应的应用信息
+ *
+ * @param code 授权码
+ * @param clientName 应用名称
+ * @param authScope 授权范围
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class OAuth2CodeVo {
+public record OAuth2CodeVo(String code, String clientName, List<String> authScope) {
 
-    /**
-     * 授权码
-     */
-    private String code;
-
-    /**
-     * 应用名称
-     */
-    private String clientName;
-
-    /**
-     * 授权范围
-     */
-    private List<String> authScope;
 }

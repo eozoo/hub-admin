@@ -14,7 +14,7 @@ package com.cowave.hub.admin.service.auth.impl;
 
 import com.cowave.hub.admin.domain.sys.enums.OpModule;
 import com.cowave.hub.admin.domain.sys.enums.AttachType;
-import com.cowave.hub.admin.domain.auth.biz.SysAuthBiz;
+import com.cowave.hub.admin.domain.auth.biz.AuthBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthLdap;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthPasswd;
@@ -28,22 +28,22 @@ import com.cowave.hub.admin.domain.auth.entity.vo.OnlineAccess;
 import com.cowave.hub.admin.domain.auth.entity.vo.OnlineVo;
 import com.cowave.hub.admin.domain.auth.enums.LoginSource;
 import com.cowave.hub.admin.domain.auth.enums.ProviderType;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.entity.SysMenu;
-import com.cowave.hub.admin.domain.rbac2.entity.vo.Route;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysMenuRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysAttachBiz;
-import com.cowave.hub.admin.domain.sys.repository.facade.SysConfigRepositoryFacade;
+import com.cowave.hub.admin.domain.auth.repository.facade.AuthRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.SysMenu;
+import com.cowave.hub.admin.domain.rbac.entity.vo.Route;
+import com.cowave.hub.admin.domain.rbac.repository.facade.MenuRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac.repository.facade.TenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.biz.AttachBiz;
+import com.cowave.hub.admin.domain.sys.repository.facade.ConfigRepositoryFacade;
 import com.cowave.hub.admin.service.auth.AuthService;
 import com.cowave.hub.admin.service.auth.support.MfaConfiguration;
-import com.cowave.hub.admin.service.auth.support.SysUserDetailsServiceImpl;
+import com.cowave.hub.admin.service.auth.support.HubUserDetailsServiceImpl;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.operation.OperationInfo;
-import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
+import com.cowave.hub.admin.domain.sys.biz.OperationBiz;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.cowave.zoo.framework.access.security.*;
 import com.cowave.zoo.framework.helper.redis.RedisHelper;
@@ -69,7 +69,7 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 import static com.cowave.hub.admin.domain.AdminRedisKeys.*;
-import static com.cowave.hub.admin.domain.rbac2.enums.EnableStatus.ENABLE;
+import static com.cowave.hub.admin.domain.rbac.enums.EnableStatus.ENABLE;
 import static com.cowave.hub.admin.domain.sys.enums.OpAction.LOGIN;
 import static com.cowave.hub.admin.domain.sys.enums.OpModule.*;
 import static com.cowave.zoo.framework.access.security.BearerTokenDelegate.CLAIM_USER_ACCOUNT;
@@ -88,15 +88,15 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final RedisHelper redisHelper;
     private final MfaConfiguration mfaConfiguration;
-    private final SysOperationBiz operationBiz;
-    private final SysAuthBiz authBiz;
-    private final SysAttachBiz attachBiz;
-    private final SysMenuRepositoryFacade menuRepositoryFacade;
-    private final SysConfigRepositoryFacade configRepositoryFacade;
-    private final SysAuthRepositoryFacade authRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysTenantRepositoryFacade tenantAccessRepositoryFacade;
-    private final SysUserDetailsServiceImpl userDetailsService;
+    private final OperationBiz operationBiz;
+    private final AuthBiz authBiz;
+    private final AttachBiz attachBiz;
+    private final MenuRepositoryFacade menuRepositoryFacade;
+    private final ConfigRepositoryFacade configRepositoryFacade;
+    private final AuthRepositoryFacade authRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final TenantRepositoryFacade tenantAccessRepositoryFacade;
+    private final HubUserDetailsServiceImpl userDetailsService;
 
     @Transactional(rollbackFor = Exception.class)
     @Override
@@ -113,7 +113,7 @@ public class AuthServiceImpl implements AuthService {
                 BAD_REQUEST, "{admin.user.account.conflict}", userAccount);
         // 默认密码
         String initPasswd = configRepositoryFacade.queryConfigValue(null, "hub.initPassword");
-        HttpAsserts.notNull(initPasswd, BAD_REQUEST, "{admin.user.passwd.null}");
+        HttpAsserts.notBlank(initPasswd, BAD_REQUEST, "{admin.user.passwd.null}");
         int passwdBytes = initPasswd.getBytes(StandardCharsets.UTF_8).length;
         HttpAsserts.isTrue(passwdBytes <= 72, BAD_REQUEST, "{admin.user.passwd.length}");
         // 用户信息
@@ -200,7 +200,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public LoginVo refresh(String refreshToken) throws Exception{
+    public LoginVo refresh(String refreshToken) throws Exception {
         return LoginVo.from(bearerTokenService.refreshAccessRefreshToken(refreshToken));
     }
 
@@ -238,7 +238,7 @@ public class AuthServiceImpl implements AuthService {
         if (avatarUrl != null) {
             authVo.setAvatar(avatarUrl);
         } else {
-            SysUser user = userRepositoryFacade.queryById(userId);
+            SysUser user = userRepositoryFacade.queryAccountById(userId);
             authVo.setAvatar(user == null ? null : user.getUserAvatar());
         }
         return authVo;

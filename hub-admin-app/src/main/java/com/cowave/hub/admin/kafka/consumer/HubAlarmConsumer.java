@@ -13,7 +13,7 @@
 package com.cowave.hub.admin.kafka.consumer;
 
 import com.cowave.zoo.tools.json.JacksonUtils;
-import com.cowave.hub.admin.service.sys.SysAlarmService;
+import com.cowave.hub.admin.service.sys.AlarmService;
 import com.cowave.hub.admin.domain.sys.entity.command.AlarmRecord;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -26,10 +26,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Component
 public class HubAlarmConsumer {
+    private final AlarmService alarmService;
 
-    private final SysAlarmService alarmService;
-
-    @KafkaListener(topics = {"${spring.access.alarm.kafka-topic:hub-alarm}"})
+    @KafkaListener(topics = {"${hub.kafka.topic.alarm}"})
     public void recordAlarm(ConsumerRecord<?, ?> message) {
         AlarmRecord command = JacksonUtils.readValue(String.valueOf(message.value()), AlarmRecord.class);
         alarmService.record(command);

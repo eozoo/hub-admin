@@ -83,11 +83,11 @@ public class OAuthController {
      *
      * @param providerCode 认证方编码
      */
-    @PreAuthorize("@permits.hasPermit('oauth:provider:edit')")
+    @PreAuthorize("@permits.hasPermit('oauth:provider:update')")
     @PatchMapping("/config/{providerCode}")
-    public Response<Void> editOauth(@PathVariable String providerCode,
+    public Response<Void> updateOauth(@PathVariable String providerCode,
                                     @Validated @RequestBody OAuthConfigUpdate oauthConfig) {
-        oauthService.editOauth(ProviderCode.of(providerCode), oauthConfig);
+        oauthService.updateOauth(ProviderCode.of(providerCode), oauthConfig);
         return Response.success();
     }
 
@@ -109,7 +109,7 @@ public class OAuthController {
      * @param providerCode 认证方编码
      * @param identityId 身份id
      */
-    @PreAuthorize("@permits.hasPermit('oauth:provider:user:edit')")
+    @PreAuthorize("@permits.hasPermit('oauth:provider:user:update')")
     @PatchMapping("/user/{providerCode}/{identityId}/status")
     public Response<Void> updateIdentityStatus(@PathVariable String providerCode, @PathVariable Long identityId,
                                                @Validated @RequestBody IdentityStatusUpdate command) {

@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.auth.entity.command;
 
+import com.cowave.zoo.framework.access.annotation.Sensitive;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -28,11 +29,13 @@ public class PasswdReset {
      * 旧密码
      */
     @NotBlank(message = "{admin.user.oldPasswd.null}")
+    @Sensitive
     private String oldPasswd;
 
     /**
      * 新密码
      */
     @NotBlank(message = "{admin.user.newPasswd.null}")
+    @Sensitive
     private String newPasswd;
 }

@@ -18,8 +18,8 @@ import com.cowave.zoo.framework.access.annotation.AnonymousGetMapping;
 import com.cowave.hub.admin.domain.home.entity.HubApp;
 import com.cowave.hub.admin.domain.home.entity.command.RoleAppGrant;
 import com.cowave.hub.admin.domain.home.entity.HubAppMenu;
-import com.cowave.hub.admin.domain.home.entity.vo.OAuthAppCard;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.rpc.proto.entity.auth.OAuthAppCard;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.hub.admin.service.home.HomeAppService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,7 +30,7 @@ import java.util.List;
 
 /**
  * Home导航应用管理
- * @order 29
+ * @order 38
  * @author shanhuiming
  */
 @RequiredArgsConstructor
@@ -38,7 +38,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/home/app")
 public class HomeAppController {
-
     private final HomeAppService homeAppService;
 
     /**
@@ -118,7 +117,7 @@ public class HomeAppController {
      */
     @GetMapping("/menu/{appId}")
     public Response<Response.Page<HubAppMenu>> listAppMenus(
-            @PathVariable Integer appId, String menuName, EnableStatus menuStatus){
+            @PathVariable Integer appId, String menuName, EnableStatus menuStatus) {
         return Response.page(homeAppService.listAppMenus(appId, menuName, menuStatus));
     }
 }

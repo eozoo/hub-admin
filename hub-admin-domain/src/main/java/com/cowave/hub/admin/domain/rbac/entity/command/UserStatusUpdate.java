@@ -12,12 +12,11 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * @author shanhuiming
@@ -30,17 +29,13 @@ public class UserStatusUpdate {
      * 用户id
      */
     @NotNull(message = "{admin.user.id.null}")
+    @Positive
     private Integer userId;
 
     /**
-     * 用户名称
-     */
-    @NotBlank(message = "{admin.user.name.null}")
-    private String userName;
-
-    /**
-     * 用户状态
+     * 成员状态
      */
     @NotNull(message = "{admin.user.status.null}")
-    private EnableStatus userStatus;
+    private EnableStatus status;
+
 }

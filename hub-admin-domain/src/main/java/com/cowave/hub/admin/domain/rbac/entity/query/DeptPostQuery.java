@@ -12,10 +12,9 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.query;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotNull;
 
 /**
  * @author shanhuiming
@@ -31,12 +30,13 @@ public class DeptPostQuery {
     private Integer deptId;
 
     /**
-     * 岗位名称
+     * 名称或编码关键词
      */
-    private String postName;
+    private String keyword;
 
     /**
      * 岗位类型
      */
     private String postType;
+
 }

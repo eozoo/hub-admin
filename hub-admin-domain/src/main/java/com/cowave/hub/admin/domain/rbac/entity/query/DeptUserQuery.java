@@ -12,10 +12,9 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.query;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotNull;
 
 /**
  * @author shanhuiming
@@ -31,12 +30,8 @@ public class DeptUserQuery {
     private Integer deptId;
 
     /**
-     * 用户名称
+     * 名称或编码关键词
      */
-    private String userName;
+    private String keyword;
 
-    /**
-     * 用户电话
-     */
-    private String userPhone;
 }

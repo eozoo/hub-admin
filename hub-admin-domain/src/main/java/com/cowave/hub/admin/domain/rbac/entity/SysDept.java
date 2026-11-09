@@ -12,30 +12,22 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentStyle;
-import com.alibaba.excel.annotation.write.style.HeadFontStyle;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.alibaba.excel.enums.poi.HorizontalAlignmentEnum;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotBlank;
 import java.util.Date;
 
 /**
+ * 部门信息
+ *
  * @author shanhuiming
  */
-@ExcelIgnoreUnannotated
-@HeadRowHeight(20)
-@ColumnWidth(20)
-@HeadFontStyle(fontHeightInPoints = 10)
-@ContentStyle(horizontalAlignment = HorizontalAlignmentEnum.LEFT)
 @Getter
 @Setter
 public class SysDept {
@@ -49,68 +41,64 @@ public class SysDept {
     /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
 
     /**
      * 部门编码
      */
-    @ColumnWidth(50)
-	@ExcelProperty("部门编码")
     private String deptCode;
+
+    /**
+     * 部门类型
+     */
+    private String deptType;
+
+
 
     /**
      * 部门名称
      */
-	@ColumnWidth(50)
-	@ExcelProperty("部门名称")
-    @NotBlank(message = "{admin.dept.name.null}")
     private String deptName;
 
-    /**
-     * 部门简称
-     */
-    @ColumnWidth(30)
-	@ExcelProperty("部门简称")
-    private String deptShort;
 
     /**
      * 部门地址
      */
-    @ColumnWidth(50)
-	@ExcelProperty("部门地址")
     private String deptAddr;
 
     /**
      * 部门电话
      */
-    @ExcelProperty("部门电话")
     private String deptPhone;
 
     /**
      * 备注
      */
-    @ExcelProperty("备注")
     private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

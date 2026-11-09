@@ -22,5 +22,8 @@ import lombok.Setter;
 @Setter
 public class ScopeQuery {
 
-    private String scopeModule;
+    /**
+     * 范围名称关键词
+     */
+    private String keyword;
 }

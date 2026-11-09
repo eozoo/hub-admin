@@ -12,36 +12,75 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
-import com.cowave.zoo.framework.access.Access;
-import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.zoo.tools.Collections;
 import com.cowave.hub.admin.domain.rbac.entity.SysDept;
-import com.cowave.hub.admin.domain.rbac.entity.SysDeptDiagram;
+import com.cowave.zoo.tools.Converts;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.collections4.CollectionUtils;
 
-import jakarta.validation.constraints.NotEmpty;
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author shanhuiming
  */
 @Getter
 @Setter
-public class DeptCreate extends SysDept implements AccessInfoSetter {
+public class DeptCreate {
 
     /**
-	 * 上级部门Id列表
-	 */
-	@NotEmpty(message = "{admin.dept.parentIds.null}")
-	private List<Integer> parentIds;
+     * 部门名称
+     */
+    @NotBlank(message = "{admin.dept.name.null}")
+    @Size(max = 128)
+    private String deptName;
 
-    public List<SysDeptDiagram> getDeptParents(){
-        if(CollectionUtils.isNotEmpty(parentIds)){
-            return Collections.copyToList(parentIds, parentId -> new SysDeptDiagram(getDeptId(), parentId, Access.tenantId()));
-        }else{
-            return List.of(new SysDeptDiagram(getDeptId(), 0, Access.tenantId()));
-        }
+
+    /**
+     * 部门编码
+     */
+    @NotBlank(message = "{admin.dept.code.null}")
+    @Size(max = 64)
+    private String deptCode;
+
+    /**
+     * 部门类型
+     */
+    @Size(max = 64)
+    private String deptType;
+
+
+    /**
+     * 部门电话
+     */
+    @Size(max = 64)
+    private String deptPhone;
+
+    /**
+     * 部门地址
+     */
+    @Size(max = 512)
+    private String deptAddr;
+
+    /**
+     * 上级部门id，0表示租户根节点
+     */
+    @NotEmpty(message = "{admin.dept.parentIds.null}")
+    private Set<@NotNull(message = "{admin.dept.id.null}") @Min(0) Integer> parentIds;
+
+    /**
+     * 备注
+     */
+    @Size(max = 200)
+    private String remark;
+
+    public SysDept newDept() {
+        SysDept dept = Converts.copyProperties(this, SysDept.class);
+        dept.setDeptName(deptName.trim());
+        dept.setDeptCode(deptCode.trim());
+        return dept;
     }
 }

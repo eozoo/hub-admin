@@ -18,7 +18,7 @@ import com.cowave.zoo.framework.access.annotation.AnonymousPostMapping;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
 import com.cowave.zoo.http.client.response.Response;
 import com.cowave.hub.admin.domain.home.entity.command.OAuth2CodeReq;
-import com.cowave.hub.admin.domain.home.entity.command.OAuth2TokenReq;
+import com.cowave.hub.admin.rpc.proto.entity.auth.command.OAuth2TokenRequest;
 import com.cowave.hub.admin.domain.home.entity.vo.OAuth2CodeVo;
 import com.cowave.hub.admin.service.home.HomeAppOAuthService;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,7 @@ import java.io.IOException;
 
 /**
  * Home导航应用授权
- * @order 30
+ * @order 39
  * @author shanhuiming
  */
 @RequiredArgsConstructor
@@ -40,14 +40,13 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/api/v1/home/app/authorize")
 public class HomeAppOAuthController {
-
     private final HomeAppOAuthService homeAppOauthService;
 
     /**
      * 应用获取授权码
      */
     @PostMapping("/code")
-    public Response<OAuth2CodeVo> getClientCode(@Validated @RequestBody OAuth2CodeReq codeReq){
+    public Response<OAuth2CodeVo> getClientCode(@Validated @RequestBody OAuth2CodeReq codeReq) {
         return Response.success(homeAppOauthService.getClientCode(codeReq));
     }
 
@@ -63,7 +62,7 @@ public class HomeAppOAuthController {
      * 应用获取令牌
      */
     @AnonymousPostMapping("/token")
-    public Response<AccessUserDetails> getClientToken(@Validated @RequestBody OAuth2TokenReq tokenReq){
+    public Response<AccessUserDetails> getClientToken(@Validated @RequestBody OAuth2TokenRequest tokenReq) {
         return Response.success(homeAppOauthService.getClientToken(tokenReq));
     }
 

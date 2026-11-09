@@ -15,7 +15,7 @@ package com.cowave.hub.admin.infra.notice.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeMsg;
-import com.cowave.hub.admin.domain.notice.entity.pto.NoticeMsgPto;
+import com.cowave.hub.admin.domain.notice.entity.dto.NoticeMsgDto;
 import com.cowave.hub.admin.domain.notice.entity.query.NoticeMsgQuery;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import org.apache.ibatis.annotations.Insert;
@@ -98,5 +98,5 @@ public interface NoticeMsgMapper extends BaseMapper<SysNoticeMsg> {
     @Results({
             @Result(column = "content_params", property = "contentParams", typeHandler = JsonObjectHandler.class)
     })
-    Page<NoticeMsgPto> queryMsgList(Page<NoticeMsgPto> page, List<Integer> tenantIds, Integer userId, NoticeMsgQuery query);
+    Page<NoticeMsgDto> queryMsgList(Page<NoticeMsgDto> page, List<Integer> tenantIds, Integer userId, NoticeMsgQuery query);
 }

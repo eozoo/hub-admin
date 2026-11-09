@@ -12,24 +12,17 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
 
 /**
+ * 部门关系
+ *
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysDeptDiagram {
-
-    /**
-     * 部门id
-     */
-    private Integer deptId;
 
     /**
      * 上级部门id
@@ -37,7 +30,17 @@ public class SysDeptDiagram {
     private Integer parentId;
 
     /**
+     * 部门id
+     */
+    private Integer deptId;
+
+    /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
+
+    /**
+     * 部门关系类型，默认行政隶属
+     */
+    private String relationType;
 }

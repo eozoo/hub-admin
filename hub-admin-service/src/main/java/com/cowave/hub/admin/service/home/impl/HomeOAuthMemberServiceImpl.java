@@ -18,7 +18,7 @@ import com.cowave.hub.admin.domain.home.entity.command.HubMemberProfileUpdate;
 import com.cowave.hub.admin.domain.home.entity.vo.HubMemberProfileVo;
 import com.cowave.hub.admin.domain.home.repository.facade.HubMemberRepositoryFacade;
 import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysTenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.TenantRepositoryFacade;
 import com.cowave.hub.admin.service.home.HomeOAuthMemberService;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
@@ -33,7 +33,7 @@ import org.springframework.stereotype.Service;
 public class HomeOAuthMemberServiceImpl implements HomeOAuthMemberService {
     private final HubMemberRepositoryFacade hubMemberRepositoryFacade;
     private final HubMemberBiz hubMemberBiz;
-    private final SysTenantRepositoryFacade tenantRepositoryFacade;
+    private final TenantRepositoryFacade tenantRepositoryFacade;
 
     @Override
     public HubMemberProfileVo profile() {
@@ -52,7 +52,7 @@ public class HomeOAuthMemberServiceImpl implements HomeOAuthMemberService {
         vo.setMemberSign(hubMember.getMemberSign());
 
         SysTenant sysTenant = tenantRepositoryFacade.queryById(userDetails.getTenantId());
-        vo.setTenantId(sysTenant.getTenantId());
+        vo.setTenantId(String.valueOf(sysTenant.getTenantId()));
         vo.setTenantName(sysTenant.getTenantName());
         return vo;
     }

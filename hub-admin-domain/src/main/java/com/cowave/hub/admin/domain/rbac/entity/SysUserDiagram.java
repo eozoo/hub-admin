@@ -12,24 +12,17 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
 
 /**
+ * 用户关系
+ *
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysUserDiagram {
-
-    /**
-     * 用户id
-     */
-    private Integer userId;
 
     /**
      * 上级用户id
@@ -37,7 +30,17 @@ public class SysUserDiagram {
     private Integer parentId;
 
     /**
+     * 用户id
+     */
+    private Integer userId;
+
+    /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
+
+    /**
+     * 用户上下级关系类型，默认直属关系
+     */
+    private String relationType;
 }

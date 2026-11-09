@@ -17,17 +17,18 @@ import com.cowave.hub.admin.domain.home.entity.HubApp;
 import com.cowave.hub.admin.domain.home.entity.HubMember;
 import com.cowave.hub.admin.domain.home.entity.bo.OAuth2CodeBo;
 import com.cowave.hub.admin.domain.home.entity.command.OAuth2CodeReq;
-import com.cowave.hub.admin.domain.home.entity.command.OAuth2TokenReq;
+import com.cowave.hub.admin.rpc.proto.entity.auth.command.OAuth2TokenRequest;
 import com.cowave.hub.admin.domain.home.entity.vo.OAuth2CodeVo;
 import com.cowave.hub.admin.domain.home.repository.facade.HubAppRepositoryFacade;
 import com.cowave.hub.admin.domain.home.repository.facade.HubMemberRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac.entity.HubRoleApp;
+import com.cowave.hub.admin.domain.home.entity.HubRoleApp;
 import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.hub.admin.domain.rbac.entity.SysUser;
 import com.cowave.hub.admin.domain.sys.enums.OperationStatus;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac.repository.facade.SysUserRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
+import com.cowave.hub.admin.domain.rbac.repository.facade.TenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.biz.OperationBiz;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.cowave.hub.admin.service.home.HomeAppOAuthService;
 import com.cowave.zoo.framework.access.Access;
@@ -71,11 +72,11 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
     private final BearerTokenService bearerTokenService;
     private final RedisHelper redisHelper;
     private final HubAppRepositoryFacade hubAppRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysTenantRepositoryFacade tenantRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final TenantRepositoryFacade tenantRepositoryFacade;
     private final HubMemberRepositoryFacade memberRepositoryFacade;
     private final UserDetailsRepositoryFacade userDetailsRepositoryFacade;
-    private final SysOperationBiz operationBiz;
+    private final OperationBiz operationBiz;
     private final AccessProperties accessProperties;
 
     @Override
@@ -85,7 +86,7 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
         HttpAsserts.notNull(oauthApp, BAD_REQUEST, "{admin.oauth.name.not.exist}");
 
         // 所属租户是否允许授权这个应用
-        HttpAsserts.equals(Access.tenantId(), oauthApp.getTenantId(),
+        HttpAsserts.equals(String.valueOf(Access.<Integer>tenantId()), oauthApp.getTenantId(),
                 FORBIDDEN, "{admin.oauth.tenant.forbidden}");
 
         // 所属角色是否允许授权这个应用
@@ -95,9 +96,9 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
             roleIdList = memberRepositoryFacade.queryMemberRoleIdsByMemberId(Access.userId());
         } else {
             // sys用户
-            roleIdList = userRepositoryFacade.queryUserRoleIdsByUserId(Access.userId());
+            roleIdList = userRepositoryFacade.queryMemberRoleIds(Access.tenantId(), Access.userId());
         }
-        if (!roleIdList.contains(1)) {
+        if (!Access.isAdminUser()) {
             List<HubRoleApp> roleAppList = hubAppRepositoryFacade.queryRoleAppsByRoleIdList(roleIdList);
             Set<Integer> appIdSet = Collections.copyToSet(roleAppList, HubRoleApp::getAppId);
             HttpAsserts.isTrue(appIdSet.contains(oauthApp.getId()), FORBIDDEN, "{admin.oauth.role.forbidden}");
@@ -119,6 +120,8 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
         String code = UUID.randomUUID().toString().replace("-", "");
 
         OAuth2CodeBo oAuth2CodeBo = new OAuth2CodeBo();
+        oAuth2CodeBo.setTenantId(Access.tenantId());
+        oAuth2CodeBo.setUserId(Access.userId());
         oAuth2CodeBo.setUserCode(Access.userCode());
         oAuth2CodeBo.setUserAccount(Access.userAccount());
         oAuth2CodeBo.setDeviceId(Access.userDetails().getDeviceId());
@@ -150,7 +153,7 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
     }
 
     @Override
-    public AccessUserDetails getClientToken(OAuth2TokenReq tokenReq) {
+    public AccessUserDetails getClientToken(OAuth2TokenRequest tokenReq) {
         // 获取授权code
         OAuth2CodeBo oAuth2CodeBo = redisHelper.getValue(OAUTH_CODE.formatted(tokenReq.getCode()));
         HttpAsserts.notNull(oAuth2CodeBo, BAD_REQUEST, "{admin.oauth.code.expire}");
@@ -188,18 +191,26 @@ public class HomeAppOAuthServiceImpl implements HomeAppOAuthService {
         redisHelper.delete(OAUTH_CODE.formatted(tokenReq.getCode()));
 
         // 创建令牌
-        SysTenant sysTenant;
+        SysTenant sysTenant = tenantRepositoryFacade.queryById(oAuth2CodeBo.getTenantId());
+        HttpAsserts.notNull(sysTenant, BAD_REQUEST, "{admin.oauth.code.expire}");
+        HttpAsserts.equals(EnableStatus.ENABLE, sysTenant.getStatus(),
+                BAD_REQUEST, "{admin.oauth.code.expire}");
         AccessUserDetails userDetails;
         if (MEMBER.getVal().equals(oAuth2CodeBo.getAuthType())) {
             // 会员身份签发应用令牌
             HubMember hubMember = memberRepositoryFacade.queryByCode(oAuth2CodeBo.getUserCode());
-            sysTenant = tenantRepositoryFacade.queryById(hubMember.getTenantId());
+            HttpAsserts.notNull(hubMember, BAD_REQUEST, "{admin.oauth.code.expire}");
+            HttpAsserts.equals(String.valueOf(sysTenant.getTenantId()), hubMember.getTenantId(),
+                    BAD_REQUEST, "{admin.oauth.code.expire}");
             userDetails = userDetailsRepositoryFacade.queryMemberDetails(sysTenant, hubMember);
         } else {
-            SysUser sysUser = userRepositoryFacade.queryByCode(oAuth2CodeBo.getUserCode());
-            sysTenant = tenantRepositoryFacade.queryById(sysUser.getTenantId());
+            SysUser sysUser = userRepositoryFacade.queryAccountById(oAuth2CodeBo.getUserId());
+            HttpAsserts.notNull(sysUser, BAD_REQUEST, "{admin.oauth.code.expire}");
+            HttpAsserts.equals(EnableStatus.ENABLE, sysUser.getUserStatus(),
+                    BAD_REQUEST, "{admin.oauth.code.expire}");
             userDetails = userDetailsRepositoryFacade.queryUserDetails(sysTenant, sysUser, false);
         }
+        HttpAsserts.notNull(userDetails, BAD_REQUEST, "{admin.oauth.code.expire}");
         // 授权码绑定原账号及来源设备，签发时由框架检查来源设备是否仍在线
         HttpAsserts.equals(oAuth2CodeBo.getUserAccount(), userDetails.getUsername(),
                 BAD_REQUEST, "{admin.oauth.code.expire}");

@@ -12,13 +12,12 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotNull;
-
 /**
+ * 部门岗位
+ *
  * @author shanhuiming
  */
 @Getter
@@ -26,19 +25,22 @@ import jakarta.validation.constraints.NotNull;
 public class SysDeptPost {
 
     /**
+     * 租户id
+     */
+    private Integer tenantId;
+
+    /**
      * 部门id
      */
-    @NotNull(message = "{admin.dept.id.null}")
     private Integer deptId;
 
     /**
      * 岗位id
      */
-    @NotNull(message = "{admin.post.id.null}")
     private Integer postId;
 
     /**
-	 * 用户默认单位
-	 */
-	private YesNo isDefault;
+     * 是否部门默认岗位
+     */
+    private Integer isDefault;
 }

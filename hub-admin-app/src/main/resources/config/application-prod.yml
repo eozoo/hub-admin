@@ -1,0 +1,54 @@
+spring:
+  config:
+    import:
+      - "optional:nacos:hub-admin.yml"
+  access:
+    auth:
+      verify-mode: gateway
+      mode: access-refresh
+      access-expire: 60
+      access-secret: hub-admin-prod-access-8w9vbnMdnv3BKd9H30ANC-p23vpfT8zdASr_qH4rXecgV4gVkNvnza11QLiPNg4kpifqeyAP-UyzUk1wVv_g6Q
+      refresh-secret: hub-admin-prod-refresh-Jo9kpDhae4ikMvLmjCqlmNQwrWo_HVnVNFVBwowkflN9rvI62bsnjmdD75j1zQOTTcYci_65AY14G-jlZag7eg
+      ignore-urls:
+        - /api/rpc/**
+        - /actuator/health
+        - /actuator/prometheus
+  datasource:
+    url: ${datasource_url:jdbc:postgresql://127.0.0.1:5432/hub-admin}
+    username: ${datasource_username:postgres}
+    password: ${datasource_password:postgres}
+  data:
+    redis:
+      host: ${redis_host:127.0.0.1}
+      port: ${redis_port:6379}
+      password: ${redis_password:}
+  elasticsearch:
+    rest:
+      uris: ${elastic_url:127.0.0.1:9200}
+  minio:
+    endpoint: ${minio_endpoint:http://127.0.0.1:9100}
+    accessKey: ${minio_accessKey:admin}
+    secretKey: ${minio_secretKey:admin123}
+  socket-io:
+    port: ${socket_port:19011}
+  kafka:
+    bootstrap-servers: ${kafka_servers:127.0.0.1:9094,127.0.0.1:9095,127.0.0.1:9096}
+  cloud:
+    nacos:
+      username: ${nacos_username:}
+      password: ${nacos_password:}
+      server-addr: ${nacos_server:127.0.0.1:8848}
+      config:
+        namespace: ${nacos_namespace:prod}
+        group: ${nacos_group:hub_group}
+      discovery:
+        namespace: ${nacos_namespace:prod}
+        group: ${nacos_group:hub_group}
+        cluster-name: ${nacos_cluster:local}
+
+hub:
+  job:
+    address: ${job_grpc_servers:}
+    token: ${job_grpc_token:}
+  flow:
+    url: ${hub_flow_url:http://hub-flow:19020}

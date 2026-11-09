@@ -27,7 +27,17 @@ import lombok.NoArgsConstructor;
 public class OAuth2CodeBo {
 
     /**
-     * TODO 用户编码
+     * 授权来源租户id
+     */
+    private Integer tenantId;
+
+    /**
+     * 授权来源用户id
+     */
+    private Integer userId;
+
+    /**
+     * 用户编码
      */
     private String userCode;
 

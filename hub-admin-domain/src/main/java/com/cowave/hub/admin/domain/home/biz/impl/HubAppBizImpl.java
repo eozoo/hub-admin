@@ -15,7 +15,7 @@ package com.cowave.hub.admin.domain.home.biz.impl;
 import com.cowave.hub.admin.domain.home.entity.command.RoleAppGrant;
 import com.cowave.hub.admin.domain.home.biz.HubAppBiz;
 import com.cowave.hub.admin.domain.home.entity.HubApp;
-import com.cowave.hub.admin.domain.rbac.entity.HubRoleApp;
+import com.cowave.hub.admin.domain.home.entity.HubRoleApp;
 import com.cowave.hub.admin.domain.home.repository.HubAppRepository;
 import com.cowave.zoo.tools.Collections;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Transactional(rollbackFor = Exception.class)
 public class HubAppBizImpl implements HubAppBiz {
-
     private final HubAppRepository hubAppRepository;
 
     @Override

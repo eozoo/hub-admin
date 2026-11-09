@@ -13,10 +13,9 @@
 package com.cowave.hub.admin.controller.rbac;
 
 import com.cowave.hub.admin.SpringTest;
-import com.cowave.hub.admin.domain.rbac.entity.pto.DeptInfoPto;
-import com.cowave.hub.admin.domain.rbac.entity.pto.DeptListPto;
-import com.cowave.hub.admin.domain.rbac.entity.pto.DeptPostPto;
-import com.cowave.hub.admin.domain.rbac.entity.pto.DeptUserPto;
+import com.cowave.hub.admin.domain.rbac.entity.dto.DeptDto;
+import com.cowave.hub.admin.domain.rbac.entity.dto.DeptPostDto;
+import com.cowave.hub.admin.domain.rbac.entity.dto.DeptUserDto;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -24,8 +23,6 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
 
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.NO;
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.YES;
 
 /**
  * @author shanhuiming
@@ -72,14 +69,14 @@ public class HubDeptControllerTest extends SpringTest {
         mockPost("/api/v1/dept", body, accessToken);
         // 列表，验证新增
         mvcResult = mockGet("/api/v1/dept?deptName=" + deptName + "&page=1&pageSize=100", accessToken);
-        List<DeptListPto> deptList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<DeptDto> deptList = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(1, deptList.size());
-        DeptListPto dept = deptList.get(0);
+        DeptDto dept = deptList.get(0);
         Integer deptId = dept.getDeptId();
         Assertions.assertEquals(deptName, dept.getDeptName());
         // 详情
         mvcResult = mockGet("/api/v1/dept/" + deptId, accessToken);
-        DeptInfoPto info = readData(mvcResult, "/data", new TypeReference<>() {});
+        DeptDto info = readData(mvcResult, "/data", new TypeReference<>() {});
         Assertions.assertEquals(deptId, info.getDeptId());
         Assertions.assertEquals(deptName, info.getDeptName());
         // 修改部门
@@ -156,12 +153,12 @@ public class HubDeptControllerTest extends SpringTest {
         mockPost("/api/v1/dept", body, accessToken);
         // 列表获取deptId
         mvcResult = mockGet("/api/v1/dept?deptName=" + deptName + "&page=1&pageSize=100", accessToken);
-        List<DeptListPto> deptList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<DeptDto> deptList = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(1, deptList.size());
         Integer deptId = deptList.get(0).getDeptId();
         // 查未设置岗位
         mvcResult = mockGet("/api/v1/dept/posts/unConfigured?deptId=" + deptId + "&page=1&pageSize=100", accessToken);
-        List<DeptPostPto> unConfiguredPosts = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<DeptPostDto> unConfiguredPosts = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertTrue(unConfiguredPosts.size() >= 2, "至少应有2个未设置岗位");
         // 添加岗位（取前2个未设置岗位）
         Integer postId1 = unConfiguredPosts.get(0).getPostId();
@@ -175,11 +172,11 @@ public class HubDeptControllerTest extends SpringTest {
         mockPost("/api/v1/dept/posts", body, accessToken);
         // 查已设置岗位，验证数量
         mvcResult = mockGet("/api/v1/dept/posts/configured?deptId=" + deptId + "&page=1&pageSize=100", accessToken);
-        List<DeptPostPto> configuredPosts = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<DeptPostDto> configuredPosts = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(2, configuredPosts.size(), "添加2个岗位后已设置岗位应为2");
         // 查未加入成员
         mvcResult = mockGet("/api/v1/dept/members/unJoined?deptId=" + deptId + "&page=1&pageSize=100", accessToken);
-        List<DeptUserPto> unJoinedMembers = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<DeptUserDto> unJoinedMembers = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertTrue(unJoinedMembers.size() >= 2, "至少应有2个未加入成员");
         // 添加成员（取前2个未加入成员，postId 用已设置的岗位）
         Integer userId1 = unJoinedMembers.get(0).getUserId();
@@ -193,13 +190,13 @@ public class HubDeptControllerTest extends SpringTest {
         mockPost("/api/v1/dept/members", body, accessToken);
         // 查已加入成员，验证数量
         mvcResult = mockGet("/api/v1/dept/members/joined?deptId=" + deptId + "&page=1&pageSize=100", accessToken);
-        List<DeptUserPto> joinedMembers = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<DeptUserDto> joinedMembers = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(2, joinedMembers.size(), "添加2个成员后已加入成员应为2");
         // 验证枚举映射正确：参数→DB→响应
-        Assertions.assertEquals(YES, joinedMembers.get(0).getIsDefault(), "第一个成员isDefault应为YES(1)");
-        Assertions.assertEquals(YES, joinedMembers.get(0).getIsLeader(), "第一个成员isLeader应为YES(1)");
-        Assertions.assertEquals(NO, joinedMembers.get(1).getIsDefault(), "第二个成员isDefault应为NO(0)");
-        Assertions.assertEquals(NO, joinedMembers.get(1).getIsLeader(), "第二个成员isLeader应为NO(0)");
+        Assertions.assertEquals(1, joinedMembers.get(0).getIsPrimary(), "第一个成员isDefault应为YES(1)");
+        Assertions.assertEquals(1, joinedMembers.get(0).getIsLeader(), "第一个成员isLeader应为YES(1)");
+        Assertions.assertEquals(0, joinedMembers.get(1).getIsPrimary(), "第二个成员isDefault应为NO(0)");
+        Assertions.assertEquals(0, joinedMembers.get(1).getIsLeader(), "第二个成员isLeader应为NO(0)");
         // 部门流程候选人
         mockGet("/api/v1/dept/candidates/FD", accessToken);
         // 部门名称查询

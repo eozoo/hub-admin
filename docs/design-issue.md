@@ -4,7 +4,7 @@
 
 **意见反馈全局共享，不按租户隔离；系统评分独立于意见内容。** 所有有效登录用户均可提交缺陷、建议和参与讨论，系统租户运营人员负责状态处理。
 
-应用入口统一为 SysIssueController、SysIssueService；领域入口统一为 SysIssue 的 Biz、Repository 和 Dao，子实体保留独立 Mapper。
+应用入口为 IssueController，领域统一归 SysIssue 聚合。
 
 ## 数据模型
 
@@ -13,9 +13,9 @@
 | `sys_issue` | 标题、富文本正文、类型、状态、提交人、评论/好评/差评计数、最近状态操作人及时间 |
 | `sys_issue_comment` | 普通评论、回复、状态变更记录；comment_type 区分讨论与事件 |
 | `sys_issue_reaction` | 正文或普通评论的好评、差评；同用户同目标唯一 |
-| `sys_issue_rating` | user_id 主键，每个全局账号一份当前系统评分，与 issue_id 无关联 |
+| `sys_issue_rating` | user_id 主键，每个全局账号一份当前系统评分 |
 
-四张表均不含 tenant_id。问题主键用作编号，不额外设置业务编号。提交人及评论人的名称、头像查询全局用户当前资料，不复制展示快照。问题类型为缺陷、建议。
+四张表均为全局数据，问题主键作为业务引用编号。作者身份查询全局用户当前资料，问题类型为缺陷、建议。
 
 ## 权限
 
@@ -27,9 +27,9 @@
 | 修改问题状态 | 系统运营人员 |
 | 修改系统评分 | 仅本人 |
 
-系统运营人员须同时满足：全局账号启用、账号类型为运营账号、是系统租户 ID 1 的有效成员。按实际成员关系判断，不要求当前切换到系统租户；普通租户管理员、虚拟账号不自动获得运营权限。
+系统运营人员须使用启用的运营账号，并且是系统租户 ID 1 的有效成员。权限按成员关系判断，可以在其他租户会话中处理反馈。
 
-状态变更记录不允许作为普通评论编辑、删除、回复或评价。通用问题编辑不允许修改状态。
+状态事件只读，普通评论支持回复和评价；问题内容与状态通过各自入口修改。
 
 ## 状态与时间线
 
@@ -41,7 +41,7 @@
 
 - 运营人员可解决、关闭、重新打开或纠正处理结果，不要求固定转换顺序。
 - 同一事务按原状态条件更新问题，并新增状态事件，保存操作人、前后状态及说明。目标状态未变时静默结束，不重复生成事件。
-- 并发变更未命中时重新读取：已达到目标状态则结束，否则提示刷新，不覆盖其他处理结果。
+- 并发变更未命中时重新读取：已达到目标状态则结束，否则提示刷新。
 - status_user、status_time 表示最近状态操作，创建时取提交人及创建时间；普通编辑和互动不改变它们。
 - 时间线按创建时间、主键升序；正文表示创建事件，不额外新增创建评论。只有未删除的普通评论计入 comment_count。
 
@@ -64,13 +64,13 @@
 
 ## 独立系统评分
 
-- 每个账号可提交或修改 1–5 分整数，不需要创建意见，不提供撤回入口。
-- 按 user_id 冲突更新，仅修改分数和更新审计，保留首次创建信息，不保留评分历史。
+- 每个账号可提交或修改 1–5 分整数，独立于意见内容提交。
+- 按 user_id 冲突更新，仅修改分数和更新审计，保留首次创建信息。
 - 返回全部当前评分的平均值、评分人数及本人评分，平均值保留一位小数。无人评分时平均值为空、人数为 0；本人未评分时 myScore 为空。
-- 切换租户、账号停用或删除意见不自动移除已有评分。
+- 评分是账号对系统的独立评价；切换租户、账号停用或删除意见不移除已有评分。
 - `/api/v1/issue/rating`：GET 查询，PATCH 提交或修改。
 
 ## 实现定位
 
-- [应用服务](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/sys/impl/SysIssueServiceImpl.java)、[领域实现](../hub-admin-domain/src/main/java/com/cowave/hub/admin/domain/sys/biz/impl/SysIssueBizImpl.java)。
+- [应用服务](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/sys/impl/IssueServiceImpl.java)、[领域实现](../hub-admin-domain/src/main/java/com/cowave/hub/admin/domain/sys/biz/impl/IssueBizImpl.java)。
 - [sys.ddl.sql](../hub-admin-app/src/main/resources/sql/postgres/1.0.5/sys.ddl.sql)。

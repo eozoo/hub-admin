@@ -35,7 +35,7 @@ public interface ProfileService {
     /**
      * 修改
      */
-    void edit(ProfileUpdate profile) throws Exception;
+    void update(ProfileUpdate profile) throws Exception;
 
     /**
      * 重置密码

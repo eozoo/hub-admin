@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.notice.impl;
 
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
@@ -9,7 +21,7 @@ import com.cowave.hub.admin.domain.notice.entity.SysNoticeMsg;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeComment;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeReaction;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeCommentCreate;
-import com.cowave.hub.admin.domain.notice.entity.pto.NoticeMsgPto;
+import com.cowave.hub.admin.domain.notice.entity.dto.NoticeMsgDto;
 import com.cowave.hub.admin.domain.notice.entity.query.NoticeMsgQuery;
 import com.cowave.hub.admin.domain.notice.entity.vo.NoticeCommentVo;
 import com.cowave.hub.admin.domain.notice.entity.vo.NoticeMsgVo;
@@ -20,8 +32,8 @@ import com.cowave.hub.admin.domain.notice.repository.facade.NoticeRepositoryFaca
 import com.cowave.hub.admin.service.notice.support.HtmlContentSupport;
 import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
 import com.cowave.hub.admin.domain.sys.enums.OpModule;
-import com.cowave.hub.admin.domain.sys.entity.pto.AttachPto;
-import com.cowave.hub.admin.domain.sys.repository.facade.SysAttachRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.entity.dto.AttachDto;
+import com.cowave.hub.admin.domain.sys.repository.facade.AttachRepositoryFacade;
 import com.cowave.hub.admin.service.notice.NoticeMsgService;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.tools.Collections;
@@ -41,11 +53,11 @@ import java.util.Map;
 public class NoticeMsgServiceImpl implements NoticeMsgService {
     private final NoticeRepositoryFacade noticeRepositoryFacade;
     private final HtmlContentSupport htmlContentSupport;
-    private final SysAttachRepositoryFacade attachRepositoryFacade;
+    private final AttachRepositoryFacade attachRepositoryFacade;
     private final NoticeBiz noticeBiz;
 
     @Override
-    public Page<NoticeMsgPto> msgList(NoticeMsgQuery query, long pageIndex, long pageSize) {
+    public Page<NoticeMsgDto> msgList(NoticeMsgQuery query, long pageIndex, long pageSize) {
         query.setChannelType(NoticeChannelType.SYSTEM);
         query.setNoticeStatus(NoticeStatus.PUBLISHED);
         query.setNoticeDeleted(0);
@@ -63,10 +75,10 @@ public class NoticeMsgServiceImpl implements NoticeMsgService {
         NoticeMsgVo vo = NoticeMsgVo.fromNotice(notice);
         if (notice.getContentFormat() == NoticeContentFormat.RICH_TEXT
                 && notice.getContent() != null && notice.getContent().contains("data-owner-id")) {
-            List<AttachPto> attachments = attachRepositoryFacade.queryByOwner(
+            List<AttachDto> attachments = attachRepositoryFacade.queryByOwner(
                     String.valueOf(noticeId), OpModule.SYSTEM_NOTICE, null);
             Map<String, String> keys = Collections.copyToMap(attachments,
-                    attach -> String.valueOf(attach.getId()), AttachPto::getAccessKey);
+                    attach -> String.valueOf(attach.getId()), AttachDto::getAccessKey);
             vo.setContent(htmlContentSupport.fillAccessKeys(notice.getContent(), keys));
         }
         SysNoticeReaction reaction = noticeRepositoryFacade.queryReaction(notice.getTenantId(),

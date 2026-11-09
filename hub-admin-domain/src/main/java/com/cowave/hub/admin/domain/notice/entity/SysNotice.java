@@ -21,9 +21,10 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.cowave.hub.admin.domain.notice.entity.bo.NoticeTargetScope;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
+import com.cowave.hub.flow.rpc.proto.enums.FlowNoticeEventType;
 import com.cowave.hub.admin.domain.notice.enums.NoticePriority;
 import com.cowave.hub.admin.domain.notice.enums.NoticeStatus;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.cowave.hub.admin.domain.notice.enums.SmsProvider;
@@ -48,6 +49,16 @@ public class SysNotice {
      */
     @TableId(type = IdType.AUTO)
     private Long noticeId;
+
+    /**
+     * 来源事件标识，用于重复投递去重
+     */
+    private String eventId;
+
+    /**
+     * 来源事件类型
+     */
+    private FlowNoticeEventType eventType;
 
     /**
      * 租户id

@@ -23,7 +23,6 @@ import java.util.concurrent.TimeUnit;
  * @author shanhuiming
  */
 public class MfaAuthVerifier {
-
     private static final int VALID_TFA_WINDOW_MILLIS = 60_000;
 
     public static String generateKey() {

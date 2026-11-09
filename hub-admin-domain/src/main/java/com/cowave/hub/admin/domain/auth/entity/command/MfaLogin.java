@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.auth.entity.command;
 
+import com.cowave.zoo.framework.access.annotation.Sensitive;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -34,11 +35,13 @@ public class MfaLogin {
      * MFA令牌
      */
     @NotBlank(message = "{admin.mfa.token.null}")
+    @Sensitive
     private String mfaToken;
 
     /**
      * MFA口令
      */
     @NotBlank(message = "{admin.mfa.code.null}")
+    @Sensitive
     private String mfaCode;
 }

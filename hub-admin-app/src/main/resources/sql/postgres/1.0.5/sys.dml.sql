@@ -31,7 +31,8 @@ insert into sys_module (tenant_id, parent_code, module_code, module_name, module
 (1, 'domain_system', 'module_issue', 'dict.name.module_issue', 16, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
 (1, 'module_issue', 'module_issue_comment', 'dict.name.module_issue_comment', 1, 1, 1, NULL, 'system', current_timestamp, 'system', current_timestamp),
 (1, 'domain_monitor', 'module_online', 'dict.name.module_online', 1, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
-(1, 'domain_monitor', 'module_oplog', 'dict.name.module_oplog', 2, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08');
+(1, 'domain_monitor', 'module_oplog', 'dict.name.module_oplog', 2, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08'),
+(1, 'domain_monitor', 'module_alarm', 'dict.name.module_alarm', 3, 1, 1, NULL, NULL, '2022-04-25 09:00:00+08', NULL, '2022-04-25 09:00:00+08');
 
 -- 系统配置数据
 insert into sys_config (tenant_id, config_name, config_key, config_value, value_parser, value_type, is_default, is_template, status, remark, create_by, create_time, update_by, update_time) VALUES

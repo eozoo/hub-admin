@@ -15,6 +15,8 @@ package com.cowave.hub.admin.infra.notice.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.cowave.hub.admin.domain.notice.entity.SysNotice;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 
@@ -49,4 +51,20 @@ public interface NoticeMapper extends BaseMapper<SysNotice> {
     boolean queryVisible(Integer tenantId, Integer userId, boolean adminUser, Long noticeId,
                          Long managedTypeId, NoticeChannelType channelType);
 
+    /**
+     * 按事件标识保存消息
+     */
+    @Insert("""
+            insert into sys_notice (
+                tenant_id, event_id, event_type, channel_type, title, content, content_format, notice_status, comment_enabled,
+                sender_id, sender_name, publish_time, receiver_count, create_by, create_time, update_by, update_time
+            ) values (
+                #{tenantId}, #{eventId}, #{eventType}, #{channelType.val}, #{title}, #{content}, #{contentFormat.val},
+                #{noticeStatus.val}, #{commentEnabled.val}, #{senderId}, #{senderName}, #{publishTime}, #{receiverCount},
+                #{createBy}, #{createTime}, #{updateBy}, #{updateTime}
+            )
+            on conflict (event_id) do nothing
+            """)
+    @Options(useGeneratedKeys = true, keyProperty = "noticeId", keyColumn = "notice_id")
+    int saveByEventId(SysNotice notice);
 }

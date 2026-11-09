@@ -24,10 +24,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
-import com.cowave.hub.admin.domain.rbac.enums.converter.EnableStatusConverter;
-import com.cowave.hub.admin.domain.rbac.enums.converter.YesNoConverter;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.home.enums.YesNo;
+import com.cowave.hub.admin.domain.home.enums.converter.EnableStatusConverter;
+import com.cowave.hub.admin.domain.home.enums.converter.YesNoConverter;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,7 +38,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.YES;
+import static com.cowave.hub.admin.domain.home.enums.YesNo.YES;
 
 /**
  * @author shanhuiming
@@ -202,7 +202,7 @@ public class HubAppMenu implements AccessInfoSetter {
 	/**
 	 * 是否为菜单内部跳转
 	 */
-	public boolean ifMenuFrame(){
+	public boolean ifMenuFrame() {
 		return parentId == 0L && "C".equals(menuType) && YES == isFrame;
 	}
 

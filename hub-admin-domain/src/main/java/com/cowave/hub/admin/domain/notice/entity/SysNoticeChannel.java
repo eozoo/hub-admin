@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.notice.entity;
 
+import com.cowave.zoo.framework.access.annotation.Sensitive;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -20,7 +21,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.enums.NoticeRecipientType;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -65,6 +66,7 @@ public class SysNoticeChannel {
      * 渠道配置(JSON)
      */
     @TableField(typeHandler = JsonObjectHandler.class)
+    @Sensitive
     private Map<String, Object> configJson;
 
     /**

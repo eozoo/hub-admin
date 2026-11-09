@@ -14,7 +14,7 @@ package com.cowave.hub.admin.service.home;
 
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
 import com.cowave.hub.admin.domain.home.entity.command.OAuth2CodeReq;
-import com.cowave.hub.admin.domain.home.entity.command.OAuth2TokenReq;
+import com.cowave.hub.admin.rpc.proto.entity.auth.command.OAuth2TokenRequest;
 import com.cowave.hub.admin.domain.home.entity.vo.OAuth2CodeVo;
 
 import jakarta.servlet.http.HttpServletResponse;
@@ -38,7 +38,7 @@ public interface HomeAppOAuthService {
     /**
      * 应用获取令牌
      */
-    AccessUserDetails getClientToken(OAuth2TokenReq tokenReq);
+    AccessUserDetails getClientToken(OAuth2TokenRequest tokenReq);
 
     /**
      * 应用刷新令牌

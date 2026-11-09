@@ -12,41 +12,25 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentStyle;
-import com.alibaba.excel.annotation.write.style.HeadFontStyle;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.alibaba.excel.enums.poi.HorizontalAlignmentEnum;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac2.enums.UserType;
-import com.cowave.hub.admin.domain.rbac.enums.converter.EnableStatusConverter;
-import com.cowave.hub.admin.domain.rbac.enums.UserSex;
-import com.cowave.hub.admin.domain.rbac.enums.converter.UserSexConverter;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.AccountType;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import java.util.Date;
 
 /**
+ * 用户信息，仅允许停用或注销，不物理删除
+ *
  * @author shanhuiming
  */
-@ExcelIgnoreUnannotated
-@HeadRowHeight(20)
-@ColumnWidth(20)
-@HeadFontStyle(fontHeightInPoints = 10)
-@ContentStyle(horizontalAlignment = HorizontalAlignmentEnum.LEFT)
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysUser {
@@ -58,103 +42,94 @@ public class SysUser {
     private Integer userId;
 
     /**
-     * 租户id
+     * 用户账号
      */
-    private String tenantId;
+    private String userAccount;
 
     /**
-     * 用户类型
+     * 账号类型
      */
-    private UserType userType;
-
-    /**
-     * 用户编码
-     */
-    @ColumnWidth(50)
-    @ExcelProperty("用户编码")
-    private String userCode;
+    private AccountType userType;
 
     /**
      * 用户名称
      */
-    @ExcelProperty("用户名称")
-    @NotBlank(message = "{admin.user.name.null}")
     private String userName;
 
     /**
-     * 用户账号
+     * 用户花名
      */
-    @ExcelProperty("用户账号")
-    @NotBlank(message = "{admin.user.account.null}")
-    private String userAccount;
-
-    /**
-	 * 用户密码
-	 */
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-	private String userPasswd;
+    private String userNick;
 
     /**
      * 用户性别
      */
-    @ExcelProperty(value = "用户性别", converter = UserSexConverter.class)
-    private UserSex userSex;
+    private Integer userSex;
 
     /**
      * 用户电话
      */
-    @ExcelProperty("用户电话")
-    @Pattern(regexp = "^[1][3,4,5,7,8][0-9]{9}$", message = "admin.user.phone.invalid")
     private String userPhone;
 
     /**
      * 用户邮箱
      */
-    @ExcelProperty("用户邮箱")
-    @Pattern(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", message = "admin.user.email.invalid")
     private String userEmail;
 
     /**
-     * 用户职级
+     * 用户统一头像地址
      */
-    private String userRank;
+    private String userAvatar;
+
+    /**
+     * 用户个性签名
+     */
+    private String userSign;
 
     /**
      * 用户状态
      */
-    @ExcelProperty(value = "用户状态", converter = EnableStatusConverter.class)
     private EnableStatus userStatus;
 
     /**
-     * 二次认证
+     * mfa
      */
     private String mfa;
 
     /**
+     * 是否删除
+     */
+    @TableLogic
+    private Integer isDelete;
+
+    /**
      * 备注
      */
-    @ExcelProperty("备注")
     private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 }

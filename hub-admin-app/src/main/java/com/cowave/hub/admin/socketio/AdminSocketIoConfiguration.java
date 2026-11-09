@@ -32,7 +32,7 @@ public class AdminSocketIoConfiguration {
     private final GetNoticeCountEvent getNoticeCountEvent;
 
     @PostConstruct
-    public void init(){
+    public void init() {
         socketIoHelper.registerConnectListener(SPACE_NOTICE);
         socketIoHelper.registerDisconnectListener(SPACE_NOTICE);
         socketIoHelper.registerDataListener(SPACE_NOTICE, EVENT_CLIENT_NOTICE_COUNT, Object.class, getNoticeCountEvent);

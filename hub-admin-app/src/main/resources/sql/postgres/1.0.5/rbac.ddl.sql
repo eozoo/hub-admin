@@ -6,10 +6,7 @@ create table sys_dept
     tenant_id   int4 not null,
     dept_code   character varying(64),
     dept_type   character varying(64),
-    dept_status int2 not null default 1,
-    dept_order  int4 not null default 0,
     dept_name   character varying(128),
-    dept_short  character varying(64),
     dept_addr   character varying(512),
     dept_phone  character varying(64),
     remark      character varying(200),
@@ -24,10 +21,7 @@ comment on column sys_dept.dept_id is '部门id';
 comment on column sys_dept.tenant_id is '租户id';
 comment on column sys_dept.dept_code is '部门编码';
 comment on column sys_dept.dept_type is '部门类型';
-comment on column sys_dept.dept_status is '部门状态 1启用 2停用';
-comment on column sys_dept.dept_order is '部门排序';
 comment on column sys_dept.dept_name is '部门名称';
-comment on column sys_dept.dept_short is '部门简称';
 comment on column sys_dept.dept_addr is '部门地址';
 comment on column sys_dept.dept_phone is '部门电话';
 comment on column sys_dept.remark is '备注';
@@ -69,6 +63,7 @@ create table sys_post
     update_by   character varying(64),
     update_time timestamptz
 );
+create unique index sys_post_code_uq on sys_post(tenant_id, post_code);
 comment on table sys_post is '岗位信息';
 comment on column sys_post.post_id is '岗位id';
 comment on column sys_post.post_code is '岗位编码';
@@ -92,6 +87,7 @@ create table sys_post_diagram
     relation_type character varying(32) not null default 'hierarchy',
     constraint sys_post_diagram_pkey primary key (post_id, parent_id, relation_type)
 );
+create unique index sys_post_hierarchy_uq on sys_post_diagram(tenant_id, post_id) where relation_type = 'hierarchy';
 comment on table sys_post_diagram is '岗位关系';
 comment on column sys_post_diagram.parent_id is '上级岗位id';
 comment on column sys_post_diagram.post_id is '岗位id';
@@ -109,6 +105,7 @@ create table sys_dept_post
     constraint sys_dept_post_pkey primary key (dept_id, post_id)
 );
 create index sys_dept_post_tenant on sys_dept_post(tenant_id);
+create unique index sys_dept_default_post_uq on sys_dept_post(tenant_id, dept_id) where is_default = 1;
 comment on table sys_dept_post is '部门岗位';
 comment on column sys_dept_post.tenant_id is '租户id';
 comment on column sys_dept_post.dept_id is '部门id';
@@ -142,7 +139,7 @@ create unique index sys_user_user_account on sys_user(user_account);
 comment on table sys_user is '用户信息，仅允许停用或注销，不物理删除';
 comment on column sys_user.user_id is '用户id';
 comment on column sys_user.user_name is '用户名称';
-comment on column sys_user.user_nick is '用户昵称';
+comment on column sys_user.user_nick is '用户花名';
 comment on column sys_user.user_account is '用户账号';
 comment on column sys_user.user_type is '账号类型：1虚拟账号 2运营账号 3普通账号';
 comment on column sys_user.user_sex is '用户性别';
@@ -291,7 +288,6 @@ create table sys_menu
     menu_id      serial primary key,
     parent_id    int4                           default 0,
     tenant_id    int4                  not null,
-    menu_module  character varying(64),
     menu_name    character varying(64) not null,
     menu_order   integer                        default 0,
     menu_permit  character varying(255),
@@ -312,11 +308,12 @@ create table sys_menu
     update_by    character varying(64),
     update_time  timestamptz
 );
+create index sys_menu_tenant_parent on sys_menu(tenant_id, parent_id);
+create index sys_menu_tenant_permit on sys_menu(tenant_id, menu_permit);
 comment on table sys_menu is '菜单信息';
 comment on column sys_menu.menu_id is '菜单id';
 comment on column sys_menu.parent_id is '父菜单id';
 comment on column sys_menu.tenant_id is '租户id';
-comment on column sys_menu.menu_module is '所属模块编码';
 comment on column sys_menu.menu_name is '菜单名称';
 comment on column sys_menu.menu_order is '菜单顺序';
 comment on column sys_menu.menu_permit is '权限标识';
@@ -361,8 +358,6 @@ create table sys_scope
     scope_id      serial primary key,
     tenant_id     int4 not null,
     scope_name    character varying(255),
-    scope_module  character varying(64),
-    scope_status  int2  default 1,
     scope_content jsonb default '{}',
     remark        varchar(200),
     create_by     character varying(64),
@@ -374,12 +369,25 @@ comment on table sys_scope is '数据权限';
 comment on column sys_scope.scope_id is '权限id';
 comment on column sys_scope.tenant_id is '租户id';
 comment on column sys_scope.scope_name is '权限名称';
-comment on column sys_scope.scope_module is '权限模块';
-comment on column sys_scope.scope_status is '权限状态';
 comment on column sys_scope.scope_content is '权限规则';
 comment on column sys_scope.remark is '备注';
 
--- 15.LDAP配置
+-- 15.数据权限适用菜单
+drop table if exists sys_scope_menu;
+create table sys_scope_menu
+(
+    tenant_id int4 not null,
+    scope_id  int4 not null,
+    menu_id   int4 not null,
+    primary key (scope_id, menu_id)
+);
+create index sys_scope_menu_tenant on sys_scope_menu(tenant_id, menu_id);
+comment on table sys_scope_menu is '数据权限适用菜单';
+comment on column sys_scope_menu.tenant_id is '租户id';
+comment on column sys_scope_menu.scope_id is '数据权限id';
+comment on column sys_scope_menu.menu_id is '适用目录或菜单id，包含下级操作';
+
+-- 16.LDAP配置
 drop table if exists sys_auth_ldap;
 create table sys_auth_ldap
 (
@@ -432,7 +440,7 @@ comment on column sys_auth_ldap.create_time is '创建时间';
 comment on column sys_auth_ldap.update_by is '更新人';
 comment on column sys_auth_ldap.update_time is '更新时间';
 
--- 16.认证提供方
+-- 17.认证提供方
 drop table if exists sys_auth_provider;
 create table sys_auth_provider
 (
@@ -485,7 +493,7 @@ comment on column sys_auth_provider.create_time is '创建时间';
 comment on column sys_auth_provider.update_by is '更新人';
 comment on column sys_auth_provider.update_time is '更新时间';
 
--- 17.用户外部身份
+-- 18.用户外部身份
 drop table if exists sys_auth_identity;
 create table sys_auth_identity
 (
@@ -541,7 +549,7 @@ comment on column sys_auth_identity.last_sync_time is '最近同步时间';
 comment on column sys_auth_identity.create_time is '创建时间';
 comment on column sys_auth_identity.update_time is '更新时间';
 
--- 18.认证应用
+-- 19.认证应用
 drop table if exists sys_auth_app;
 create table sys_auth_app
 (
@@ -586,7 +594,7 @@ comment on column sys_auth_app.create_time is '创建时间';
 comment on column sys_auth_app.update_by is '更新人';
 comment on column sys_auth_app.update_time is '更新时间';
 
--- 19.认证应用菜单
+-- 20.认证应用菜单
 drop table if exists sys_auth_app_menu;
 create table sys_auth_app_menu
 (
@@ -639,7 +647,7 @@ comment on column sys_auth_app_menu.create_time is '创建时间';
 comment on column sys_auth_app_menu.update_by is '更新人';
 comment on column sys_auth_app_menu.update_time is '更新时间';
 
--- 20.角色授权应用
+-- 21.角色授权应用
 drop table if exists sys_role_app;
 create table sys_role_app
 (
@@ -653,7 +661,7 @@ comment on column sys_role_app.tenant_id is '租户id';
 comment on column sys_role_app.role_id is '角色id';
 comment on column sys_role_app.app_id is '应用id';
 
--- 21.角色授权应用菜单
+-- 22.角色授权应用菜单
 drop table if exists sys_role_app_menu;
 create table sys_role_app_menu
 (
@@ -669,7 +677,7 @@ comment on column sys_role_app_menu.role_id is '角色id';
 comment on column sys_role_app_menu.app_id is '应用id';
 comment on column sys_role_app_menu.menu_id is '菜单id';
 
--- 22.用户ApiToken
+-- 23.用户ApiToken
 drop table if exists sys_user_token;
 create table sys_user_token
 (
@@ -679,6 +687,7 @@ create table sys_user_token
     token_name   character varying(128)  not null,
     token_value  character varying(1024) not null,
     token_status int2                    not null default 1,
+    permission_changed int2 not null default 0,
     expire_time  timestamptz,
     ip_rule      character varying(512),
     create_by    character varying(64),
@@ -694,6 +703,7 @@ comment on column sys_user_token.user_id is '用户id';
 comment on column sys_user_token.token_name is '令牌名称';
 comment on column sys_user_token.token_value is '令牌值';
 comment on column sys_user_token.token_status is '令牌状态 1启用 0停用';
+comment on column sys_user_token.permission_changed is '权限配置已变更标记';
 comment on column sys_user_token.expire_time is '到期时间';
 comment on column sys_user_token.ip_rule is 'IP访问限制，支持多个CIDR';
 comment on column sys_user_token.create_by is '创建人';
@@ -701,7 +711,7 @@ comment on column sys_user_token.create_time is '创建时间';
 comment on column sys_user_token.update_by is '更新人';
 comment on column sys_user_token.update_time is '更新时间';
 
--- 23.用户ApiToken权限
+-- 24.用户ApiToken权限
 drop table if exists sys_user_token_menu;
 create table sys_user_token_menu
 (

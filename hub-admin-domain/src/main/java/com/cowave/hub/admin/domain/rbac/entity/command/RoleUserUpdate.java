@@ -12,12 +12,13 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import java.util.List;
+import java.util.Set;
 
 /**
  * @author shanhuiming
@@ -30,11 +31,13 @@ public class RoleUserUpdate {
      * 角色id
      */
     @NotNull(message = "{admin.role.id.null}")
+    @Positive
     private Integer roleId;
 
     /**
-     * 用户id列表
+     * 用户id集合
      */
     @NotEmpty(message = "{admin.user.ids.null}")
-    private List<Integer> userIds;
+    private Set<@NotNull @Positive Integer> userIds;
+
 }

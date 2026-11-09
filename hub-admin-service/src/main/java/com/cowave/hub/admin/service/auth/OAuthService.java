@@ -21,7 +21,7 @@ import com.cowave.hub.admin.domain.auth.entity.vo.IdentityBindingVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.LoginVo;
 import com.cowave.hub.admin.domain.auth.entity.vo.OAuthUserVo;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 
 /**
  * @author shanhuiming
@@ -56,7 +56,7 @@ public interface OAuthService {
     /**
      * 修改授权服务配置
      */
-    void editOauth(ProviderCode providerCode, OAuthConfigUpdate oauthConfig);
+    void updateOauth(ProviderCode providerCode, OAuthConfigUpdate oauthConfig);
 
     /**
      * 用户列表

@@ -5,29 +5,28 @@
 **物理文件与宿主关联分离，附件访问遵循宿主的可见范围。** 同一文件可由多个关联复用；删除一个关联不能影响其他引用。
 
 - 文件共享复用范围为租户内；跨租户接收系统消息、全局用户头像等属于业务授权，不是通用文件分享。
-- 公告、意见反馈正文及评论中的附件强制私有。图片、视频统一兑换地址，不在正文保存公开 MD5 地址或临时签名 URL。
-- 数据库与对象存储没有分布式事务，文件操作失败的补偿需要单独处理。
+- 公告、意见及评论正文附件强制私有，图片、视频使用关联访问标识兑换临时地址。
 
 ## 数据模型
 
 | 表/标识 | 含义 |
 |---|---|
-| `sys_attach.attach_id` | 物理文件主键；保存来源租户、文件名、类型、大小、MD5、存储类型、桶名及路径，不逻辑删除 |
+| `sys_attach.attach_id` | 物理文件主键；保存来源租户、文件名、类型、大小、MD5、存储类型、桶名及路径 |
 | `sys_attach_owner.id` | 业务关联主键；保存 attach_id、关联租户、模块、宿主、附件类型、名称、私有标记、排序、删除标记及到期时间 |
 | `owner_module`、`owner_id`、`attach_type` | 业务模块、宿主编号和用途；由调用方提供，owner_id 为空表示临时上传 |
-| `access_key` | 每条关联唯一的随机 UUID，用于兑换地址，不替代数据库主键 |
-| `AttachPto`、`AttachVo` | 关联与文件的查询结果；业务持有的 id、logoOwnerId、ownerAttachIds 都是关联 ID |
+| `access_key` | 每条关联唯一的随机 UUID，用于兑换地址 |
+| `AttachDto`、`AttachVo` | 关联与文件的查询结果；业务持有的 id、logoOwnerId、ownerAttachIds 都是关联 ID |
 
 `is_private` 默认 1，公开性属于关联而非物理文件。共享同一文件不等于共享权限。
 
 ## 上传与绑定
 
-1. 校验文件、名称；Logo、头像、图片进一步验证实际图片内容及 5MB 上限。
+1. 校验文件、名称；Logo、头像、图片进一步验证实际图片内容及 5MB 上限。公告、意见及评论正文媒体上传必须是私有临时关联，宿主只能在保存业务内容时绑定。
 2. 计算 MD5，按来源租户与 MD5 复用文件；每次上传均创建独立关联及 access_key。
-3. 先保存元数据与关联，再写入新文件。当前使用 MinIO，桶名为不可变租户编码，路径由年月与 UUID 组成。
+3. 先保存元数据与关联，再写入新文件。MinIO 桶名取不可变租户编码，路径由年月与 UUID 组成。
 4. 保存业务内容时显式绑定附件，再清理未保留的关联。绑定校验模块、用途和归属：临时关联仅上传者可绑定，已绑定关联只能保留原宿主。
 
-绑定使用原宿主条件更新，防止并发换绑。已有附件可随宿主跨租户保留，新引用仍按上传来源和业务规则校验。
+绑定使用原宿主条件更新，防止并发换绑。宿主跨租户访问不改变附件来源租户；新增引用仍须校验上传来源与绑定权限。
 
 ## 访问规则
 
@@ -39,7 +38,7 @@
 | 临时正文附件 | 仅上传者可访问 |
 | 公告附件 | 发布者、当前租户管理员可访问公告管理范围；已发布内容按消息可见范围判断，系统消息接收者可跨租户访问 |
 | 意见反馈附件 | 问题须未删除；评论附件还要求评论未删除且为普通评论，当前在线租户不限制全局问题访问 |
-| 用户头像、租户 Logo | 允许登录用户跨租户展示，不等于匿名公开 |
+| 用户头像、租户 Logo | 登录用户可跨租户读取 |
 | 其他附件 | 限关联所属租户 |
 
 宿主权限通过后，按**附件关联的来源租户**读取文件，不能用当前在线租户替代。消息授权一次判断管理范围与收件范围，见 [消息设计](design-notice.md)。
@@ -51,7 +50,7 @@
 | 操作 | 处理 |
 |---|---|
 | 文件管理删除 | 逻辑删除当前租户的关联，保留文件 |
-| 清理宿主关联、保留指定数量 | 逻辑删除未保留关联 |
+| 清理宿主关联并保留指定关联 | 逻辑删除未保留关联 |
 | 编辑正文移除媒体 | 物理删除对应关联；没有任何引用时删除文件元数据和存储对象 |
 | 逻辑删除问题或评论 | 保留附件关联，访问由宿主可见性阻断 |
 
@@ -62,14 +61,13 @@
 - 用户头像：绑定全局用户账号，写回 sys_user.user_avatar 稳定兑换路径，保留最近三条关联。
 - 租户 Logo：绑定租户 ID，写回 sys_tenant.tenant_logo；初始化可使用公共静态资源，上传后替换为稳定兑换路径。
 - 富文本：data-owner-id 仅标记附件关联；保存时清理客户端 access key 与关联媒体直链，查询时按真实关联回填 data-access-key。
-- 分页按附件关联返回，不批量查询宿主姓名。
 
 ## 实现边界
 
-- 没有通用跨租户分享、完整回收站恢复、孤立对象补偿或存储事务。
+- 通用跨租户分享、回收站恢复和孤立对象补偿尚未实现。
 - expire_time 已存储，主要查询尚未统一执行到期过滤，也没有自动回收任务。
 
 ## 实现定位
 
-- [附件服务](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/sys/impl/SysAttachServiceImpl.java)、[附件领域](../hub-admin-domain/src/main/java/com/cowave/hub/admin/domain/sys/biz/impl/SysAttachBizImpl.java)。
-- [附件 Dao](../hub-admin-infra/src/main/java/com/cowave/hub/admin/infra/sys/dao/SysAttachDao.java)、[sys.ddl.sql](../hub-admin-app/src/main/resources/sql/postgres/1.0.5/sys.ddl.sql)。
+- [附件服务](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/sys/impl/AttachServiceImpl.java)、[附件领域](../hub-admin-domain/src/main/java/com/cowave/hub/admin/domain/sys/biz/impl/AttachBizImpl.java)。
+- [附件 Dao](../hub-admin-infra/src/main/java/com/cowave/hub/admin/infra/sys/dao/AttachDao.java)、[sys.ddl.sql](../hub-admin-app/src/main/resources/sql/postgres/1.0.5/sys.ddl.sql)。

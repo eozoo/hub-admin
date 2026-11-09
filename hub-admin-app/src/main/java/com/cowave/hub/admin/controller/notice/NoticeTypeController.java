@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.controller.notice;
 
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeType;
@@ -10,10 +22,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import com.cowave.zoo.framework.access.operation.Operation;
+import static com.cowave.hub.admin.domain.sys.enums.OpAction.CREATE;
+import static com.cowave.hub.admin.domain.sys.enums.OpAction.DELETE;
+import static com.cowave.hub.admin.domain.sys.enums.OpAction.EDIT;
+import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM;
+import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM_NOTICE;
 
 /**
  * 消息类型
  *
+ * @order 23
  * @author shanhuiming
  */
 @Validated
@@ -41,6 +60,7 @@ public class NoticeTypeController {
     /**
      * 新增
      */
+    @Operation(module = SYSTEM, type = SYSTEM_NOTICE, action = CREATE, desc = "新增消息类型")
     @PreAuthorize("@permits.hasPermit('sys:notice:type:create')")
     @PostMapping
     public Response<Void> create(@Validated @RequestBody NoticeTypeCreate typeCreate) {
@@ -51,7 +71,8 @@ public class NoticeTypeController {
     /**
      * 修改
      */
-    @PreAuthorize("@permits.hasPermit('sys:notice:type:edit')")
+    @Operation(module = SYSTEM, type = SYSTEM_NOTICE, action = EDIT, desc = "修改消息类型")
+    @PreAuthorize("@permits.hasPermit('sys:notice:type:update')")
     @PatchMapping
     public Response<Void> update(@Validated @RequestBody NoticeTypeUpdate typeUpdate) {
         typeService.update(typeUpdate);
@@ -63,6 +84,7 @@ public class NoticeTypeController {
      *
      * @param id 类型id
      */
+    @Operation(module = SYSTEM, type = SYSTEM_NOTICE, action = DELETE, desc = "删除消息类型")
     @PreAuthorize("@permits.hasPermit('sys:notice:type:delete')")
     @DeleteMapping("/{id}")
     public Response<Void> delete(@PathVariable @Positive Long id) {

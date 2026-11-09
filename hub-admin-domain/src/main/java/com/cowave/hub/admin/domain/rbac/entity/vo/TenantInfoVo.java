@@ -15,6 +15,7 @@ package com.cowave.hub.admin.domain.rbac.entity.vo;
 import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.beans.BeanUtils;
 
 /**
  * @author shanhuiming
@@ -24,12 +25,13 @@ import lombok.Setter;
 public class TenantInfoVo extends SysTenant {
 
     /**
-     * 租户图标
+     * Logo附件关联ID
      */
-    private String logo;
+    private Long logoOwnerId;
 
-    /**
-     * 图标附件id
-     */
-    private Long attachId;
+    public static TenantInfoVo fromTenant(SysTenant tenant) {
+        TenantInfoVo vo = new TenantInfoVo();
+        BeanUtils.copyProperties(tenant, vo);
+        return vo;
+    }
 }

@@ -12,24 +12,17 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
 
 /**
+ * 岗位关系
+ *
  * @author shanhuiming
  */
-@AllArgsConstructor
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysPostDiagram {
-
-    /**
-     * 岗位id
-     */
-    private Integer postId;
 
     /**
      * 上级岗位id
@@ -37,7 +30,17 @@ public class SysPostDiagram {
     private Integer parentId;
 
     /**
+     * 岗位id
+     */
+    private Integer postId;
+
+    /**
      * 租户id
      */
-    private String tenantId;
+    private Integer tenantId;
+
+    /**
+     * 岗位关系类型，默认层级关系
+     */
+    private String relationType;
 }

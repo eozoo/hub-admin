@@ -12,247 +12,191 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.annotation.write.style.ColumnWidth;
-import com.alibaba.excel.annotation.write.style.ContentStyle;
-import com.alibaba.excel.annotation.write.style.HeadFontStyle;
-import com.alibaba.excel.annotation.write.style.HeadRowHeight;
-import com.alibaba.excel.enums.poi.HorizontalAlignmentEnum;
-import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac.enums.converter.EnableStatusConverter;
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
-import com.cowave.hub.admin.domain.rbac.enums.converter.YesNoConverter;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 
-import jakarta.validation.constraints.NotBlank;
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
-
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.YES;
+import java.util.Objects;
 
 /**
+ * 菜单信息
+ *
  * @author shanhuiming
  */
-@ExcelIgnoreUnannotated
-@HeadRowHeight(20)
-@HeadFontStyle(fontHeightInPoints = 10)
-@ContentStyle(horizontalAlignment = HorizontalAlignmentEnum.LEFT)
 @Getter
 @Setter
-public class SysMenu implements AccessInfoSetter {
-
-    /**
-     * 上级菜单id
-     */
-    @ExcelProperty("上级菜单编号")
-    private Integer parentId;
+public class SysMenu {
 
     /**
      * 菜单id
      */
     @TableId(type = IdType.AUTO)
-    @ExcelProperty("菜单编号")
     private Integer menuId;
 
-	/**
+    /**
+     * 父菜单id
+     */
+    private Integer parentId;
+
+    /**
      * 租户id
      */
-    private String tenantId;
-
-	/**
-	 * 菜单模块
-	 */
-	private String menuModule;
+    private Integer tenantId;
 
     /**
      * 菜单名称
      */
-    @NotBlank(message = "{admin.menu.name.null}")
-	@ExcelProperty("菜单名称")
     private String menuName;
 
     /**
-     * 菜单状态
+     * 菜单顺序
      */
-    @ExcelProperty(value = "菜单状态", converter = EnableStatusConverter.class)
-    private EnableStatus menuStatus;
-
-    /**
-     * 菜单排序
-     */
-    @ExcelProperty("菜单排序")
     private Integer menuOrder;
 
     /**
-     * 菜单类型
+     * 权限标识
      */
-    @NotBlank(message = "{admin.menu.type.null}")
-	@ExcelProperty("菜单类型")
-    private String menuType;
+    private String menuPermit;
 
     /**
-     * 菜单路由
+     * 菜单路径
      */
-    @ColumnWidth(30)
-	@ExcelProperty("菜单路由")
     private String menuPath;
 
     /**
-     * 路由参数
+     * 路径参数
      */
-    @ExcelProperty("路由参数")
     private String menuParam;
+
+    /**
+     * 菜单类型：M:目录 C:菜单 B:按钮
+     */
+    private String menuType;
 
     /**
      * 菜单图标
      */
-    @ExcelProperty("菜单图标")
     private String menuIcon;
-
-    /**
-     * 菜单权限符
-     */
-    @ColumnWidth(30)
-	@ExcelProperty("权限符")
-    private String menuPermit;
 
     /**
      * 组件路径
      */
-    @ColumnWidth(30)
-	@ExcelProperty("组件路径")
     private String component;
 
     /**
-     * 是否内部链接
+     * 菜单状态
      */
-    @ExcelProperty(value = "是否内部链接", converter = YesNoConverter.class)
-    private YesNo isFrame;
+    private EnableStatus menuStatus;
 
     /**
-     * 是否缓存
+     * 是否内部链接 1是 0否
      */
-    @ExcelProperty(value = "是否缓存", converter = YesNoConverter.class)
-    private YesNo isCache;
+    private Integer isFrame;
 
     /**
-     * 是否显示
+     * 是否缓存 1是 0否
      */
-    @ExcelProperty(value = "是否显示", converter = YesNoConverter.class)
-    private YesNo isVisible;
+    private Integer isCache;
 
     /**
-     * 是否受保护
+     * 是否显示 1是 0否
      */
-    @ExcelProperty(value = "是否受保护的", converter = YesNoConverter.class)
-    private YesNo isProtected;
+    private Integer isVisible;
+
+    /**
+     * 是否受保护的菜单 1是 0否
+     */
+    private Integer isProtected;
+
+    /**
+     * 是否新租户模板数据 1是 0否，仅系统租户有效，复制后置0
+     */
+    private Integer isTemplate;
 
     /**
      * 备注
      */
-    @ExcelProperty("备注")
     private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 
-    /**
-	 * 子菜单
-	 */
-    @TableField(exist = false)
-	private List<SysMenu> children = new ArrayList<>();
+    public boolean ifInnerLink() {
+        return Objects.equals(isFrame, 1)
+                && StringUtils.startsWithAny(menuPath, "http://", "https://");
+    }
 
-    /**
-	 * 是否为内链组件
-	 */
-	public boolean ifInnerLink() {
-		return YES == isFrame && StringUtils.startsWithAny(menuPath, "http://", "https://");
-	}
+    public boolean ifMenuFrame() {
+        return Objects.equals(parentId, 0)
+                && "C".equals(menuType)
+                && Objects.equals(isFrame, 1);
+    }
 
-	/**
-	 * 是否为菜单内部跳转
-	 */
-	public boolean ifMenuFrame(){
-		return parentId == 0L && "C".equals(menuType) && YES == isFrame;
-	}
+    public boolean ifParentView() {
+        return !Objects.equals(parentId, 0) && "M".equals(menuType);
+    }
 
-	/**
-	 * 是否为parent_view组件
-	 */
-	public boolean ifParentView() {
-		return parentId != 0L && "M".equals(menuType);
-	}
+    public String routeName() {
+        return ifMenuFrame() ? "" : StringUtils.capitalize(menuPath);
+    }
 
-	/**
-	 * 路由名称
-	 */
-	public String routeName() {
-		String routerName = StringUtils.capitalize(menuPath);
-		if (ifMenuFrame()) {
-			routerName = "";
-		}
-		return routerName;
-	}
+    public String routePath() {
+        String routePath = menuPath;
+        if (!Objects.equals(parentId, 0) && ifInnerLink()) {
+            routePath = StringUtils.removeStart(routePath, "http://");
+            routePath = StringUtils.removeStart(routePath, "https://");
+        }
+        if (Objects.equals(parentId, 0)
+                && "M".equals(menuType)
+                && Objects.equals(isFrame, 1)) {
+            routePath = "/" + menuPath;
+        } else if (ifMenuFrame()) {
+            routePath = "/";
+        }
+        return routePath;
+    }
 
-	/**
-	 * 路由地址
-	 */
-	public String routePath() {
-		String routerPath = menuPath;
-		// 内链打开外网方式
-		if (parentId != 0L && ifInnerLink()) {
-			routerPath = routerPath.replace("http://", "");
-			routerPath = routerPath.replace("https://", "");
-		}
-		// 非外链并且是一级目录
-		if (parentId == 0L && "M".equals(menuType) && YES == isFrame) {
-			routerPath = "/" + menuPath;
-		} else if (ifMenuFrame()) {
-			routerPath = "/";
-		}
-		return routerPath;
-	}
-
-	/**
-	 * 路由组件
-	 */
-	public String routeComponent() {
-		String routeComponent = "Layout";
-		if (StringUtils.isNotEmpty(component) && !ifMenuFrame()) {
-			routeComponent = component;
-		} else if (StringUtils.isEmpty(component) && parentId != 0L && ifInnerLink()) {
-			routeComponent = "InnerLink";
-		} else if (StringUtils.isEmpty(component) && ifParentView()) {
-			routeComponent = "ParentView";
-		}
-		return routeComponent;
-	}
+    public String routeComponent() {
+        if (StringUtils.isNotEmpty(component) && !ifMenuFrame()) {
+            return component;
+        }
+        if (StringUtils.isEmpty(component) && !Objects.equals(parentId, 0) && ifInnerLink()) {
+            return "InnerLink";
+        }
+        if (StringUtils.isEmpty(component) && ifParentView()) {
+            return "ParentView";
+        }
+        return "Layout";
+    }
 }

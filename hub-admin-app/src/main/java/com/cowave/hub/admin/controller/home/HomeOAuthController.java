@@ -15,7 +15,7 @@ package com.cowave.hub.admin.controller.home;
 import com.cowave.zoo.framework.access.annotation.AnonymousGetMapping;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
 import com.cowave.zoo.http.client.response.Response;
-import com.cowave.hub.admin.domain.home.entity.vo.HubOAuthVo;
+import com.cowave.hub.admin.rpc.proto.entity.auth.OAuthEntry;
 import com.cowave.hub.admin.service.home.HomeOAuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * Home三方授权服务
- * @order 27
+ * @order 36
  * @author shanhuiming
  */
 @RequiredArgsConstructor
@@ -35,14 +35,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/home/oauth")
 public class HomeOAuthController {
-
     private final HomeOAuthService homeOauthService;
 
     /**
      * 三方授权方式列表
      */
     @AnonymousGetMapping("/list")
-    public Response<List<HubOAuthVo>> oauthList(@RequestParam("tenantId") String tenantId) {
+    public Response<List<OAuthEntry>> oauthList(@RequestParam("tenantId") String tenantId) {
         return Response.success(homeOauthService.oauthList(tenantId));
     }
 

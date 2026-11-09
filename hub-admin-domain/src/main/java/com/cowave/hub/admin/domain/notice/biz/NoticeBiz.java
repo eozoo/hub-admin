@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.domain.notice.biz;
 
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
@@ -6,7 +18,7 @@ import com.cowave.hub.admin.domain.notice.entity.SysNoticeTypeChannel;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeMsg;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeComment;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeReaction;
-import com.cowave.hub.admin.domain.rbac2.entity.pto.UserNamePto;
+import com.cowave.hub.admin.domain.rbac.entity.dto.UserNameDto;
 
 import java.util.Date;
 import java.util.List;
@@ -29,12 +41,12 @@ public interface NoticeBiz {
     /**
      * 修改
      */
-    void edit(SysNotice notice);
+    void update(SysNotice notice);
 
     /**
      * 发布
      */
-    List<UserNamePto> publish(SysNotice notice, String publishUser, Date publishTime);
+    List<UserNameDto> publish(SysNotice notice, String publishUser, Date publishTime);
 
     /**
      * 互动开关
@@ -74,7 +86,7 @@ public interface NoticeBiz {
     /**
      * 保存消息和接收记录
      */
-    void saveMessage(SysNotice notice, List<SysNoticeMsg> messages);
+    boolean saveMessage(SysNotice notice, List<SysNoticeMsg> messages);
 
     /**
      * 开始重试

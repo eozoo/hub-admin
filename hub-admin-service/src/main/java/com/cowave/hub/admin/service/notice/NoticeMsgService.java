@@ -1,9 +1,21 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.notice;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeReaction;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeCommentCreate;
-import com.cowave.hub.admin.domain.notice.entity.pto.NoticeMsgPto;
+import com.cowave.hub.admin.domain.notice.entity.dto.NoticeMsgDto;
 import com.cowave.hub.admin.domain.notice.entity.query.NoticeMsgQuery;
 import com.cowave.hub.admin.domain.notice.entity.vo.NoticeCommentVo;
 import com.cowave.hub.admin.domain.notice.entity.vo.NoticeMsgVo;
@@ -20,7 +32,7 @@ public interface NoticeMsgService {
     /**
      * 消息列表
      */
-    Page<NoticeMsgPto> msgList(NoticeMsgQuery query, long pageIndex, long pageSize);
+    Page<NoticeMsgDto> msgList(NoticeMsgQuery query, long pageIndex, long pageSize);
 
     /**
      * 消息详情

@@ -15,11 +15,11 @@ package com.cowave.hub.admin.service.auth.support;
 import cn.hutool.core.util.IdUtil;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthProvider;
 import com.cowave.hub.admin.domain.auth.entity.vo.CaptchaVo;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
+import com.cowave.hub.admin.domain.auth.repository.facade.AuthRepositoryFacade;
 import com.cowave.hub.admin.domain.notice.entity.bo.NoticeDispatchResult;
 import com.cowave.hub.admin.domain.notice.entity.bo.NoticeRecipientBo;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
-import com.cowave.hub.admin.domain.sys.repository.facade.SysConfigRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.repository.facade.ConfigRepositoryFacade;
 import com.cowave.hub.admin.service.notice.support.NoticeDispatcher;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.helper.redis.RedisHelper;
@@ -61,8 +61,8 @@ public class CaptchaService {
     private final RedisHelper redisHelper;
     private final NoticeDispatcher noticeDispatcher;
     private final SecureRandom random = new SecureRandom();
-    private final SysAuthRepositoryFacade authRepositoryFacade;
-    private final SysConfigRepositoryFacade configRepositoryFacade;
+    private final AuthRepositoryFacade authRepositoryFacade;
+    private final ConfigRepositoryFacade configRepositoryFacade;
 
     @Resource(name = "captchaProducer")
     private Producer captchaProducer;
@@ -102,7 +102,7 @@ public class CaptchaService {
         return new CaptchaVo(uuid, Base64.getEncoder().encodeToString(os.toByteArray()), true, registerOnOff, oauthUrls);
     }
 
-    public void validCaptcha(String captchaId, String captcha){
+    public void validCaptcha(String captchaId, String captcha) {
         boolean captchaOnOff = configRepositoryFacade.queryConfigValue(null, "hub.captchaOnOff");
         if(captchaOnOff){
             String stub = redisHelper.getValueAndDelete(AUTH_CAPTCHA.formatted(captchaId));
@@ -140,7 +140,7 @@ public class CaptchaService {
         }
     }
 
-    public void validEmail(String email, String captcha){
+    public void validEmail(String email, String captcha) {
         String stub = redisHelper.getValueAndDelete(AUTH_EMAIL_CAPTCHA.formatted(email));
         HttpAsserts.notNull(stub, BAD_REQUEST, "{admin.captcha.expired}");
         HttpAsserts.equals(stub, captcha, BAD_REQUEST, "{admin.captcha.failed}");

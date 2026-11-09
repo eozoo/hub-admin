@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.query;
 
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,7 +23,14 @@ import lombok.Setter;
 @Setter
 public class RoleQuery {
 
-    private String roleCode;
+    /**
+     * 角色名称或编码关键词
+     */
+    private String keyword;
 
-    private String roleName;
+    /**
+     * 角色状态
+     */
+    private EnableStatus roleStatus;
+
 }

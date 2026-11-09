@@ -12,10 +12,12 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.cowave.zoo.framework.access.security.AccessInfoSetter;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
@@ -25,27 +27,25 @@ import java.util.Date;
 import java.util.Map;
 
 /**
+ * 数据权限
+ *
  * @author shanhuiming
  */
 @Getter
 @Setter
 @TableName(autoResultMap = true)
-public class SysScope implements AccessInfoSetter {
+public class SysScope {
 
     /**
      * 权限id
      */
+    @TableId(type = IdType.AUTO)
     private Integer scopeId;
 
     /**
      * 租户id
      */
-    private String tenantId;
-
-    /**
-     * 权限模块
-     */
-    private String scopeModule;
+    private Integer tenantId;
 
     /**
      * 权限名称
@@ -53,12 +53,7 @@ public class SysScope implements AccessInfoSetter {
     private String scopeName;
 
     /**
-     * 权限状态
-     */
-    private Integer scopeStatus;
-
-    /**
-     * 权限内容
+     * 权限规则
      */
     @TableField(typeHandler = JsonObjectHandler.class)
     private Map<String, Object> scopeContent;
@@ -66,29 +61,31 @@ public class SysScope implements AccessInfoSetter {
     /**
      * 备注
      */
-    @ExcelProperty("备注")
     private String remark;
 
     /**
      * 创建人
      */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private String createBy;
 
     /**
      * 创建时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Date createTime;
 
     /**
      * 更新人
      */
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
 
     /**
      * 更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
+    @TableField(fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
-
 }

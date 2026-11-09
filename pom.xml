@@ -9,7 +9,7 @@
 
 	<groupId>com.cowave.hub</groupId>
 	<artifactId>hub-admin</artifactId>
-	<version>1.0.3</version>
+	<version>1.0.5</version>
 	<packaging>pom</packaging>
 
 	<name>hub-admin</name>
@@ -20,8 +20,9 @@
 		<module>hub-admin-app</module>
 		<module>hub-admin-service</module>
 		<module>hub-admin-infra</module>
-		<module>hub-admin-client</module>
 		<module>hub-admin-domain</module>
+		<module>hub-admin-rpc</module>
+		<module>hub-admin-rpc-proto</module>
 		<module>hub-test-report</module>
 	</modules>
 

@@ -12,53 +12,45 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity;
 
-import com.cowave.hub.admin.domain.rbac.enums.YesNo;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.NoArgsConstructor;
-
-import jakarta.validation.constraints.NotNull;
-
-import static com.cowave.hub.admin.domain.rbac.enums.YesNo.NO;
 
 /**
+ * 用户部门
+ *
  * @author shanhuiming
  */
-@NoArgsConstructor
 @Getter
 @Setter
 public class SysUserDept {
 
     /**
-	 * 用户id
-	 */
-	@NotNull(message = "{admin.user.id.null}")
-	private Integer userId;
+     * 租户id
+     */
+    private Integer tenantId;
 
     /**
-	 * 部门id
-	 */
-	@NotNull(message = "{admin.dept.id.null}")
-	private Integer deptId;
+     * 用户id
+     */
+    private Integer userId;
 
     /**
-	 * 岗位id
-	 */
-	private Integer postId;
+     * 部门id
+     */
+    private Integer deptId;
 
     /**
-	 * 用户默认单位
-	 */
-	private YesNo isDefault = NO;
+     * 岗位id
+     */
+    private Integer postId;
 
-	/**
-	 * 单位负责人
-	 */
-	private YesNo isLeader = NO;
+    /**
+     * 是否用户主部门
+     */
+    private Integer isPrimary;
 
-	public SysUserDept(Integer userId, Integer deptId, Integer postId){
-		this.userId = userId;
-		this.deptId = deptId;
-		this.postId = postId;
-	}
+    /**
+     * 是否部门负责人
+     */
+    private Integer isLeader;
 }

@@ -16,8 +16,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.home.entity.HubApp;
 import com.cowave.hub.admin.domain.home.entity.command.RoleAppGrant;
 import com.cowave.hub.admin.domain.home.entity.HubAppMenu;
-import com.cowave.hub.admin.domain.home.entity.vo.OAuthAppCard;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.rpc.proto.entity.auth.OAuthAppCard;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 
 import java.util.List;
 

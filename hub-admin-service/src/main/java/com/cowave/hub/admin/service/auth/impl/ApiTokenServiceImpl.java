@@ -1,16 +1,29 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.auth.impl;
 
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeUtil;
-import com.cowave.hub.admin.domain.auth.biz.SysUserTokenBiz;
+import cn.hutool.core.lang.tree.TreeNodeConfig;
+import com.cowave.hub.admin.domain.auth.biz.UserTokenBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysUserToken;
 import com.cowave.hub.admin.domain.auth.entity.SysUserTokenMenu;
 import com.cowave.hub.admin.domain.auth.entity.command.ApiTokenCreate;
 import com.cowave.hub.admin.domain.auth.entity.vo.ApiTokenVo;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysUserTokenRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.entity.pto.ApiPermitMenu;
-import com.cowave.hub.admin.domain.rbac2.entity.pto.PermitScopePto;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysMenuRepositoryFacade;
+import com.cowave.hub.admin.domain.auth.repository.facade.UserTokenRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.dto.ApiPermitMenu;
+import com.cowave.hub.admin.domain.rbac.entity.dto.PermitScopeDto;
+import com.cowave.hub.admin.domain.rbac.repository.facade.MenuRepositoryFacade;
 import com.cowave.hub.admin.service.auth.ApiTokenService;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
@@ -44,7 +57,6 @@ import java.util.stream.Collectors;
 import static com.cowave.hub.admin.domain.AdminRedisKeys.AUTH_API;
 import static com.cowave.hub.admin.domain.AdminRedisKeys.AUTH_API_CURRENT;
 import static com.cowave.hub.admin.domain.auth.enums.AuthType.API;
-import static com.cowave.hub.admin.domain.rbac.entity.pto.DiagramNode.DIAGRAM_CONFIG;
 import static com.cowave.zoo.framework.access.security.BearerTokenDelegate.*;
 import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 import static com.cowave.zoo.http.client.constants.HttpCode.FORBIDDEN;
@@ -58,14 +70,15 @@ public class ApiTokenServiceImpl implements ApiTokenService {
     private final ApplicationProperties applicationProperties;
     private final BearerTokenDelegate bearerTokenDelegate;
     private final RedisHelper redisHelper;
-    private final SysUserTokenBiz tokenBiz;
-    private final SysMenuRepositoryFacade menuRepositoryFacade;
-    private final SysUserTokenRepositoryFacade userTokenRepositoryFacade;
+    private final UserTokenBiz tokenBiz;
+    private final MenuRepositoryFacade menuRepositoryFacade;
+    private final UserTokenRepositoryFacade userTokenRepositoryFacade;
 
     @Override
     public List<Tree<Integer>> getApiTree() {
         List<ApiPermitMenu> menus = queryApiPermits();
-        return TreeUtil.build(menus, 0, DIAGRAM_CONFIG, (menu, node) -> {
+        return TreeUtil.build(menus, 0, new TreeNodeConfig()
+                .setIdKey("id").setParentIdKey("pid").setNameKey("label").setChildrenKey("children"), (menu, node) -> {
             node.setId(menu.getMenuId());
             node.setParentId(menu.getParentId());
             node.setName(menu.getMenuName());
@@ -132,9 +145,9 @@ public class ApiTokenServiceImpl implements ApiTokenService {
             }
         }
         // 申请的令牌权限
-        List<PermitScopePto> applyPermits = tokenCreate.getMenuScopes() == null ? List.of() : tokenCreate.getMenuScopes();
+        List<PermitScopeDto> applyPermits = tokenCreate.getMenuScopes() == null ? List.of() : tokenCreate.getMenuScopes();
         Map<String, Integer> selected = new LinkedHashMap<>();
-        for (PermitScopePto apply : applyPermits) {
+        for (PermitScopeDto apply : applyPermits) {
             HttpAsserts.notNull(apply, BAD_REQUEST, "{admin.auth.api.permission.invalid}");
             if (StringUtils.isBlank(apply.getPermit())) {
                 continue;

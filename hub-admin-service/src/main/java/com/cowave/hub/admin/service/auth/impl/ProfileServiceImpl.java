@@ -14,7 +14,7 @@ package com.cowave.hub.admin.service.auth.impl;
 
 import com.cowave.hub.admin.domain.sys.enums.OpModule;
 import com.cowave.hub.admin.domain.sys.enums.AttachType;
-import com.cowave.hub.admin.domain.auth.biz.SysAuthBiz;
+import com.cowave.hub.admin.domain.auth.biz.AuthBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthLdap;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthPasswd;
@@ -29,18 +29,18 @@ import com.cowave.hub.admin.domain.auth.entity.vo.UserProfileVo;
 import com.cowave.hub.admin.domain.auth.enums.PasswdAlgo;
 import com.cowave.hub.admin.domain.auth.enums.PasswdSource;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.biz.SysUserBiz;
-import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac2.entity.pto.UserDeptPto;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysDeptRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysPostRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysRoleRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
-import com.cowave.hub.admin.domain.sys.biz.SysAttachBiz;
+import com.cowave.hub.admin.domain.auth.repository.facade.AuthRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.biz.UserBiz;
+import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac.entity.dto.UserDeptDto;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.repository.facade.DeptRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.PostRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.RoleRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.TenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
+import com.cowave.hub.admin.domain.sys.biz.AttachBiz;
 import com.cowave.hub.admin.service.auth.ProfileService;
 import com.cowave.hub.admin.service.auth.support.MfaAuthVerifier;
 import com.cowave.zoo.framework.access.Access;
@@ -53,6 +53,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -71,22 +73,22 @@ import static com.cowave.zoo.http.client.constants.HttpCode.BAD_REQUEST;
 public class ProfileServiceImpl implements ProfileService {
     private final PasswordEncoder passwordEncoder;
     private final BearerTokenService bearerTokenService;
-    private final SysAttachBiz attachBiz;
-    private final SysUserBiz userBiz;
-    private final SysAuthBiz authBiz;
-    private final SysAuthRepositoryFacade authRepositoryFacade;
-    private final SysRoleRepositoryFacade roleRepositoryFacade;
-    private final SysPostRepositoryFacade postRepositoryFacade;
-    private final SysDeptRepositoryFacade deptRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysTenantRepositoryFacade tenantRepositoryFacade;
+    private final AttachBiz attachBiz;
+    private final UserBiz userBiz;
+    private final AuthBiz authBiz;
+    private final AuthRepositoryFacade authRepositoryFacade;
+    private final RoleRepositoryFacade roleRepositoryFacade;
+    private final PostRepositoryFacade postRepositoryFacade;
+    private final DeptRepositoryFacade deptRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final TenantRepositoryFacade tenantRepositoryFacade;
 
     @Override
     public UserProfileVo info() throws Exception {
         AccessUserDetails userDetails = Access.userDetails();
         // 用户信息
         Integer userId = userDetails.getUserId();
-        SysUser user = userRepositoryFacade.queryById(userId);
+        SysUser user = userRepositoryFacade.queryAccountById(userId);
         HttpAsserts.notNull(user, BAD_REQUEST, "{admin.user.not.exist}");
         // 租户信息
         Integer tenantId = userDetails.getTenantId();
@@ -95,8 +97,8 @@ public class ProfileServiceImpl implements ProfileService {
         // 角色
         List<String> roles = roleRepositoryFacade.queryRoleNames(tenantId, userId);
         // 部门岗位
-        List<UserDeptPto> userDepts = deptRepositoryFacade.queryUserDepts(tenantId, userId);
-        List<Integer> postIds = userDepts.stream().map(UserDeptPto::getPostId).filter(Objects::nonNull).distinct().toList();
+        List<UserDeptDto> userDepts = deptRepositoryFacade.queryUserDepts(tenantId, userId);
+        List<Integer> postIds = userDepts.stream().map(UserDeptDto::getPostId).filter(Objects::nonNull).distinct().toList();
         Map<Integer, String> postNames = new HashMap<>();
         if (!postIds.isEmpty()) {
             postRepositoryFacade.queryByIds(tenantId, postIds).forEach(post -> postNames.put(post.getPostId(), post.getPostName()));
@@ -106,7 +108,7 @@ public class ProfileServiceImpl implements ProfileService {
             return postName == null ? dept.getDeptName() : dept.getDeptName() + "/" + postName;
         }).distinct().sorted().toList();
         // 汇报人
-        List<String> parents = userRepositoryFacade.queryParentNames(tenantId, userId);
+        List<String> parents = userRepositoryFacade.queryMemberParentNames(tenantId, userId);
         UserProfileVo profile = new UserProfileVo();
         profile.setTenantId(tenantId);
         profile.setTenantName(tenant.getTenantName());
@@ -128,9 +130,9 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void edit(ProfileUpdate profile) throws Exception {
+    public void update(ProfileUpdate profile) throws Exception {
         Integer userId = Access.userId();
-        SysUser user = userRepositoryFacade.queryById(userId);
+        SysUser user = userRepositoryFacade.queryAccountById(userId);
         HttpAsserts.notNull(user, BAD_REQUEST, "{admin.user.not.exist}");
         user.setUserName(profile.getUserName());
         user.setUserSex(profile.getUserSex() == null ? null : profile.getUserSex().getVal());
@@ -138,7 +140,7 @@ public class ProfileServiceImpl implements ProfileService {
         user.setUserEmail(profile.getUserEmail());
         user.setUpdateBy(Access.userAccount());
         user.setUpdateTime(Access.accessTime());
-        userBiz.updateProfile(user);
+        userBiz.updateAccountProfile(user);
         attachBiz.reserveByOwner(user.getUserAccount(), OpModule.SYSTEM_USER, AttachType.AVATAR, 3, Access.userAccount(), Access.accessTime());
     }
 
@@ -164,14 +166,20 @@ public class ProfileServiceImpl implements ProfileService {
         newPasswd.setCreateBy(Access.userAccount());
         newPasswd.setCreateTime(Access.accessTime());
         authBiz.changePasswd(newPasswd);
-        // 撤销全部授权
-        bearerTokenService.revokeUserTokens(Access.userAccount());
+        // 密码提交成功后再撤销全部授权，事务回滚时保留原会话。
+        String userAccount = Access.userAccount();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                bearerTokenService.revokeUserTokens(userAccount);
+            }
+        });
     }
 
     @Override
     public MfaVo generateMfa() {
         MfaVo mfaVo = new MfaVo();
-        SysUser sysUser = userRepositoryFacade.queryById(Access.userId());
+        SysUser sysUser = userRepositoryFacade.queryAccountById(Access.userId());
         HttpAsserts.notNull(sysUser, BAD_REQUEST, "{admin.user.not.exist}");
         String mfaKey = sysUser.getMfa();
         mfaVo.setEnabled(StringUtils.isNotBlank(mfaKey));
@@ -187,7 +195,7 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void enableMfa(MfaBind mfaBind) {
-        SysUser user = userRepositoryFacade.queryById(Access.userId());
+        SysUser user = userRepositoryFacade.queryAccountById(Access.userId());
         HttpAsserts.notNull(user, BAD_REQUEST, "{admin.user.not.exist}");
         HttpAsserts.isBlank(user.getMfa(), BAD_REQUEST, "{admin.mfa.code.invalid}");
 
@@ -196,13 +204,13 @@ public class ProfileServiceImpl implements ProfileService {
         user.setMfa(mfaBind.getMfaKey());
         user.setUpdateBy(Access.userAccount());
         user.setUpdateTime(Access.accessTime());
-        userBiz.updateMfa(user);
+        userBiz.updateAccountMfa(user);
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void disableMfa(MfaDisable mfaDisable) {
-        SysUser user = userRepositoryFacade.queryById(Access.userId());
+        SysUser user = userRepositoryFacade.queryAccountById(Access.userId());
         HttpAsserts.notNull(user, BAD_REQUEST, "{admin.user.not.exist}");
         HttpAsserts.notBlank(user.getMfa(), BAD_REQUEST, "{admin.mfa.code.invalid}");
 
@@ -211,7 +219,7 @@ public class ProfileServiceImpl implements ProfileService {
         user.setMfa(null);
         user.setUpdateBy(Access.userAccount());
         user.setUpdateTime(Access.accessTime());
-        userBiz.updateMfa(user);
+        userBiz.updateAccountMfa(user);
     }
 
     @Override

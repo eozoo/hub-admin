@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.domain.notice.repository;
 
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
@@ -89,6 +101,11 @@ public interface NoticeRepository extends NoticeRepositoryFacade, IService<SysNo
     boolean updateReaction(SysNoticeReaction preReaction, NoticeReactionType reactionType, Date time);
 
     /**
+     * 取消评价
+     */
+    boolean removeReaction(SysNoticeReaction preReaction);
+
+    /**
      * 保存消息接收记录
      */
     void saveMsg(SysNoticeMsg message);
@@ -103,4 +120,9 @@ public interface NoticeRepository extends NoticeRepositoryFacade, IService<SysNo
      */
     boolean completeRetry(SysNoticeMsg message);
 
+
+    /**
+     * 按事件标识保存消息
+     */
+    boolean saveByEventId(SysNotice notice);
 }

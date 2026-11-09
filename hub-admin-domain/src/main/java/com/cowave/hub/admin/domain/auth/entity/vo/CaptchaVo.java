@@ -53,7 +53,7 @@ public class CaptchaVo {
      */
     private Map<String, String> oauthUrls;
 
-    public CaptchaVo(boolean registerOnOff, Map<String, String> oauthUrls){
+    public CaptchaVo(boolean registerOnOff, Map<String, String> oauthUrls) {
         this.registerOnOff = registerOnOff;
         this.oauthUrls = oauthUrls;
     }

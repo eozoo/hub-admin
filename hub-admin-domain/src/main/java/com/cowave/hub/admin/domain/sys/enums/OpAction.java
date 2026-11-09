@@ -48,7 +48,7 @@ public final class OpAction {
     public static final String LOGOUT_FORCE = "op_logout_force";
 
     /**
-     * 角色授权
+     * 关联调整
      */
     public static final String GRANT = "op_grant";
 

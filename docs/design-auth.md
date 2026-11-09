@@ -13,24 +13,31 @@
 | `sys_user` | 全局 `user_id`、唯一 `user_account`、姓名、联系方式、头像、账号状态、MFA 信息、账号类型与删除标记 |
 | `sys_auth_passwd` | 按 `user_id` 保存密码哈希、算法、当前标记、首次改密要求、生效/到期/失效时间及变更来源；部分唯一索引约束每人一条当前密码 |
 | `sys_auth_ldap` | LDAP 连接、检索基准及属性映射；管理配置与实际认证分离 |
-| `sys_auth_provider` | 全局认证提供方，保存平台编码、OAuth 凭证和协议配置、状态，也承载普通链接入口；不是按租户维护的消息渠道配置 |
+| `sys_auth_provider` | 全局认证提供方，保存平台编码、OAuth 凭证、协议配置、状态及普通链接入口 |
 | `sys_auth_identity` | 全局用户与外部身份绑定；`ldap_id`/`provider_id`、`external_subject`、身份状态、同步资料；企业身份显式保存 `corp_id`、`member_id` |
 | `sys_auth_app`、`sys_auth_app_menu`、`sys_role_app` | 系统向业务应用提供 OAuth 授权时的应用定义、应用菜单及角色授权；与上游第三方认证提供方区分 |
-| `sys_user_token`、`sys_user_token_menu` | 独立 API Token 及许可、数据范围快照；不是浏览器 Refresh |
+| `sys_user_token`、`sys_user_token_menu` | 独立 API Token 及许可、数据范围快照 |
 
-外部身份按 `(ldap_id, external_subject)` 或 `(provider_id, external_subject)` 唯一绑定，不能仅凭昵称或邮箱相同合并账号。身份携带的外部资料与系统用户资料是不同数据，不自动等同于当前租户组织关系。
+外部身份按 `(ldap_id, external_subject)` 或 `(provider_id, external_subject)` 唯一绑定，不能仅凭昵称或邮箱相同合并账号。外部身份资料、全局用户资料和租户组织关系分别维护。
 
 ## 登录、注册与身份绑定
 
 - 密码登录校验账号及当前密码，存在登录失败次数和账号短期锁定；需要 MFA 时先返回临时挑战，校验通过才正式签发双令牌。
 - 注册验证码通过系统租户的 `register_captcha` 类型、邮箱渠道和指定模板发送，由消息域统一发送。验证码验证与正式注册是两个步骤。
-- 普通注册、LDAP 注册及 OAuth 注册先创建全局账号，再建立公共租户成员和访客授权。租户管理员新建账号另建立目标租户管理员关系，仍补齐公共访客关系。
-- LDAP、OAuth 身份尚未绑定时进入临时身份绑定/注册流程；绑定完成后才能获得正式设备登录。临时身份不是正式会话。
+- 普通注册、LDAP 注册及 OAuth 注册先创建全局账号，再建立公共租户成员和访客授权。系统租户账号管理新建账号时，建立系统租户默认成员并补齐公共访客关系；租户管理员授权只选择已有账号。
+- LDAP、OAuth 身份尚未绑定时进入临时身份绑定/注册流程；绑定完成后才能获得正式设备登录。
+- 已登录用户完成外部身份认证后，允许将已有 LDAP、OAuth 身份换绑到当前账号；本人重复绑定更新身份资料。
 - 上游 OAuth 回调统一为 `GET /api/v1/oauth/authorize/{providerCode}`；LDAP 登录为 `POST /api/v1/ldap/authorize`。deviceId 由入口要求非空，表示客户端实例。
-- 钉钉、企业微信分别解析自己的响应模型；企业微信编码为 `wechat`。当前仅接受企业成员身份登录，不将外部 OpenId 或 external_userid 当企业成员 ID。
-- 企业消息复用认证提供方凭证，用户绑定的企业标识与成员 ID 用于个人消息接收地址解析。平台发送 Access Token 由各自 TokenProvider 获取、缓存并按有效期更新；不是管理端 JWT。
-- 提供方配置允许先保存不完整内容；保存成功不代表凭证验证或外部登录一定成功。实际认证、启用发送及平台调用保留相应校验。
-- 个人中心负责全局资料、密码、MFA 和身份绑定。头像走通用附件上传，保存稳定兑换路径；不把临时对象存储签名地址写入用户表。
+- 钉钉、企业微信分别解析自己的响应模型；企业微信编码为 `wechat`。仅接受企业成员身份登录，个人消息接收使用企业成员 ID。
+- 企业消息复用认证提供方凭证，用户绑定的企业标识与成员 ID 用于个人消息接收地址解析。平台 Access Token 由各自 TokenProvider 获取、缓存并按有效期更新。
+- 提供方允许暂存不完整配置，凭证及必需参数在实际认证、启用发送和平台调用时验证。
+- 个人中心负责全局资料、密码、MFA 和身份绑定。头像使用通用附件上传及稳定兑换路径。
+
+## 管理员维护账号密码
+
+仅系统租户的账号管理入口可以重置全局账号本地密码，受保护的 sysAdmin 账号由个人改密流程维护。管理员重置不依赖旧密码是否仍在有效期内，也支持尚未创建本地密码的外部认证账号：先使原当前密码记录失效，再建立 BCrypt 新记录，设置需要修改密码。账号停用、类型变更、注销及管理员重置密码在数据库事务提交后撤销账号会话。
+
+LDAP 与 OAuth 管理均按配置查询、配置修改、用户查询、用户修改、用户删除五项授权。LDAP 测试和配置启停复用配置修改；身份启停归用户修改，配置权限不附带身份管理权限。
 
 ## 服务端令牌状态
 
@@ -42,7 +49,7 @@
 | 账号索引、在线索引 | 用于枚举账号授权、按设备撤销及租户在线列表；在线以有效登录 Refresh 为准 |
 | 独立 API Token 状态 | Redis `AUTH_API` 控制是否有效及 IP 规则，`AUTH_API_CURRENT` 短期保存最近访问记录；数据库保留令牌业务信息 |
 
-浏览器设备标识及双令牌保存在 PC 的本地存储。Refresh 轮换和撤销由框架对 Redis 快照执行条件更新，不能用客户端本地状态代替服务端有效性判断。
+浏览器设备标识及双令牌保存在 PC 的本地存储。新生成的设备标识采用 `系统类型-浏览器类型-64位随机标识`，如 `ios-chrome-…`；前缀只用于辅助识别，不带版本、IP 或分辨率。标识首次生成后保持不变，已有缓存标识直接复用；清除站点存储后才重新生成。Refresh 轮换和撤销通过 Redis 快照条件更新，服务端状态决定令牌有效性。
 
 ## 令牌关系
 
@@ -52,7 +59,7 @@
 | Refresh | 账号、设备 | 换发管理端 Access 和 Refresh；同账号同设备只保留最新版本 |
 | OAuth Refresh | 账号、租户、应用 | 换发本应用的 OAuth Access 和 Refresh；同一授权范围只保留最新版本，并关联一个来源设备 |
 
-- 用户是全局账号。每个设备的管理端登录携带一个当前租户。
+- 每个设备的管理端登录携带一个当前租户。
 - 管理端刷新与应用 OAuth 刷新各自独立，互不续期、互不覆盖。
 - OAuth Access 到期前独立有效；撤销 OAuth Refresh 或来源设备登录，不会让已签发的 OAuth Access 立即失效。
 - Access 有固定有效期。两类 Refresh 成功刷新后分别续期；没有独立的绝对最长登录或授权期限。
@@ -71,7 +78,7 @@
 | 多窗口、刷新页面或重开浏览器 | 同源、同浏览器配置共用设备标识和双令牌，保留登录状态 |
 | 换浏览器、配置或站点来源 | 可能视为新设备；清除本地存储不会自动撤销服务端旧登录 |
 
-deviceId 是客户端实例标识，不是硬件指纹，也不证明设备身份。在线状态以有效的登录 Refresh 为准，不取决于浏览器是否打开或网络连接是否保持。
+deviceId 标识客户端实例；在线以有效登录 Refresh 为准。设备标识可以被复制，不作为设备真实性证明。
 
 ## 管理端访问与刷新
 
@@ -112,6 +119,8 @@ deviceId 是客户端实例标识，不是硬件指纹，也不证明设备身�
 
 ## 应用 OAuth 授权
 
+授权码保存签发时的租户 ID、全局用户 ID、成员编码、账号及来源设备。系统账号换取应用令牌时，按全局用户 ID 读取账号，并在签发时的租户中重新检查有效成员关系、主部门、角色和权限，不通过成员编码跨租户反查账号。
+
 | 场景 | 结论 |
 |---|---|
 | 首次授权 | 建立账号、租户、应用的授权，并关联来源设备 |
@@ -141,7 +150,7 @@ OAuth 来源设备必须具有登录 Refresh；应用不能自行指定或替换
 - 账号退出只撤销当时已存在的授权，不阻止此后重新登录或重新授权。
 - 登录覆盖、重新授权或管理撤销遇到持续并发冲突，可返回 409；管理端及 OAuth 刷新冲突返回 401。
 
-## 授权状态与安全边界
+## 实现边界
 
 - deviceLimit=true 时限制同一账号单设备登录，为 false 时允许多设备，不支持指定设备数量。
 - accessStore 决定是否保存并校验管理端 Access 状态；管理端显式开启，立即撤销依赖这一机制。
@@ -150,18 +159,29 @@ OAuth 来源设备必须具有登录 Refresh；应用不能自行指定或替换
 - 外部身份停用或删除对既有登录的影响、API Token 权限变更后的处理，属于独立策略。
 - 双令牌保存在 localStorage，可被同源脚本读取。deviceId 可被冒充，泄露令牌不保证一定被真实客户端察觉。
 - 单设备模式限制其他设备登录，但不保证并发登录下始终只有一个设备。
-- 上述管理端 Access 立即失效规则以开启服务端状态校验为前提；仅校验 JWT 的模式不具备同等即时撤销能力。
 
 ## 独立 API Token
 
 - 用户在当前租户创建令牌，选择自己允许授予的按钮许可及数据范围，不允许扩大为自己未拥有的许可。令牌绑定用户和租户，使用 `authType=api` 区分。
 - 创建时验证有效期、IP/CIDR 规则和许可重复项，保存数据库记录、权限快照及 Redis 有效状态；响应返回 JWT，不提供浏览器 Refresh。
-- 请求认证检查 Redis 是否仍有有效记录，并按配置验证 IP 规则；缺失状态或地址不匹配时拒绝访问。Redis 中 IP 规则使用可序列化的 `IpMask` 结构，不以字符串列表替代。
+- 请求认证检查 Redis 是否仍有有效记录，并按配置验证 IP 规则；缺失状态或地址不匹配时拒绝访问。IP 规则以可序列化的 IpMask 保存。
 - 访问记录短期保存最近 IP、URL 和时间；删除令牌同时清理有效状态。浏览器退出、设备刷新与个人改密不撤销独立 API Token。
-- API Token 许可是创建时的快照；当前实现不能表述为每个请求重新计算账号最新角色、成员和数据范围。
+- API Token 按签发快照执行许可，授权变更通过 permission_changed 提示管理人处理。
+
+## API 令牌权限变更判定
+
+permission_changed 表示已有令牌授权受到了影响。角色、菜单及成员授权变化后核对操作许可与所选数据范围；仅增加权限不标记，其他角色仍覆盖原授权时也不标记。范围内容变化、删除同样保留提示，不自动撤销令牌。完整判定见 [RBAC 设计](design-rbac.md)。
 
 ## 实现定位
 
 - 应用入口：[auth Controller](../hub-admin-app/src/main/java/com/cowave/hub/admin/controller/auth)、[auth Service](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/auth)。
 - 持久化：[auth 实体](../hub-admin-domain/src/main/java/com/cowave/hub/admin/domain/auth/entity)、[rbac.ddl.sql](../hub-admin-app/src/main/resources/sql/postgres/1.0.5/rbac.ddl.sql)。
-- 浏览器令牌核心：[BearerTokenServiceImpl](../../zoo/zoo-framework/src/main/java/com/cowave/zoo/framework/access/security/BearerTokenServiceImpl.java)；管理端扩展：[SysBearerTokenServiceImpl](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/auth/support/SysBearerTokenServiceImpl.java)。
+- 浏览器令牌核心：[BearerTokenServiceImpl](../../../zoo/zoo-framework/src/main/java/com/cowave/zoo/framework/access/security/BearerTokenServiceImpl.java)；管理端扩展：[HubBearerTokenServiceImpl](../hub-admin-service/src/main/java/com/cowave/hub/admin/service/auth/support/HubBearerTokenServiceImpl.java)。
+
+## 网关认证
+
+dev、uat、prod 的外部 HTTP 访问统一经 hub-gateway 进入 hub-admin。网关负责访问令牌验签、过期检查、登录版本和撤销检查、API 令牌 IP 规则及最近访问记录、OAuth 应用授权范围。普通浏览器会话仍按账号、设备及租户编码关联 Redis；会话被新版本替换时返回 498，退出或撤销返回 401。
+
+hub-admin 使用 `spring.access.auth.verify-mode: gateway` 接收网关认证身份，操作权限与数据范围仍在服务端执行。网关原样透传 Authorization 令牌，不额外传递载荷头；服务端关闭本地认证时直接截取令牌载荷，复用统一 Claims 解析回填完整身份，不重复验签或访问 Redis。非匿名业务接口缺少有效身份时拒绝访问。
+
+网关模式依赖网络隔离。Admin 默认监听 `0.0.0.0`，dev 的 Nacos 注册地址为 `127.0.0.1`，只影响服务发现。部署时由容器网络或防火墙限制后端 HTTP 端口的可达范围。两端使用同一环境的 Redis 和 Access 令牌验签密钥，Refresh 令牌密钥只由 hub-admin 配置。登录、刷新和其他匿名接口保持原语义；Socket.IO 的传输握手由网关转发，连接身份仍由 Socket.IO 服务端验证。

@@ -1,16 +1,22 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.infra.notice.dao;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeType;
-import com.cowave.hub.admin.domain.notice.entity.SysNoticeTypeChannel;
-import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.repository.NoticeTypeRepository;
-import com.cowave.hub.admin.infra.notice.mapper.NoticeTypeChannelMapper;
 import com.cowave.hub.admin.infra.notice.mapper.NoticeTypeMapper;
-import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Repository;
 
@@ -18,9 +24,7 @@ import org.springframework.stereotype.Repository;
  * @author shanhuiming
  */
 @Repository
-@RequiredArgsConstructor
 public class NoticeTypeDao extends ServiceImpl<NoticeTypeMapper, SysNoticeType> implements NoticeTypeRepository {
-    private final NoticeTypeChannelMapper typeChannelMapper;
 
     @Override
     public Page<SysNoticeType> queryList(Integer tenantId, String keyword, long pageIndex, long pageSize) {
@@ -47,14 +51,6 @@ public class NoticeTypeDao extends ServiceImpl<NoticeTypeMapper, SysNoticeType> 
     }
 
     @Override
-    public SysNoticeTypeChannel queryPolicy(Integer tenantId, Long typeId, NoticeChannelType channelType) {
-        return typeChannelMapper.selectOne(new LambdaQueryWrapper<SysNoticeTypeChannel>()
-                .eq(SysNoticeTypeChannel::getTenantId, tenantId)
-                .eq(SysNoticeTypeChannel::getTypeId, typeId)
-                .eq(SysNoticeTypeChannel::getChannelType, channelType));
-    }
-
-    @Override
     public void updateType(SysNoticeType type) {
         lambdaUpdate().eq(SysNoticeType::getTenantId, type.getTenantId())
                 .eq(SysNoticeType::getTypeId, type.getTypeId())
@@ -71,26 +67,6 @@ public class NoticeTypeDao extends ServiceImpl<NoticeTypeMapper, SysNoticeType> 
         lambdaUpdate().eq(SysNoticeType::getTenantId, tenantId)
                 .eq(SysNoticeType::getTypeId, id)
                 .set(SysNoticeType::getIsDeleted, 1).update();
-    }
-
-    @Override
-    public void createPolicy(SysNoticeTypeChannel channel) {
-        typeChannelMapper.insert(channel);
-    }
-
-    @Override
-    public void updatePolicy(SysNoticeTypeChannel channel) {
-        typeChannelMapper.update(null, new LambdaUpdateWrapper<SysNoticeTypeChannel>()
-                .eq(SysNoticeTypeChannel::getTenantId, channel.getTenantId())
-                .eq(SysNoticeTypeChannel::getTypeId, channel.getTypeId())
-                .eq(SysNoticeTypeChannel::getChannelType, channel.getChannelType())
-                .set(SysNoticeTypeChannel::getRecordMode, channel.getRecordMode())
-                .set(SysNoticeTypeChannel::getRetryEnabled, channel.getRetryEnabled())
-                .set(SysNoticeTypeChannel::getMaxRetries, channel.getMaxRetries())
-                .set(SysNoticeTypeChannel::getRetryInterval, channel.getRetryInterval())
-                .set(SysNoticeTypeChannel::getRetryPolicy, channel.getRetryPolicy())
-                .set(SysNoticeTypeChannel::getUpdateBy, channel.getUpdateBy())
-                .set(SysNoticeTypeChannel::getUpdateTime, channel.getUpdateTime()));
     }
 
     @Override

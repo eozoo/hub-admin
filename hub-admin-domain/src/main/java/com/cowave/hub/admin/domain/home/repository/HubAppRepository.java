@@ -14,7 +14,7 @@ package com.cowave.hub.admin.domain.home.repository;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.cowave.hub.admin.domain.home.entity.HubApp;
-import com.cowave.hub.admin.domain.rbac.entity.HubRoleApp;
+import com.cowave.hub.admin.domain.home.entity.HubRoleApp;
 import com.cowave.hub.admin.domain.home.repository.facade.HubAppRepositoryFacade;
 
 import java.util.List;

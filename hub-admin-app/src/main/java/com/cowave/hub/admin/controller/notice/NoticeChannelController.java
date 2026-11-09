@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.controller.notice;
 
 import com.alibaba.excel.EasyExcel;
@@ -5,7 +17,7 @@ import com.cowave.hub.admin.domain.notice.entity.SysNoticeChannel;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeTypeChannel;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeChannelPolicyUpdate;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeChannelSave;
-import com.cowave.hub.admin.domain.notice.entity.pto.NoticeMsgPto;
+import com.cowave.hub.admin.domain.notice.entity.dto.NoticeMsgDto;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.service.notice.NoticeChannelService;
 import com.cowave.zoo.http.client.response.Response;
@@ -27,6 +39,7 @@ import java.util.List;
 /**
  * 消息渠道
  *
+ * @order 25
  * @author shanhuiming
  */
 @Validated
@@ -50,7 +63,7 @@ public class NoticeChannelController {
     /**
      * 修改渠道配置
      */
-    @PreAuthorize("@permits.hasPermit('sys:notice:channel:edit')")
+    @PreAuthorize("@permits.hasPermit('sys:notice:channel:update')")
     @PatchMapping
     public Response<Void> update(@Validated @RequestBody NoticeChannelSave channelSave) {
         channelService.update(channelSave);
@@ -63,7 +76,7 @@ public class NoticeChannelController {
      * @param typeId 类型id
      * @param channelType 渠道类型
      */
-    @PreAuthorize("@permits.hasPermit('sys:notice:type:query')")
+    @PreAuthorize("@permits.hasPermit('sys:notice:channel:query')")
     @GetMapping("/policy")
     public Response<SysNoticeTypeChannel> getPolicy(@NotNull(message = "{admin.notice.type.id.null}") Long typeId,
                                                     @NotNull(message = "{admin.notice.channel.type.null}") NoticeChannelType channelType) {
@@ -73,7 +86,7 @@ public class NoticeChannelController {
     /**
      * 修改渠道策略
      */
-    @PreAuthorize("@permits.hasPermit('sys:notice:type:edit')")
+    @PreAuthorize("@permits.hasPermit('sys:notice:channel:update')")
     @PatchMapping("/policy")
     public Response<Void> updatePolicy(@Validated @RequestBody NoticeChannelPolicyUpdate policyUpdate) {
         channelService.updatePolicy(policyUpdate);
@@ -88,9 +101,9 @@ public class NoticeChannelController {
      * @param pageIndex 页码
      * @param pageSize 每页条数
      */
-    @PreAuthorize("@permits.hasPermit('sys:notice:query')")
+    @PreAuthorize("@permits.hasPermit('sys:notice:message:query')")
     @GetMapping("/message")
-    public Response<Response.Page<NoticeMsgPto>> messageList(@NotNull(message = "{admin.notice.type.id.null}") Long typeId,
+    public Response<Response.Page<NoticeMsgDto>> messageList(@NotNull(message = "{admin.notice.type.id.null}") Long typeId,
                                                              @NotNull(message = "{admin.notice.channel.type.null}") NoticeChannelType channelType,
                                                              @RequestParam(defaultValue = "1") long pageIndex,
                                                              @RequestParam(defaultValue = "10") long pageSize) {
@@ -103,7 +116,7 @@ public class NoticeChannelController {
      * @param typeId 类型id
      * @param channelType 渠道类型
      */
-    @PreAuthorize("@permits.hasPermit('sys:notice:query')")
+    @PreAuthorize("@permits.hasPermit('sys:notice:message:export')")
     @PostMapping("/message/export")
     public void messageExport(HttpServletResponse response,
                               @NotNull(message = "{admin.notice.type.id.null}") Long typeId,

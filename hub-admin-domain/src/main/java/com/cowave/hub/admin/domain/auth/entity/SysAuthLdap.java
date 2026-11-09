@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.auth.entity;
 
+import com.cowave.zoo.framework.access.annotation.Sensitive;
 import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -19,7 +20,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.cowave.zoo.framework.access.security.AccessInfoSetter;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.cowave.zoo.framework.support.mybatis.handler.JsonObjectHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Getter;
@@ -62,6 +63,7 @@ public class SysAuthLdap implements AccessInfoSetter {
     /**
      * LDAP绑定密码
      */
+    @Sensitive
     private String ldapPasswd;
 
     /**

@@ -5,6 +5,18 @@
  *
  * http://www.apache.org/licenses/LICENSE-2.0.txt
  *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -13,7 +25,7 @@
 package com.cowave.hub.admin.service.auth.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cowave.hub.admin.domain.auth.biz.SysAuthBiz;
+import com.cowave.hub.admin.domain.auth.biz.AuthBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthProvider;
 import com.cowave.hub.admin.domain.auth.entity.bo.BilibiliUser;
@@ -38,18 +50,18 @@ import com.cowave.hub.admin.domain.auth.remote.GitlabRemote;
 import com.cowave.hub.admin.domain.auth.remote.QqRemote;
 import com.cowave.hub.admin.domain.auth.remote.DingtalkRemote;
 import com.cowave.hub.admin.domain.auth.remote.WechatRemote;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
+import com.cowave.hub.admin.domain.auth.repository.facade.AuthRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.repository.facade.TenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
 import com.cowave.hub.admin.service.auth.OAuthService;
 import com.cowave.hub.admin.service.auth.support.MfaConfiguration;
-import com.cowave.hub.admin.service.auth.support.SysUserDetailsServiceImpl;
+import com.cowave.hub.admin.service.auth.support.HubUserDetailsServiceImpl;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.operation.OperationInfo;
-import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
+import com.cowave.hub.admin.domain.sys.biz.OperationBiz;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
 import com.cowave.zoo.framework.access.security.BearerTokenService;
@@ -71,7 +83,7 @@ import static com.cowave.hub.admin.domain.AdminRedisKeys.AUTH_EXTERNAL_REGISTER;
 import static com.cowave.hub.admin.domain.AdminRedisKeys.AUTH_OAUTH_BIND_STATE;
 import static com.cowave.hub.admin.domain.AdminRedisKeys.AUTH_OAUTH_STATE;
 import static com.cowave.hub.admin.domain.auth.enums.AuthType.SYS;
-import static com.cowave.hub.admin.domain.rbac2.enums.EnableStatus.ENABLE;
+import static com.cowave.hub.admin.domain.rbac.enums.EnableStatus.ENABLE;
 import static com.cowave.hub.admin.domain.sys.enums.OpAction.LOGIN;
 import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM;
 import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM_AUTH;
@@ -88,18 +100,18 @@ public class OAuthServiceImpl implements OAuthService {
     private static final long REGISTER_EXPIRATION_MINUTES = 10;
     private final RedisHelper redisHelper;
     private final MfaConfiguration mfaConfiguration;
-    private final SysOperationBiz operationBiz;
-    private final SysAuthBiz authBiz;
+    private final OperationBiz operationBiz;
+    private final AuthBiz authBiz;
     private final QqRemote qqRemote;
     private final GitlabRemote gitlabRemote;
     private final GithubRemote githubRemote;
     private final DingtalkRemote dingtalkRemote;
     private final WechatRemote wechatRemote;
     private final BilibiliRemote bilibiliRemote;
-    private final SysAuthRepositoryFacade authRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysTenantRepositoryFacade tenantRepositoryFacade;
-    private final SysUserDetailsServiceImpl userDetailsService;
+    private final AuthRepositoryFacade authRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final TenantRepositoryFacade tenantRepositoryFacade;
+    private final HubUserDetailsServiceImpl userDetailsService;
     private final BearerTokenService bearerTokenService;
 
     @Transactional(rollbackFor = Exception.class)
@@ -126,7 +138,7 @@ public class OAuthServiceImpl implements OAuthService {
         // 如果身份和账号没有禁用，则更新下身份信息，并签发令牌
         HttpAsserts.equals(preIdentity.getAuthStatus(), ENABLE,
                 FORBIDDEN, "{admin.user.account.disable}", identity.getUserAccount());
-        SysUser user = userRepositoryFacade.queryById(preIdentity.getUserId());
+        SysUser user = userRepositoryFacade.queryAccountById(preIdentity.getUserId());
         HttpAsserts.notNull(user, FORBIDDEN, "{admin.user.not.exist}", identity.getUserAccount());
         HttpAsserts.equals(ENABLE, user.getUserStatus(), FORBIDDEN, "{admin.user.account.disable}", user.getUserAccount());
         preIdentity.setUserAccount(identity.getUserAccount());
@@ -248,7 +260,7 @@ public class OAuthServiceImpl implements OAuthService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void editOauth(ProviderCode providerCode, OAuthConfigUpdate oauthConfig) {
+    public void updateOauth(ProviderCode providerCode, OAuthConfigUpdate oauthConfig) {
         SysAuthProvider provider = authRepositoryFacade.queryOauthProviderByCode(providerCode);
         if (provider == null) {
             provider = new SysAuthProvider();
@@ -339,8 +351,6 @@ public class OAuthServiceImpl implements OAuthService {
             }
             case DINGTALK: {
                 DingtalkUser user = dingtalkRemote.getUser(provider, code);
-                HttpAsserts.isTrue(user != null && StringUtils.isNotBlank(user.getUserId()),
-                        FORBIDDEN, "{admin.auth.provider.user.invalid}");
                 identity.setExternalSubject(user.subject());
                 identity.setUserAccount(user.getUserId());
                 identity.setUserName(user.getName());
@@ -352,8 +362,6 @@ public class OAuthServiceImpl implements OAuthService {
             }
             case WECHAT: {
                 WechatUser user = wechatRemote.getUser(provider, code);
-                HttpAsserts.isTrue(user != null && StringUtils.isNotBlank(user.getUserId()),
-                        FORBIDDEN, "{admin.auth.provider.user.invalid}");
                 identity.setExternalSubject(user.subject());
                 identity.setUserAccount(user.getUserId());
                 identity.setUserName(user.getName());
@@ -365,8 +373,6 @@ public class OAuthServiceImpl implements OAuthService {
             }
             case QQ: {
                 QqUser user = qqRemote.getUser(provider, code);
-                HttpAsserts.isTrue(user != null && StringUtils.isNotBlank(user.getOpenid()),
-                        FORBIDDEN, "{admin.auth.qq.user.invalid}");
                 identity.setExternalSubject(user.getOpenid());
                 identity.setUserAccount(user.getOpenid());
                 identity.setUserName(StringUtils.defaultIfBlank(user.getNickname(), "QQ用户"));
@@ -375,8 +381,6 @@ public class OAuthServiceImpl implements OAuthService {
             }
             case BILIBILI: {
                 BilibiliUser user = bilibiliRemote.getUser(provider, code);
-                HttpAsserts.isTrue(user != null && StringUtils.isNotBlank(user.getOpenid()),
-                        FORBIDDEN, "{admin.auth.bilibili.user.invalid}");
                 identity.setExternalSubject(user.getOpenid());
                 identity.setUserAccount(user.getOpenid());
                 identity.setUserName(StringUtils.defaultIfBlank(user.getName(), "B站用户"));

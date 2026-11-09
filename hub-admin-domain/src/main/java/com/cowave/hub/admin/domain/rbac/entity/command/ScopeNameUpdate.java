@@ -12,11 +12,16 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
+import com.cowave.hub.admin.domain.rbac.entity.SysScope;
+import com.cowave.zoo.tools.Converts;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * @author shanhuiming
@@ -26,14 +31,32 @@ import jakarta.validation.constraints.NotNull;
 public class ScopeNameUpdate {
 
     /**
-     * 权限id
+     * 范围id
      */
     @NotNull(message = "{admin.scope.id.null}")
+    @Positive
     private Integer scopeId;
 
     /**
-     * 权限名称
+     * 范围名称
      */
     @NotBlank(message = "{admin.scope.name.null}")
+    @Size(max = 255)
     private String scopeName;
+
+    /**
+     * 适用目录和菜单id，覆盖下级操作
+     */
+    @NotEmpty(message = "{admin.scope.menus.null}")
+    private Set<@NotNull(message = "{admin.scope.menu.invalid}") Integer> menuIds;
+
+    /**
+     * 备注
+     */
+    @Size(max = 200)
+    private String remark;
+
+    public SysScope newScope() {
+        return Converts.copyProperties(this, SysScope.class);
+    }
 }

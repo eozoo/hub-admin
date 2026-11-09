@@ -1,18 +1,28 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.notice.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cowave.hub.admin.domain.notice.biz.NoticeChannelBiz;
-import com.cowave.hub.admin.domain.notice.biz.NoticeTypeBiz;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeChannel;
 import com.cowave.hub.admin.domain.notice.entity.SysNoticeTypeChannel;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeChannelPolicyUpdate;
 import com.cowave.hub.admin.domain.notice.entity.command.NoticeChannelSave;
-import com.cowave.hub.admin.domain.notice.entity.pto.NoticeMsgPto;
+import com.cowave.hub.admin.domain.notice.entity.dto.NoticeMsgDto;
 import com.cowave.hub.admin.domain.notice.entity.query.NoticeMsgQuery;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.repository.facade.NoticeChannelRepositoryFacade;
 import com.cowave.hub.admin.domain.notice.repository.facade.NoticeRepositoryFacade;
-import com.cowave.hub.admin.domain.notice.repository.facade.NoticeTypeRepositoryFacade;
 import com.cowave.hub.admin.service.notice.NoticeChannelService;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.tools.Collections;
@@ -31,8 +41,6 @@ import java.util.List;
 public class NoticeChannelServiceImpl implements NoticeChannelService {
     private final NoticeChannelRepositoryFacade channelRepositoryFacade;
     private final NoticeChannelBiz channelBiz;
-    private final NoticeTypeRepositoryFacade typeRepositoryFacade;
-    private final NoticeTypeBiz typeBiz;
     private final NoticeRepositoryFacade noticeRepositoryFacade;
 
     @Override
@@ -52,7 +60,7 @@ public class NoticeChannelServiceImpl implements NoticeChannelService {
 
     @Override
     public SysNoticeTypeChannel getPolicy(Long typeId, NoticeChannelType channelType) {
-        return typeRepositoryFacade.queryPolicy(Access.tenantId(), typeId, channelType);
+        return channelRepositoryFacade.queryPolicy(Access.tenantId(), typeId, channelType);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -62,11 +70,11 @@ public class NoticeChannelServiceImpl implements NoticeChannelService {
         channel.setTenantId(Access.tenantId());
         channel.setUpdateBy(Access.userAccount());
         channel.setUpdateTime(Access.accessTime());
-        typeBiz.updatePolicy(channel);
+        channelBiz.updatePolicy(channel);
     }
 
     @Override
-    public Page<NoticeMsgPto> messageList(Long typeId, NoticeChannelType channelType, long pageIndex, long pageSize) {
+    public Page<NoticeMsgDto> messageList(Long typeId, NoticeChannelType channelType, long pageIndex, long pageSize) {
         NoticeMsgQuery query = new NoticeMsgQuery();
         query.setTypeId(typeId);
         query.setChannelType(channelType);
@@ -79,7 +87,7 @@ public class NoticeChannelServiceImpl implements NoticeChannelService {
         query.setTypeId(typeId);
         query.setChannelType(channelType);
         // 负数页大小关闭分页，导出当前类型和渠道的全部记录。
-        List<NoticeMsgPto> messages = noticeRepositoryFacade.queryMsgList(
+        List<NoticeMsgDto> messages = noticeRepositoryFacade.queryMsgList(
                 List.of(Access.<Integer>tenantId()), null, query, 1, -1).getRecords();
         return Collections.copyToList(messages, NoticeMessageExportVo::fromMessage);
     }

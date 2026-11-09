@@ -14,8 +14,8 @@ package com.cowave.hub.admin.controller.rbac;
 
 import com.cowave.hub.admin.SpringTest;
 import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac.entity.pto.TenantManagerPto;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.entity.vo.TenantManagerVo;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -172,11 +172,10 @@ public class HubTenantControllerTest extends SpringTest {
         mockPost("/api/v1/tenant/manager", body, accessToken);
         // 管理员列表，验证新增
         mvcResult = mockGet("/api/v1/tenant/manager/" + tenantId + "?page=1&pageSize=100", accessToken);
-        List<TenantManagerPto> managerList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<TenantManagerVo> managerList = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(1, managerList.size());
-        TenantManagerPto manager = managerList.get(0);
+        TenantManagerVo manager = managerList.get(0);
         Integer userId = manager.getUserId();
-        Assertions.assertEquals(tenantId, manager.getTenantId());
         Assertions.assertEquals(userName, manager.getUserName());
         Assertions.assertEquals(userAccount, manager.getUserAccount());
         // 移除管理员

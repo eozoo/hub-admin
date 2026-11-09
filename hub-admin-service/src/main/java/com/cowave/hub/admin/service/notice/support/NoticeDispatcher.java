@@ -1,9 +1,21 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 package com.cowave.hub.admin.service.notice.support;
 
 import com.cowave.hub.admin.domain.auth.entity.SysAuthProvider;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
+import com.cowave.hub.admin.domain.auth.repository.facade.AuthRepositoryFacade;
 import com.cowave.hub.admin.domain.notice.enums.NoticeRecipientType;
 import com.cowave.hub.admin.domain.notice.biz.NoticeBiz;
 import com.cowave.hub.admin.domain.notice.entity.SysNotice;
@@ -18,6 +30,7 @@ import com.cowave.hub.admin.domain.notice.entity.bo.NoticeRecipientBo;
 import com.cowave.hub.admin.domain.notice.entity.bo.NoticeSendBo;
 import com.cowave.hub.admin.domain.notice.enums.NoticeChannelType;
 import com.cowave.hub.admin.domain.notice.enums.NoticeContentFormat;
+import com.cowave.hub.flow.rpc.proto.enums.FlowNoticeEventType;
 import com.cowave.hub.admin.domain.notice.enums.NoticeRecordMode;
 import com.cowave.hub.admin.domain.notice.enums.NoticeRetryStatus;
 import com.cowave.hub.admin.domain.notice.enums.NoticeSendStatus;
@@ -27,11 +40,10 @@ import com.cowave.hub.admin.domain.notice.repository.facade.NoticeRepositoryFaca
 import com.cowave.hub.admin.domain.notice.repository.facade.NoticeTemplateRepositoryFacade;
 import com.cowave.hub.admin.domain.notice.repository.facade.NoticeTypeRepositoryFacade;
 import com.cowave.hub.admin.domain.notice.sender.NoticeChannelSender;
-import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
 import com.cowave.zoo.http.client.asserts.HttpAsserts;
-import com.cowave.zoo.framework.access.Access;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.util.HtmlUtils;
@@ -75,8 +87,8 @@ public class NoticeDispatcher {
     private final NoticeTemplateRepositoryFacade templateRepositoryFacade;
     private final NoticeBiz noticeBiz;
     private final NoticeRepositoryFacade noticeRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysAuthRepositoryFacade authRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final AuthRepositoryFacade authRepositoryFacade;
     private final List<NoticeChannelSender> channelSenders;
     private final PlatformTransactionManager transactionManager;
 
@@ -132,8 +144,7 @@ public class NoticeDispatcher {
             HttpAsserts.notBlank(channelTemplate.get(channelType), BAD_REQUEST, "{admin.notice.template.code.null}");
             // 渠道发送实现
             NoticeChannelSender channelSender = channelSenders.stream().filter(
-                    item -> item.channelType() == channelType).findFirst().orElse(null);
-            HttpAsserts.notNull(channelSender, BAD_REQUEST, "{admin.notice.channel.unsupported}");
+                    item -> item.channelType() == channelType).findFirst().orElseThrow();
             typeChannelMap.put(channelType, channelSender);
         }
 
@@ -159,7 +170,7 @@ public class NoticeDispatcher {
                 HttpAsserts.notNull(noticeTemplate, BAD_REQUEST, "{admin.notice.template.enabled.null}");
             }
             // 渠道发送策略
-            SysNoticeTypeChannel policy = typeRepositoryFacade.queryPolicy(tenantId, noticeType.getTypeId(), channelType);
+            SysNoticeTypeChannel policy = channelRepositoryFacade.queryPolicy(tenantId, noticeType.getTypeId(), channelType);
             Map<String, Object> config = noticeChannel.getConfigJson() == null ? Map.of() : noticeChannel.getConfigJson();
 
             // 群消息只发送一次
@@ -193,7 +204,7 @@ public class NoticeDispatcher {
             // 初始化接收人信息，渠道共用
             HttpAsserts.notEmpty(dispatchBo.getRecipients(), BAD_REQUEST, "{admin.notice.recipient.null}");
             if (!userIds.isEmpty() && userMap.isEmpty()) {
-                for (SysUser user : userRepositoryFacade.queryContactsByIds(tenantId == 1 ? null : tenantId, new ArrayList<>(userIds))) {
+                for (SysUser user : userRepositoryFacade.queryAccountContactsByIds(tenantId == 1 ? null : tenantId, new ArrayList<>(userIds))) {
                     userMap.put(user.getUserId(), user);
                 }
                 HttpAsserts.equals(userIds.size(), userMap.size(), BAD_REQUEST, "{admin.notice.recipient.user.invalid}");
@@ -329,7 +340,7 @@ public class NoticeDispatcher {
                 recordMode = batch.policy.getRecordMode();
             }
             boolean retryEnabled = !system && batch.policy != null
-                    && batch.policy.getRetryEnabled() && batch.policy.getMaxRetries() > 0;
+                    && batch.policy.getRetryEnabled();
             // 补充发送信息
             for (SysNoticeMsg noticeMsg : batch.recipientRecords.values()) {
                 noticeMsg.setCreateTime(now);
@@ -411,6 +422,18 @@ public class NoticeDispatcher {
             return null;
         }
 
+        // 个人目标重试仍须是有效账号及本租户成员，避免继续向已离开或停用的人员发送。
+        SysUser recipientUser = null;
+        boolean invalidUser = false;
+        if (message.getUserId() != null && !channel.isGroup()) {
+            List<SysUser> users = userRepositoryFacade.queryAccountContactsByIds(
+                    tenantId == 1 ? null : tenantId, List.of(message.getUserId()));
+            invalidUser = users.isEmpty();
+            if (!invalidUser) {
+                recipientUser = users.get(0);
+            }
+        }
+
         // 保留内容快照；企业渠道按最新模式读取群配置或重新解析所选用户绑定。
         SysAuthProvider authProvider = null;
         if (notice.getChannelType() == NoticeChannelType.DINGTALK || notice.getChannelType() == NoticeChannelType.WECHAT) {
@@ -423,8 +446,8 @@ public class NoticeDispatcher {
                 authProvider = authRepositoryFacade.queryOauthProviderByCode(providerCode);
                 HttpAsserts.isTrue(authProvider != null && authProvider.getStatus() == EnableStatus.ENABLE,
                         BAD_REQUEST, "{admin.auth.provider.unavailable}");
-                Map<Integer, String> members = queryMemberIds(authProvider,
-                        message.getUserId() == null ? List.of() : List.of(message.getUserId()));
+                Map<Integer, String> members = recipientUser == null ? Map.of()
+                        : queryMemberIds(authProvider, List.of(message.getUserId()));
                 message.setRecipientType(NoticeRecipientType.USER);
                 message.setRecipient(message.getUserId() == null ? null : members.get(message.getUserId()));
             }
@@ -432,18 +455,16 @@ public class NoticeDispatcher {
         // 用户的邮箱、手机号可能已补齐或修改，重试时重新解析
         if (message.getUserId() != null && (notice.getChannelType() == NoticeChannelType.EMAIL
                 || notice.getChannelType() == NoticeChannelType.SMS)) {
-            List<SysUser> userList = userRepositoryFacade.queryContactsByIds(tenantId == 1 ? null : tenantId, List.of(message.getUserId()));
             String address = null;
-            if (!userList.isEmpty()) {
-                SysUser user = userList.get(0);
-                address = notice.getChannelType() == NoticeChannelType.EMAIL ? user.getUserEmail() : user.getUserPhone();
+            if (recipientUser != null) {
+                address = notice.getChannelType() == NoticeChannelType.EMAIL
+                        ? recipientUser.getUserEmail() : recipientUser.getUserPhone();
             }
             message.setRecipient(StringUtils.trimToNull(address));
         }
-        SysNoticeTypeChannel policy = typeRepositoryFacade.queryPolicy(tenantId, notice.getTypeId(), notice.getChannelType());
+        SysNoticeTypeChannel policy = channelRepositoryFacade.queryPolicy(tenantId, notice.getTypeId(), notice.getChannelType());
         NoticeChannelSender sender = channelSenders.stream().filter(item -> item.channelType() == notice.getChannelType())
-                .findFirst().orElse(null);
-        HttpAsserts.notNull(sender, BAD_REQUEST, "{admin.notice.channel.unsupported}");
+                .findFirst().orElseThrow();
 
         // 先独立提交重试抢占，避免多个执行入口重复发送同一条消息。
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
@@ -457,7 +478,10 @@ public class NoticeDispatcher {
         message.setErrorCode(null);
         message.setErrorMessage(null);
         try {
-            if (StringUtils.isBlank(message.getRecipient())) {
+            if (invalidUser) {
+                message.setErrorCode("user.invalid");
+                message.setErrorMessage(I18Messages.msg("admin.notice.recipient.user.invalid"));
+            } else if (StringUtils.isBlank(message.getRecipient())) {
                 String key = switch (notice.getChannelType()) {
                     case EMAIL -> "admin.notice.recipient.email.missing";
                     case SMS -> "admin.notice.recipient.phone.missing";
@@ -486,57 +510,40 @@ public class NoticeDispatcher {
     }
 
     /**
-     * 流程催办消息，参与调用方事务，暂时适配旧流程使用的租户内用户编码
-     *
-     * @param processName 流程名称
-     * @param taskName 任务名称
-     * @param startUser 发起人编码
-     * @param startUserName 发起人名称，空值时按编码查询
-     * @param assigneeUser 办理人编码
+     * 保存催办消息
      */
-    public void sendFlowNotice(String processName, String taskName, String startUser, String startUserName, String assigneeUser) {
-        if (StringUtils.isBlank(assigneeUser)) {
-            return;
-        }
-        Integer tenantId = Access.tenantId();
-        SysUser assignee = userRepositoryFacade.queryByCode(tenantId, assigneeUser);
-        if (assignee == null) {
-            return;
-        }
-        // 旧流程仍保存用户编码，只在此边界转换为全局用户 ID。
-        String starterName = startUserName;
-        if (StringUtils.isBlank(starterName) && StringUtils.isNotBlank(startUser)) {
-            SysUser starter = userRepositoryFacade.queryByCode(tenantId, startUser);
-            starterName = starter == null ? startUser : starter.getUserName();
-        }
-        String title = StringUtils.defaultIfBlank(starterName, "system") + "的" + processName + "[" + taskName + "]";
-        Date time = Access.accessTime();
+    public void saveFlowReminder(String eventId, Integer tenantId, Integer userId, String userName, String title,
+                                 Integer senderId, String senderName, String operator, Date time) {
         SysNotice notice = new SysNotice();
         notice.setTenantId(tenantId);
         notice.setChannelType(NoticeChannelType.SYSTEM);
+        notice.setEventId(eventId);
+        notice.setEventType(FlowNoticeEventType.FLOW_REMINDER);
         notice.setTitle(title);
         notice.setContent("<p>催办提醒: </p><p>" + HtmlUtils.htmlEscape(title) + "</p>");
         notice.setContentFormat(NoticeContentFormat.RICH_TEXT);
         notice.setNoticeStatus(NoticeStatus.PUBLISHED);
         notice.setCommentEnabled(EnableStatus.DISABLE);
-        notice.setSenderId(Access.userId());
-        notice.setSenderName(Access.userName());
+        notice.setSenderId(senderId);
+        notice.setSenderName(senderName);
         notice.setPublishTime(time);
-        notice.setCreateBy(Access.userAccount());
+        notice.setCreateBy(operator);
         notice.setUpdateBy(notice.getCreateBy());
         notice.setCreateTime(time);
         notice.setUpdateTime(time);
         SysNoticeMsg message = new SysNoticeMsg();
-        message.setUserId(assignee.getUserId());
-        message.setUserName(assignee.getUserName());
+        message.setUserId(userId);
+        message.setUserName(userName);
         message.setCreateTime(time);
         message.setUpdateTime(time);
-        noticeBiz.saveMessage(notice, List.of(message));
+        if (!noticeBiz.saveMessage(notice, List.of(message))) {
+            return;
+        }
 
         // 收件记录随催办事务提交，实时提醒失败不撤销已经保存的消息。
         NoticeChannelSender sender = channelSenders.stream().filter(
                 item -> item.channelType() == NoticeChannelType.SYSTEM).findFirst().orElseThrow();
-        NoticeSendBo sendBo = NoticeSendBo.fromNotice(notice, Map.of(), null, List.of(assignee.getUserId()));
+        NoticeSendBo sendBo = NoticeSendBo.fromNotice(notice, Map.of(), null, List.of(userId));
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
@@ -612,6 +619,16 @@ public class NoticeDispatcher {
         return result.toString();
     }
 
+    /**
+     * 消息发送前生成的内容快照
+     *
+     * @param title 渲染后的标题
+     * @param body 渲染后的正文
+     * @param contentParams 实际发送的参数
+     * @param buttonText 卡片按钮文字
+     * @param buttonUrl 卡片跳转地址
+     * @author shanhuiming
+     */
     private record RenderedContent(String title, String body,
                                    Map<String, Object> contentParams, String buttonText, String buttonUrl) {
 

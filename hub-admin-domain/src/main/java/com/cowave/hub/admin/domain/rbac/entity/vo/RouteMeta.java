@@ -10,14 +10,18 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and limitations under the License.
  */
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ */
 package com.cowave.hub.admin.domain.rbac.entity.vo;
 
 import lombok.Getter;
-import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
- * @author ruoyi
+ * @author shanhuiming
  */
 @NoArgsConstructor
 @Getter
@@ -25,22 +29,19 @@ import lombok.NoArgsConstructor;
 public class RouteMeta {
 
     /**
-     * 设置路由在侧边栏和面包屑中展示的名字
+     * 页面标题
      */
     private String title;
-
     /**
-     * 设置路由图标，对应路径src/assets/icons/svg
+     * 菜单图标
      */
     private String icon;
-
     /**
-     * 设置为true，则不会被 <keep-alive>缓存
+     * 是否禁用页面缓存
      */
     private boolean noCache;
-
     /**
-     * 内链地址（http(s)://开头）
+     * 外部链接地址
      */
     private String link;
 

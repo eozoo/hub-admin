@@ -1,2 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.cowave.hub.admin.client.AdminClientConfiguration

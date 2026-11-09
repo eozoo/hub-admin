@@ -13,7 +13,7 @@
 package com.cowave.hub.admin.service.home;
 
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
-import com.cowave.hub.admin.domain.home.entity.vo.HubOAuthVo;
+import com.cowave.hub.admin.rpc.proto.entity.auth.OAuthEntry;
 
 import java.util.List;
 
@@ -25,7 +25,7 @@ public interface HomeOAuthService {
     /**
      * 三方授权方式列表
      */
-    List<HubOAuthVo> oauthList(String tenantId);
+    List<OAuthEntry> oauthList(String tenantId);
 
     /**
      * Gitlab回调认证

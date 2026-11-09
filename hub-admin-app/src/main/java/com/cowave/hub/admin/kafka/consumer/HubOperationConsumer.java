@@ -14,7 +14,7 @@ package com.cowave.hub.admin.kafka.consumer;
 
 import com.alibaba.fastjson.JSON;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
-import com.cowave.hub.admin.service.sys.SysOperationService;
+import com.cowave.hub.admin.service.sys.OperationService;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -26,10 +26,9 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Component
 public class HubOperationConsumer {
+    private final OperationService operationService;
 
-    private final SysOperationService operationService;
-
-    @KafkaListener(topics = {"${spring.access.oplog-kafka:hub-oplog}"})
+    @KafkaListener(topics = {"${hub.kafka.topic.oplog}"})
     public void consume(ConsumerRecord<?, ?> message) {
         SysOperation operation = JSON.parseObject(String.valueOf(message.value()), SysOperation.class);
         operationService.saveLog(operation);

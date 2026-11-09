@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Home三方授权用户
- * @order 28
+ * @order 37
  * @author shanhuiming
  */
 @RequiredArgsConstructor
@@ -34,7 +34,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/home/oauth/member")
 public class HomeOAuthMemberController {
-
     private final HomeOAuthMemberService homeOauthMemberService;
 
     /**

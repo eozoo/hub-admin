@@ -13,8 +13,8 @@
 package com.cowave.hub.admin.controller.rbac;
 
 import com.cowave.hub.admin.SpringTest;
-import com.cowave.hub.admin.domain.rbac.entity.pto.UserInfoPto;
-import com.cowave.hub.admin.domain.rbac.entity.pto.UserListPto;
+import com.cowave.hub.admin.domain.rbac.entity.vo.UserInfoVo;
+import com.cowave.hub.admin.domain.rbac.entity.dto.UserDto;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -64,14 +64,14 @@ public class HubUserControllerTest extends SpringTest {
         mockPost("/api/v1/user", body, accessToken);
         // 列表，验证新增
         mvcResult = mockGet("/api/v1/user?userName=" + userName + "&page=1&pageSize=100", accessToken);
-        List<UserListPto> userList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<UserDto> userList = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(1, userList.size());
-        UserListPto user = userList.get(0);
+        UserDto user = userList.get(0);
         Integer userId = user.getUserId();
         Assertions.assertEquals(userName, user.getUserName());
         // 详情
         mvcResult = mockGet("/api/v1/user/" + userId, accessToken);
-        UserInfoPto detail = readData(mvcResult, "/data", new TypeReference<>() {});
+        UserInfoVo detail = readData(mvcResult, "/data", new TypeReference<>() {});
         Assertions.assertEquals(userId, detail.getUserId());
         Assertions.assertEquals(userName, detail.getUserName());
         // 修改用户
@@ -143,7 +143,7 @@ public class HubUserControllerTest extends SpringTest {
         mockPost("/api/v1/user", body, accessToken);
         // 列表获取userId
         mvcResult = mockGet("/api/v1/user?userName=" + userName + "&page=1&pageSize=100", accessToken);
-        List<UserListPto> userList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<UserDto> userList = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(1, userList.size());
         Integer userId = userList.get(0).getUserId();
         // 修改角色

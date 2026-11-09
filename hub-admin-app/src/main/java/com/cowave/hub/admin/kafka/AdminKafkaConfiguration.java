@@ -13,6 +13,7 @@
 package com.cowave.hub.admin.kafka;
 
 import org.apache.kafka.clients.admin.NewTopic;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -23,12 +24,17 @@ import org.springframework.context.annotation.Configuration;
 public class AdminKafkaConfiguration {
 
     @Bean
-    public NewTopic oplogTopic() {
-        return new NewTopic("hub-oplog",1, (short) 1);
+    public NewTopic oplogTopic(@Value("${hub.kafka.topic.oplog}") String topic) {
+        return new NewTopic(topic, 1, (short) 1);
     }
 
     @Bean
-    public NewTopic alarmTopic() {
-        return new NewTopic("hub-alarm",1, (short) 1);
+    public NewTopic alarmTopic(@Value("${hub.kafka.topic.alarm}") String topic) {
+        return new NewTopic(topic, 1, (short) 1);
+    }
+
+    @Bean
+    public NewTopic noticeTopic(@Value("${hub.kafka.topic.notice}") String topic) {
+        return new NewTopic(topic, 1, (short) 1);
     }
 }

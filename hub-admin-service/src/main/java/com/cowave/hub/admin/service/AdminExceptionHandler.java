@@ -13,7 +13,7 @@
 package com.cowave.hub.admin.service;
 
 import com.alibaba.fastjson.JSON;
-import com.cowave.hub.admin.domain.sys.biz.SysAlarmBiz;
+import com.cowave.hub.admin.domain.sys.biz.AlarmBiz;
 import com.cowave.zoo.http.client.response.Response;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.AccessExceptionHandler;
@@ -37,10 +37,9 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Component
 public class AdminExceptionHandler implements AccessExceptionHandler {
-
     private final ApplicationProperties applicationProperties;
 
-    private final SysAlarmBiz alarmBiz;
+    private final AlarmBiz alarmBiz;
 
     @Transactional(rollbackFor = Exception.class)
     @Override

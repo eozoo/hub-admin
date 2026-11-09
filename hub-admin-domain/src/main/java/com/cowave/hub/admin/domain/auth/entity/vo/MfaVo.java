@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.auth.entity.vo;
 
+import com.cowave.zoo.framework.access.annotation.Sensitive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,10 +35,12 @@ public class MfaVo {
     /**
      * MFA二维码
      */
+    @Sensitive
     private String mfaUrl;
 
     /**
      * MFA密钥
      */
+    @Sensitive
     private String mfaKey;
 }

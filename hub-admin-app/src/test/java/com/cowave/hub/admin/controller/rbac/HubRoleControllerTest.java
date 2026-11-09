@@ -14,8 +14,8 @@ package com.cowave.hub.admin.controller.rbac;
 
 import com.cowave.hub.admin.SpringTest;
 import com.cowave.hub.admin.domain.rbac.entity.SysRole;
-import com.cowave.hub.admin.domain.rbac.entity.pto.RoleInfoPto;
-import com.cowave.hub.admin.domain.rbac.entity.pto.RoleUserPto;
+import com.cowave.hub.admin.domain.rbac.entity.vo.RoleInfoVo;
+import com.cowave.hub.admin.domain.rbac.entity.dto.RoleUserDto;
 import com.fasterxml.jackson.core.type.TypeReference;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -73,7 +73,7 @@ public class HubRoleControllerTest extends SpringTest {
         Assertions.assertEquals("test_role_crud", role.getRoleCode());
         // 详情
         mvcResult = mockGet("/api/v1/role/" + roleId, accessToken);
-        RoleInfoPto detail = readData(mvcResult, "/data", new TypeReference<>() {});
+        RoleInfoVo detail = readData(mvcResult, "/data", new TypeReference<>() {});
         Assertions.assertEquals(roleId, detail.getRoleId());
         Assertions.assertEquals(roleName, detail.getRoleName());
         // 修改角色
@@ -152,7 +152,7 @@ public class HubRoleControllerTest extends SpringTest {
         Integer roleId = roleList.get(0).getRoleId();
         // 未授权用户列表
         mvcResult = mockGet("/api/v1/role/users/unAuthed?roleId=" + roleId + "&page=1&pageSize=100", accessToken);
-        List<RoleUserPto> unAuthedUsers = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<RoleUserDto> unAuthedUsers = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertFalse(unAuthedUsers.isEmpty(), "至少应有1个未授权用户");
         // 授权用户（取前2个未授权用户）
         Integer userId1 = unAuthedUsers.get(0).getUserId();
@@ -166,7 +166,7 @@ public class HubRoleControllerTest extends SpringTest {
         mockPost("/api/v1/role/user/grant", body, accessToken);
         // 已授权用户列表，验证新增
         mvcResult = mockGet("/api/v1/role/users/authed?roleId=" + roleId + "&page=1&pageSize=100", accessToken);
-        List<RoleUserPto> authedUsers = readData(mvcResult, "/data/list", new TypeReference<>() {});
+        List<RoleUserDto> authedUsers = readData(mvcResult, "/data/list", new TypeReference<>() {});
         Assertions.assertEquals(2, authedUsers.size(), "授权2个用户后已授权应为2");
         // 取消授权
         body = """

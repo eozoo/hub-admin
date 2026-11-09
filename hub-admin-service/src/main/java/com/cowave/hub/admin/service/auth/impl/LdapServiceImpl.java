@@ -13,7 +13,7 @@
 package com.cowave.hub.admin.service.auth.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.cowave.hub.admin.domain.auth.biz.SysAuthBiz;
+import com.cowave.hub.admin.domain.auth.biz.AuthBiz;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthIdentity;
 import com.cowave.hub.admin.domain.auth.entity.SysAuthLdap;
 import com.cowave.hub.admin.domain.auth.entity.bo.IdentityRegister;
@@ -26,18 +26,18 @@ import com.cowave.hub.admin.domain.auth.enums.LoginSource;
 import com.cowave.hub.admin.domain.auth.enums.ProviderCode;
 import com.cowave.hub.admin.domain.auth.enums.ProviderType;
 import com.cowave.hub.admin.domain.auth.remote.LdapRemote;
-import com.cowave.hub.admin.domain.auth.repository.facade.SysAuthRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.entity.SysTenant;
-import com.cowave.hub.admin.domain.rbac2.entity.SysUser;
-import com.cowave.hub.admin.domain.rbac2.enums.EnableStatus;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysTenantRepositoryFacade;
-import com.cowave.hub.admin.domain.rbac2.repository.facade.SysUserRepositoryFacade;
+import com.cowave.hub.admin.domain.auth.repository.facade.AuthRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.entity.SysTenant;
+import com.cowave.hub.admin.domain.rbac.entity.SysUser;
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
+import com.cowave.hub.admin.domain.rbac.repository.facade.TenantRepositoryFacade;
+import com.cowave.hub.admin.domain.rbac.repository.facade.UserRepositoryFacade;
 import com.cowave.hub.admin.service.auth.LdapService;
 import com.cowave.hub.admin.service.auth.support.MfaConfiguration;
-import com.cowave.hub.admin.service.auth.support.SysUserDetailsServiceImpl;
+import com.cowave.hub.admin.service.auth.support.HubUserDetailsServiceImpl;
 import com.cowave.zoo.framework.access.Access;
 import com.cowave.zoo.framework.access.operation.OperationInfo;
-import com.cowave.hub.admin.domain.sys.biz.SysOperationBiz;
+import com.cowave.hub.admin.domain.sys.biz.OperationBiz;
 import com.cowave.hub.admin.domain.sys.entity.SysOperation;
 import com.cowave.zoo.framework.access.security.AccessUserDetails;
 import com.cowave.zoo.framework.access.security.BearerTokenService;
@@ -58,7 +58,7 @@ import java.util.concurrent.TimeUnit;
 
 import static com.cowave.hub.admin.domain.AdminRedisKeys.AUTH_EXTERNAL_REGISTER;
 import static com.cowave.hub.admin.domain.auth.enums.AuthType.SYS;
-import static com.cowave.hub.admin.domain.rbac2.enums.EnableStatus.ENABLE;
+import static com.cowave.hub.admin.domain.rbac.enums.EnableStatus.ENABLE;
 import static com.cowave.hub.admin.domain.sys.enums.OpAction.LOGIN;
 import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM;
 import static com.cowave.hub.admin.domain.sys.enums.OpModule.SYSTEM_AUTH;
@@ -74,12 +74,12 @@ public class LdapServiceImpl implements LdapService {
     private static final long REGISTER_EXPIRATION_MINUTES = 10;
     private final LdapRemote ldapRemote;
     private final BearerTokenService bearerTokenService;
-    private final SysOperationBiz operationBiz;
-    private final SysAuthBiz authBiz;
-    private final SysTenantRepositoryFacade tenantRepositoryFacade;
-    private final SysUserRepositoryFacade userRepositoryFacade;
-    private final SysAuthRepositoryFacade authRepositoryFacade;
-    private final SysUserDetailsServiceImpl userDetailsService;
+    private final OperationBiz operationBiz;
+    private final AuthBiz authBiz;
+    private final TenantRepositoryFacade tenantRepositoryFacade;
+    private final UserRepositoryFacade userRepositoryFacade;
+    private final AuthRepositoryFacade authRepositoryFacade;
+    private final HubUserDetailsServiceImpl userDetailsService;
     private final MfaConfiguration mfaConfiguration;
     private final RedisHelper redisHelper;
 
@@ -113,7 +113,7 @@ public class LdapServiceImpl implements LdapService {
         // Ldap身份禁用
         HttpAsserts.equals(ldapIdentity.getAuthStatus(), ENABLE, FORBIDDEN, "{admin.user.account.disable}", userAccount);
         // 获取本地账号
-        SysUser sysUser = userRepositoryFacade.queryById(ldapIdentity.getUserId());
+        SysUser sysUser = userRepositoryFacade.queryAccountById(ldapIdentity.getUserId());
         HttpAsserts.notNull(sysUser, FORBIDDEN, "{admin.user.not.exist}", userAccount);
         // 本地账号禁用
         HttpAsserts.equals(ENABLE, sysUser.getUserStatus(), FORBIDDEN, "{admin.user.account.disable}", userAccount);
@@ -220,7 +220,7 @@ public class LdapServiceImpl implements LdapService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public void editLdap(SysAuthLdap config) {
+    public void updateLdap(SysAuthLdap config) {
         SysAuthLdap preLdap = authRepositoryFacade.queryLdap();
         if (preLdap == null) {
             config.setLdapId(null);

@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.cowave.hub</groupId>
         <artifactId>hub-admin</artifactId>
-        <version>1.0.3</version>
+        <version>1.0.5</version>
     </parent>
 
     <artifactId>hub-admin-app</artifactId>
@@ -15,34 +15,30 @@
         <dependency>
             <groupId>com.cowave.hub</groupId>
             <artifactId>hub-admin-service</artifactId>
-            <version>1.0.3</version>
+            <version>${project.version}</version>
         </dependency>
 		<dependency>
             <groupId>com.cowave.hub</groupId>
             <artifactId>hub-admin-infra</artifactId>
-            <version>1.0.3</version>
+            <version>${project.version}</version>
+        </dependency>
+		<dependency>
+            <groupId>com.cowave.hub</groupId>
+            <artifactId>hub-job-rpc</artifactId>
+            <version>1.0.5</version>
         </dependency>
 		<!-- nacos -->
-<!--		<dependency>-->
-<!--			<groupId>com.alibaba.cloud</groupId>-->
-<!--			<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>-->
-<!--		</dependency>-->
-<!--		<dependency>-->
-<!--            <groupId>com.alibaba.cloud</groupId>-->
-<!--            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.cloud</groupId>-->
-<!--            <artifactId>spring-cloud-starter-bootstrap</artifactId>-->
-<!--        </dependency>-->
-<!--		<dependency>-->
-<!--			<groupId>org.springframework.cloud</groupId>-->
-<!--			<artifactId>spring-cloud-loadbalancer</artifactId>-->
-<!--		</dependency>-->
-		<!-- flowable -->
 		<dependency>
-			<groupId>org.flowable</groupId>
-			<artifactId>flowable-spring-boot-starter</artifactId>
+			<groupId>com.alibaba.cloud</groupId>
+			<artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+		</dependency>
+		<dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-loadbalancer</artifactId>
 		</dependency>
 		<!-- liquibase -->
 		<dependency>

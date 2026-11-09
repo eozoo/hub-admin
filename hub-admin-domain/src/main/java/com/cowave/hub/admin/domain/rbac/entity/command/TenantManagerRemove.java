@@ -12,11 +12,12 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.command;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.Setter;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 /**
@@ -27,14 +28,15 @@ import java.util.List;
 public class TenantManagerRemove {
 
     /**
-     * 租户id
+     * 租户 ID
      */
-    @NotBlank(message = "{admin.tenant.id.null}")
-    private String tenantId;
+    @NotNull(message = "{admin.tenant.id.null}")
+    @Positive
+    private Integer tenantId;
 
     /**
-     * 用户id列表
+     * 全局用户 ID
      */
     @NotEmpty(message = "{admin.user.ids.null}")
-    private List<Integer> userIds;
+    private List<@NotNull @Positive Integer> userIds;
 }

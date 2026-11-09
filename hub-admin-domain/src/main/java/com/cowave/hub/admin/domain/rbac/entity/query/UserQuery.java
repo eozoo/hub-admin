@@ -12,6 +12,7 @@
  */
 package com.cowave.hub.admin.domain.rbac.entity.query;
 
+import com.cowave.hub.admin.domain.rbac.enums.EnableStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,19 +24,14 @@ import lombok.Setter;
 public class UserQuery {
 
     /**
-     * 部门id
+     * 部门id，为空或0时不限部门
      */
-    private int deptId;
+    private Integer deptId;
 
     /**
-     * 用户名称
+     * 姓名或账号关键词
      */
-    private String userName;
-
-    /**
-     * 用户电话
-     */
-    private String userPhone;
+    private String keyword;
 
     /**
      * 用户职级
@@ -43,19 +39,8 @@ public class UserQuery {
     private String userRank;
 
     /**
-     * 分页索引
+     * 成员状态
      */
-    private Integer page = 1;
+    private EnableStatus memberStatus;
 
-    /**
-     * 分页大小
-     */
-    private Integer pageSize = 10;
-
-    public Integer getOffset() {
-        if (page == null || pageSize == null) {
-            return null;
-        }
-        return this.page > 0 ? (this.page - 1) * this.pageSize : 0;
-    }
 }

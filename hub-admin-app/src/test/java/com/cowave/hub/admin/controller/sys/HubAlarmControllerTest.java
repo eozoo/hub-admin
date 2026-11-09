@@ -1,3 +1,15 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0.txt
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations under the License.
+ */
 ///*
 // * Licensed under the Apache License, Version 2.0 (the "License");
 // * you may not use this file except in compliance with the License.
@@ -71,9 +83,9 @@
 //                }
 //                """.formatted(typeName);
 //        mvcResult = mockPost("/api/v1/alarm/type/list", body, accessToken);
-//        List<AlarmTypePto> typeList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+//        List<AlarmTypeDto> typeList = readData(mvcResult, "/data/list", new TypeReference<>() {});
 //        Assertions.assertEquals(1, typeList.size());
-//        AlarmTypePto type = typeList.get(0);
+//        AlarmTypeDto type = typeList.get(0);
 //        Long typeId = type.getId();
 //        Assertions.assertEquals(typeName, type.getTypeName());
 //        Assertions.assertEquals("/alarm/test/view", type.getTypeView());
@@ -233,7 +245,7 @@
 //        Assertions.assertFalse(found, "告警删除后列表中不应再出现该告警");
 //        // 清理触发告警用的测试配置
 //        mvcResult = mockGet("/api/v1/config?configName=alarmTriggerConfig", accessToken);
-//        List<SysConfig> cleanupList = readData(mvcResult, "/data/list", new TypeReference<>() {});
+//        List<Config> cleanupList = readData(mvcResult, "/data/list", new TypeReference<>() {});
 //        if (!cleanupList.isEmpty()) {
 //            mockDelete("/api/v1/config/" + cleanupList.get(0).getConfigId(), accessToken);
 //        }
